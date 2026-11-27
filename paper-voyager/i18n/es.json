@@ -1380,5 +1380,9 @@
  "offer.noads.skip": "Seguir al video",
  "offer.season.t": "¡Llegó la temporada nueva!",
  "offer.coins.t": "¿Te faltan monedas?",
- "offer.coins.s": "Llevate un pack y seguí viajando."
+ "offer.coins.s": "Llevate un pack y seguí viajando.",
+ "route.unlock.no": "NUEVO EN TU VIAJE",
+ "route.unlock.h": "¡RUTAS DE VIAJE!",
+ "route.unlock.p": "Ahora puedes recorrer varias ciudades seguidas. Pagas solo el primer pasaje y las demás paradas van incluidas, así que sale más barato. Complétala sin perder y ganas un bono de monedas y un sello en tus pasaportes. ¡Busca el botón verde en el mapa y prueba una!",
+ "route.unlock.ok": "¡QUIERO PROBAR!"
 }

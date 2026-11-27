@@ -1380,5 +1380,9 @@
  "offer.noads.skip": "Continua al video",
  "offer.season.t": "È arrivata la nuova stagione!",
  "offer.coins.t": "Ti mancano monete?",
- "offer.coins.s": "Prendi un pack e continua a viaggiare."
+ "offer.coins.s": "Prendi un pack e continua a viaggiare.",
+ "route.unlock.no": "NOVITÀ NEL TUO VIAGGIO",
+ "route.unlock.h": "ROTTE DI VIAGGIO!",
+ "route.unlock.p": "Ora puoi visitare più città di fila. Paghi solo il primo biglietto e le altre tappe sono incluse, quindi costa meno. Completala senza perdere e ottieni un bonus di monete e un timbro nei tuoi passaporti. Cerca il pulsante verde sulla mappa e provane una!",
+ "route.unlock.ok": "VOGLIO PROVARE!"
 }

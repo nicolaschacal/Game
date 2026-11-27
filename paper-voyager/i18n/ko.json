@@ -1380,5 +1380,9 @@
  "offer.noads.skip": "영상 보러 가기",
  "offer.season.t": "새 시즌이 왔어요!",
  "offer.coins.t": "코인이 부족하세요?",
- "offer.coins.s": "팩을 받고 여행을 계속하세요."
+ "offer.coins.s": "팩을 받고 여행을 계속하세요.",
+ "route.unlock.no": "여행에 새로운 기능",
+ "route.unlock.h": "여행 루트!",
+ "route.unlock.p": "이제 여러 도시를 이어서 여행할 수 있어요. 첫 항공권만 내면 나머지 정류장은 포함이라 더 저렴해요. 지지 않고 완주하면 코인 보너스와 여권 도장을 받아요. 지도에서 초록 버튼을 찾아 한번 해 보세요!",
+ "route.unlock.ok": "해 볼래요!"
 }
