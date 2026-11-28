@@ -513,7 +513,7 @@
  "store.dest.one": "목적지 {n}곳",
  "store.have": "보유",
  "store.needPass": "{pass}이(가) 필요해요",
- "store.passNote": "여권은 그 지역의 모든 목적지를 영원히 열어 줘요.",
+ "store.passNote": "여권은 그 지역의 모든 여행지를 영원히 열어 줘요. 새 여권은 앞의 것보다 비싸요.",
  "store.permanent": "영구 · 여행해도 줄지 않아요",
  "store.photo.covers": "앨범 디자인",
  "store.photo.decos": "장식",
@@ -1393,5 +1393,12 @@
  "arrive.next": "계속",
  "how.basics": "기본",
  "how.back": "돌아가기",
- "chest.adLimit": "「지금 열기」는 하루 {n}번까지 (남은 횟수 {left})."
+ "chest.adLimit": "「지금 열기」는 하루 {n}번까지 (남은 횟수 {left}).",
+ "pass.unlock.h1": "여권",
+ "pass.unlock.p1": "지도의 각 지역에는 여권이 필요해요. 여권이 있으면 그 지역의 모든 여행지가 영원히 열려요.",
+ "pass.unlock.h2": "하나는 선물!",
+ "pass.unlock.p2": "지역을 하나 고르면 그 여권을 무료로 드려요. 다음 여권부터는 코인이 들고, 하나씩 더 비싸져요.",
+ "pass.unlock.ok": "고르기",
+ "pass.gift.title": "여권을 고르세요",
+ "pass.gift.free": "무료"
 }

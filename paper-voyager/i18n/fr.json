@@ -502,7 +502,7 @@
  "store.dest.one": "{n} DESTINATION",
  "store.have": "POSSÉDÉ",
  "store.needPass": "Il te faut le {pass}",
- "store.passNote": "Un passeport t’ouvre toutes les destinations de sa région, pour toujours.",
+ "store.passNote": "Un passeport ouvre toutes les destinations de sa région, pour toujours. Chaque nouveau passeport coûte plus cher que le précédent.",
  "store.permanent": "Permanent · ne se consomme pas en voyageant",
  "store.photo.covers": "Designs d’album",
  "store.photo.decos": "Décorations",
@@ -1393,5 +1393,12 @@
  "arrive.next": "CONTINUER",
  "how.basics": "Les bases",
  "how.back": "RETOUR",
- "chest.adLimit": "« Ouvrir » s’utilise {n} fois par jour (il en reste {left})."
+ "chest.adLimit": "« Ouvrir » s’utilise {n} fois par jour (il en reste {left}).",
+ "pass.unlock.h1": "PASSEPORTS",
+ "pass.unlock.p1": "Chaque région de la carte a besoin de son passeport. Avec lui, toutes ses destinations restent ouvertes pour toujours.",
+ "pass.unlock.h2": "UN EN CADEAU !",
+ "pass.unlock.p2": "Choisis une région et reçois son passeport gratuitement. Les suivants coûtent des pièces, et chacun coûte plus cher que le précédent.",
+ "pass.unlock.ok": "CHOISIR",
+ "pass.gift.title": "CHOISIS TON PASSEPORT",
+ "pass.gift.free": "GRATUIT"
 }

@@ -43,8 +43,15 @@ if (GEO.length !== NW) console.warn('viaje.js: GEO no coincide con DESTINOS', GE
 export const regionOf = i => GEO[i]?.[2] || 'eu';
 export const destsOf = r => DESTINOS.map((_, i) => i).filter(i => regionOf(i) === r);
 
-// Precio de un pasaporte: base + un tanto por cada destino que abre (más destinos, más vale). Redondeado a 50.
-export const passPrice = r => Math.round((500 + 60 * destsOf(r).length) / 50) * 50;
+// Pasaportes: el de origen viene con la elección inicial y en el 3.er mundo se regala uno (T.passGift).
+// Los demás suben de precio según cuántos compraste (no según la región): 3000 · 5000 · 8000 · 12000.
+// Un pasaporte abre una región entera para siempre, así que vale más que cualquier pasaje (Uruguay → Japón = 1700).
+export const PASS_LADDER = [3000, 5000, 8000, 12000];
+const paidPasses = () => Math.max(0, (T?.passports || []).length - 1 - (T?.passGift ? 1 : 0));
+export const passPrice = () => PASS_LADDER[Math.min(paidPasses(), PASS_LADDER.length - 1)];
+export const passGiftTaken = () => !!T?.passGift;
+// Regalo del 3.er mundo: una región a elección, gratis (una sola vez)
+export function giftPass(r) { if (!r || hasPass(r) || T.passGift) return false; T.passports.push(r); T.passGift = r; save(); return true; }
 
 // ── Tarifas ──
 // km reales por la superficie de la Tierra (gran círculo)

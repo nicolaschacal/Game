@@ -502,7 +502,7 @@
  "store.dest.one": "{n} DESTINATION",
  "store.have": "OWNED",
  "store.needPass": "You need the {pass}",
- "store.passNote": "A passport opens every destination in its region, forever.",
+ "store.passNote": "A passport opens every destination in its region, forever. Each new passport costs more than the last.",
  "store.permanent": "Permanent · not used up when traveling",
  "store.photo.covers": "Album designs",
  "store.photo.decos": "Decorations",
@@ -1393,5 +1393,12 @@
  "arrive.next": "CONTINUE",
  "how.basics": "The basics",
  "how.back": "BACK",
- "chest.adLimit": "“Open now” can be used {n} times a day ({left} left)."
+ "chest.adLimit": "“Open now” can be used {n} times a day ({left} left).",
+ "pass.unlock.h1": "PASSPORTS",
+ "pass.unlock.p1": "Every region on the map needs its passport. With it, all its destinations stay open forever.",
+ "pass.unlock.h2": "ONE ON US!",
+ "pass.unlock.p2": "Pick a region and get its passport for free. The next ones cost coins, and each costs more than the last.",
+ "pass.unlock.ok": "CHOOSE",
+ "pass.gift.title": "PICK YOUR PASSPORT",
+ "pass.gift.free": "FREE"
 }

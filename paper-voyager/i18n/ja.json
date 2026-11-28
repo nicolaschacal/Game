@@ -502,7 +502,7 @@
  "store.dest.one": "{n}か所",
  "store.have": "所持",
  "store.needPass": "{pass}が必要です",
- "store.passNote": "パスポートがあれば、その地域のすべての目的地にずっと行けます。",
+ "store.passNote": "パスポートでその地域の目的地がすべてずっと開きます。新しいパスポートは前のものより高くなります。",
  "store.permanent": "永久 · 移動しても減りません",
  "store.photo.covers": "アルバムデザイン",
  "store.photo.decos": "デコ",
@@ -1393,5 +1393,12 @@
  "arrive.next": "つづける",
  "how.basics": "基本",
  "how.back": "もどる",
- "chest.adLimit": "「今すぐ開ける」は1日{n}回まで（残り{left}回）。"
+ "chest.adLimit": "「今すぐ開ける」は1日{n}回まで（残り{left}回）。",
+ "pass.unlock.h1": "パスポート",
+ "pass.unlock.p1": "地図の各地域にはパスポートが必要です。手に入れると、その地域の目的地がずっと開きます。",
+ "pass.unlock.h2": "1冊プレゼント！",
+ "pass.unlock.p2": "地域を1つ選ぶと、そのパスポートを無料でもらえます。次からはコインで、1冊ごとに値段が上がります。",
+ "pass.unlock.ok": "えらぶ",
+ "pass.gift.title": "パスポートをえらぼう",
+ "pass.gift.free": "無料"
 }

@@ -502,7 +502,7 @@
  "store.dest.one": "{n} DESTINO",
  "store.have": "VOCÊ TEM",
  "store.needPass": "Você precisa do {pass}",
- "store.passNote": "Um passaporte abre todos os destinos da sua região, para sempre.",
+ "store.passNote": "Um passaporte abre todos os destinos da sua região, para sempre. Cada passaporte novo custa mais que o anterior.",
  "store.permanent": "Permanente · não se gasta ao viajar",
  "store.photo.covers": "Designs de álbum",
  "store.photo.decos": "Enfeites",
@@ -1393,5 +1393,12 @@
  "arrive.next": "CONTINUAR",
  "how.basics": "O básico",
  "how.back": "VOLTAR",
- "chest.adLimit": "«Abrir já» pode ser usado {n} vezes por dia (restam {left})."
+ "chest.adLimit": "«Abrir já» pode ser usado {n} vezes por dia (restam {left}).",
+ "pass.unlock.h1": "PASSAPORTES",
+ "pass.unlock.p1": "Cada região do mapa precisa do seu passaporte. Com ele, todos os destinos ficam abertos para sempre.",
+ "pass.unlock.h2": "UM DE PRESENTE!",
+ "pass.unlock.p2": "Escolha uma região e ganhe o passaporte dela grátis. Os próximos custam moedas, e cada um custa mais que o anterior.",
+ "pass.unlock.ok": "ESCOLHER",
+ "pass.gift.title": "ESCOLHA SEU PASSAPORTE",
+ "pass.gift.free": "GRÁTIS"
 }
