@@ -867,7 +867,7 @@ const DKINDS=['sea','rail','sky'],QD=DKINDS.includes(Q.get('delay'))?Q.get('dela
 const DELAYED=route?null:QD||(dlSt&&dlSt.at===WI&&DKINDS.includes(dlSt.k)?dlSt.k:null); // medio único de punta a punta, o null // destino actual · la dificultad sale de las rondas completadas, no de la ciudad
 // ── Mecánicas por mundo (mundo que se juega = mundos completados + 1). Una sola tabla para el generador, las tarjetas (MECH_INTRO) y la tienda. ──
 // mov = obstáculos móviles · tide = MAREA (mar) · wind = VIENTO (cielo) · rail = DESVÍO (vía) · customs = ADUANA por color (pasaporte equipado).
-const MECH={mov:6,tide:20,wind:30,rail:40,customs:50,routes:5};
+const MECH={mov:6,tide:20,wind:30,rail:40,customs:50,routes:2}; // rutas: desde que terminás el primer destino (se presentan al volver al mapa)
 // ?mech=all activa todo desde el mundo 1 (marea en el primer mar, viento en el primer cielo, desvío en la primera vía, aduanas) y vuelve a mostrar las tarjetas; también fuerza el vuelo demorado la primera vez (?delay=sea|rail|sky lo fuerza siempre). Sin parámetro: niveles definitivos.
 const MECH_ALL=Q.get('mech')==='all';
 const mechOn=k=>MECH_ALL||DIF.P>=MECH[k]-1,mechFirst=k=>MECH_ALL?DIF.P===0:DIF.P===MECH[k]-1; // first = primer mundo con la mecánica (tramo de aprendizaje)
@@ -1441,10 +1441,10 @@ const MECH_INTRO=[
  {id:'customs',key:'tutoCust3',card:{no:t('tuto.customs.no'),h:t('tuto.customs.h'),p:t('tuto.customs.p'),
   pic:()=>lanesPic()+[0,1,2,3,4].map(n=>'<div class="t'+(n%2?' g':'')+'" style="left:'+(n*20+10)+'%;bottom:70px;margin-left:-22px"></div>').join('')+custSVG('as',false).replace('<svg','<svg style="left:30%;bottom:78px;margin-left:-30px"')+custSVG('eu',true).replace('<svg','<svg style="left:70%;bottom:78px;margin-left:-30px"')+'<div class="t new" style="left:70%;bottom:114px;margin-left:-22px"></div>'+art.HERO.idle[0].replace('<svg','<svg style="bottom:6px;left:70%;margin-left:-30px"')}}];
 const mechDue=()=>MECH_INTRO.filter(m=>mechOn(m.id)&&(MECH_ALL||!store.get(m.key,0))); // con ?mech=all se muestran siempre
-let tutoStep=0,tutoAfter=null,tutoN=3,tutoSet=TUTO,tutoKey=null;
-function showTuto(after,n=3,set=TUTO,key=null){tutoStep=0;tutoAfter=after;tutoN=n;tutoSet=set;tutoKey=key;drawTuto();$('tuto').style.display='flex';}
+let tutoStep=0,tutoAfter=null,tutoN=3,tutoSet=TUTO,tutoKey=null,tutoOk=null; // tutoOk: texto del botón en el último paso (si no, «¡A jugar!»)
+function showTuto(after,n=3,set=TUTO,key=null){tutoStep=0;tutoOk=null;tutoAfter=after;tutoN=n;tutoSet=set;tutoKey=key;drawTuto();$('tuto').style.display='flex';}
 function showMech(list,after){showTuto(after,list.length,list.map(m=>m.card),list.map(m=>m.key));}
-function drawTuto(){const tu=tutoSet[tutoStep];$('tutoPic').innerHTML=tu.pic();$('tutoNo').textContent=tu.no;$('tutoH').textContent=tu.h;$('tutoP').textContent=tu.p;$('tutoNext').textContent=t(tutoStep<tutoN-1?'tuto.next':'tuto.play');{const st=document.querySelector('#tuto .steps');if(st.children.length!==tutoN)st.innerHTML='<i></i>'.repeat(tutoN);}document.querySelectorAll('#tuto .steps i').forEach((e,i)=>{e.style.display=i<tutoN?'':'none';e.classList.toggle('on',i<=tutoStep);});}
+function drawTuto(){const tu=tutoSet[tutoStep];$('tutoPic').innerHTML=tu.pic();$('tutoNo').textContent=tu.no;$('tutoH').textContent=tu.h;$('tutoP').textContent=tu.p;$('tutoNext').textContent=tutoStep<tutoN-1?t('tuto.next'):(tutoOk||t('tuto.play'));{const st=document.querySelector('#tuto .steps');if(st.children.length!==tutoN)st.innerHTML='<i></i>'.repeat(tutoN);}document.querySelectorAll('#tuto .steps i').forEach((e,i)=>{e.style.display=i<tutoN?'':'none';e.classList.toggle('on',i<=tutoStep);});}
 $('tutoNext').addEventListener('click',()=>{SFX.tap();if(tutoStep<tutoN-1){tutoStep++;drawTuto();return;}$('tuto').style.display='none';if(tutoKey)[].concat(tutoKey).forEach(k=>store.set(k,1));else if(tutoAfter)store.set('tuto2',Math.max(1,store.get('tuto2',0)));tutoKey=null;if(tutoAfter){const f=tutoAfter;tutoAfter=null;f();}});
 $('howTo').addEventListener('click',()=>{SFX.tap();showTuto(null,3);});
 $('howHome').addEventListener('click',()=>{SFX.tap();showTuto(null,3);});
@@ -1648,6 +1648,21 @@ function showDelay(i,k){const bd=$('delayBd'),ic={sea:art.BOAT,rail:art.TRAIN,sk
  bd.classList.add('on');SFX.nope();buzz([30,60,30]);$('mapPanel').style.display='none';
  $('delayOk').onclick=()=>{SFX.whoosh();bd.classList.remove('on');setTimeout(()=>location.reload(),350);};}
 // Anuncio de las rutas: la primera vez que se abre la ficha de una ciudad con ruta (misma tarjeta de papel que el vuelo demorado). ?mech=all lo repite.
+// Rutas desbloqueadas: al terminar el primer destino el juego vuelve al mapa (y quizás cuenta la historia de Nilo); cuando no hay
+// ninguna escena en pantalla sale una tarjeta como las de mecánicas nuevas que presenta las rutas. Una sola vez (misma clave que routesIntro)
+const RPIN=(x,y,c)=>`<path d="M${x} ${y-24}a10 10 0 0 0-10 10c0 7 10 18 10 18s10-11 10-18a10 10 0 0 0-10-10z" fill="${c}" stroke="#1B1730" stroke-width="2.2"/><circle cx="${x}" cy="${y-14}" r="3.6" fill="#F6EBD0" stroke="#1B1730" stroke-width="1.6"/>`;
+const RSVG=b=>`<svg viewBox="0 0 300 176" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><rect width="300" height="176" fill="#7FB4CC"/><path d="M-10 120Q40 70 92 86T190 70T310 92V190H-10Z" fill="#F0E2BE" stroke="#FFF6E0" stroke-width="5"/>${b}</svg>`;
+const RCOIN=(x,y,r=21)=>`<g transform="rotate(-8 ${x} ${y})"><circle cx="${x}" cy="${y}" r="${r}" fill="#F2B937" stroke="#1B1730" stroke-width="2.4"/><rect x="${x-r/3}" y="${y-r/3}" width="${r*2/3}" height="${r*2/3}" fill="none" stroke="#9A6A12" stroke-width="2.4"/></g>`;
+const RTICK=(x,y,rot,paid)=>`<g transform="rotate(${rot} ${x+34} ${y+20})"><rect x="${x}" y="${y}" width="68" height="40" rx="5" fill="${paid?'#F6EBD0':'#DDEFD2'}" stroke="#1B1730" stroke-width="2.2"/><path d="M${x+16} ${y}v40" stroke="#1B1730" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M${x+26} ${y+14}h30M${x+26} ${y+24}h20" stroke="#1B1730" stroke-width="2" opacity=".35"/>${paid?RCOIN(x+50,y+6,9):`<circle cx="${x+50}" cy="${y+6}" r="9" fill="#6FB24F" stroke="#1B1730" stroke-width="2"/><path d="M${x+45.5} ${y+6}l3 3 5-6" fill="none" stroke="#FFF6E0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`}</g>`;
+// 1) varias ciudades seguidas  2) pagás sólo el primer pasaje  3) bono de monedas y sello
+const ROUTE_PICS=[()=>RSVG(`<path d="M60 118Q100 64 150 92T238 78" fill="none" stroke="#7A4A2B" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>${RPIN(60,124,'#6FB24F')}${RPIN(150,98,'#6FB24F')}${RPIN(238,84,'#E14E34')}<path d="M150 30l10 6-10 6" fill="none" stroke="#1B1730" stroke-width="0"/>`),
+ ()=>RSVG(RTICK(26,92,-8,1)+RTICK(116,84,3,0)+RTICK(206,92,8,0)),
+ ()=>RSVG(`${RCOIN(110,108,24)}${RCOIN(146,96,24)}${RCOIN(182,108,24)}<g transform="rotate(10 236 52)"><circle cx="236" cy="52" r="26" fill="#F6EBD0" stroke="#D8462F" stroke-width="3"/><circle cx="236" cy="52" r="19" fill="none" stroke="#D8462F" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M227 52l6 6 11-13" fill="none" stroke="#D8462F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>`)];
+function routesUnlock(){if(startPick||!mechOn('routes')||MECH_ALL||store.get('routesIntro',0))return;
+ const tryShow=n=>{if($('mapPanel').style.display!=='block')return; // si cerró el mapa, se presenta la próxima vez que lo abra
+  if(document.body.classList.contains('pvh-on')||$('tuto').style.display==='flex'||$('delayBd').classList.contains('on')||$('vOffer')){if(n<240)setTimeout(()=>tryShow(n+1),500);return;} // espera a que termine la historia
+  showTuto(null,3,[1,2,3].map(k=>({no:t('route.unlock.no'),h:t('route.unlock.h'+k),p:t('route.unlock.p'+k),pic:ROUTE_PICS[k-1]})),'routesIntro');tutoOk=t('route.unlock.ok');drawTuto();SFX.tap();};
+ setTimeout(()=>tryShow(0),1600);}
 function routesIntro(i){if(startPick||!mechOn('routes')||!V.routesOf(i).length||(!MECH_ALL&&store.get('routesIntro',0)))return;
  const bd=$('delayBd'),st=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="#EDB63B" stroke="#3A2410" stroke-width="1.6"/><path d="M${x-2.6} ${y}l2 2.2 3.4-4.4" fill="none" stroke="#3A2410" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`;
  const pic='<svg viewBox="0 0 140 100" aria-hidden="true"><g transform="rotate(-5 84 56)"><rect x="40" y="30" width="92" height="52" rx="6" fill="#F6EBD0" stroke="#1B1730" stroke-width="2.4"/><path d="M52 30v52" stroke="#1B1730" stroke-width="2" stroke-dasharray="3 4"/>'+st(70,56)+st(92,56)+st(114,56)+'</g><path d="M24 10a15 15 0 0 0-15 15c0 11 15 30 15 30s15-19 15-30a15 15 0 0 0-15-15z" fill="#D8462F" stroke="#1B1730" stroke-width="2.4"/><circle cx="24" cy="25" r="5.5" fill="#F6EBD0" stroke="#1B1730" stroke-width="2"/></svg>';
@@ -1732,7 +1747,7 @@ async function buildMap(){
  w.querySelectorAll('.mpin').forEach(e=>e.addEventListener('click',()=>{if(mapNoTap)return;SFX.tap();mPick=+e.dataset.i;drawCard();mapSelect(true);routesIntro(mPick);}));
  applyZoom();
 }
-async function openMap(){audio();SFX.tap();$('mapSub').innerHTML=startPick?t('map.pickFirst'):t('map.youAreIn',{place:theme.place.toUpperCase()})+' · '+V.T.passports.map(r=>passMini(r,11)).join(' ');$('mapPanel').querySelector('h2').textContent=startPick?t('map.whereStart'):t('map.title');$('mapPanel').style.display='block';fitText($('mapPanel').querySelector('h2'),18);fitText($('mapSub'),7);
+async function openMap(){audio();SFX.tap();routesUnlock();$('mapSub').innerHTML=startPick?t('map.pickFirst'):t('map.youAreIn',{place:theme.place.toUpperCase()})+' · '+V.T.passports.map(r=>passMini(r,11)).join(' ');$('mapPanel').querySelector('h2').textContent=startPick?t('map.whereStart'):t('map.title');$('mapPanel').style.display='block';fitText($('mapPanel').querySelector('h2'),18);fitText($('mapSub'),7);
  await buildMap();mapZoomInit();$('mapWallet').textContent=fmtW(wallet);mapZ=1;applyZoom();const M=mapData,v=$('mapView'),sc=mapSc,cw=M.W*sc;v.scrollTop=0;
  mPick=startPick?18:WI;drawCard();v.scrollLeft=cw+M.pts[mPick][0]*sc-v.clientWidth/2; // primer arranque: Berlín (la ciudad de Nilo) ya viene marcada
  let wt=0;const wrap=()=>{const c=M.W*mapSc*mapZ;if(v.scrollLeft<c*.5)v.scrollLeft+=c;else if(v.scrollLeft>c*1.5)v.scrollLeft-=c;};
@@ -1856,7 +1871,7 @@ function offerOk(k,o){if(!(window.Capacitor?.isNativePlatform?.()||Q.has('debug'
  if(k==='season')return store.get('of.season','')!==Iap.temporada;return Date.now()-(+store.get('of.'+k,0))>=(o.every||0);}
 function showOffer(k,cb){store.set('of.'+k,k==='season'?Iap.temporada:Date.now());import('./paper-voyager/tienda.js').then(m=>{if(!m.offer(ctx,k,cb))cb?.(false);}).catch(()=>cb?.(false));}
 // Al volver al inicio (después de cada viaje la página se recarga): primero la temporada nueva del mes, si no el pack de inicio
-function homeOffer(n=0){if(!menuOpen||V.needsPick())return;const ov=['intro','splash','travPick'].map(i=>document.getElementById(i)).find(e=>e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none');if(ov){if(n<40)setTimeout(()=>homeOffer(n+1),1500);return;}
+function homeOffer(n=0){if(!menuOpen||V.needsPick())return;const ov=['intro','splash','travPick','tuto','mapPanel'].map(i=>document.getElementById(i)).find(e=>e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none')||document.body.classList.contains('pvh-on');if(ov){if(n<40)setTimeout(()=>homeOffer(n+1),1500);return;}
  if(!Iap.temporadas.includes(Iap.temporada)&&offerOk('season',OFFER.season))showOffer('season');
  else if(!Iap.starter&&offerOk('starter',OFFER.starter))showOffer('starter');}
 // Monedas compradas (consumibles): se suman al confirmar la compra

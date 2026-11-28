@@ -1380,5 +1380,13 @@
  "offer.noads.skip": "Weiter zum Video",
  "offer.season.t": "Die neue Saison ist da!",
  "offer.coins.t": "Zu wenig Münzen?",
- "offer.coins.s": "Hol dir ein Paket und reise weiter."
+ "offer.coins.s": "Hol dir ein Paket und reise weiter.",
+ "route.unlock.no": "NEU AUF DEINER REISE",
+ "route.unlock.ok": "AUSPROBIEREN!",
+ "route.unlock.h1": "REISEROUTEN!",
+ "route.unlock.p1": "Jetzt kannst du mehrere Städte hintereinander auf einer Reise besuchen – wie echte Reisende.",
+ "route.unlock.h2": "GÜNSTIGER",
+ "route.unlock.p2": "Du zahlst nur das erste Ticket: Die anderen Stopps der Route sind inklusive.",
+ "route.unlock.h3": "BONUS UND STEMPEL",
+ "route.unlock.p3": "Schaff sie ohne zu verlieren und du bekommst einen Münzbonus und einen Stempel in deinen Pässen. Such den grünen Knopf auf der Karte und probier eine aus!"
 }

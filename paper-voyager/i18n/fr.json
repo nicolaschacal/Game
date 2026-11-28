@@ -1380,5 +1380,13 @@
  "offer.noads.skip": "Continuer vers la vidéo",
  "offer.season.t": "La nouvelle saison est là !",
  "offer.coins.t": "Pas assez de pièces ?",
- "offer.coins.s": "Prends un pack et continue ton voyage."
+ "offer.coins.s": "Prends un pack et continue ton voyage.",
+ "route.unlock.no": "NOUVEAU DANS TON VOYAGE",
+ "route.unlock.ok": "J'ESSAIE !",
+ "route.unlock.h1": "ITINÉRAIRES DE VOYAGE !",
+ "route.unlock.p1": "Tu peux maintenant visiter plusieurs villes à la suite en un seul voyage, comme les vrais voyageurs.",
+ "route.unlock.h2": "MOINS CHER",
+ "route.unlock.p2": "Tu ne paies que le premier billet : les autres étapes de l'itinéraire sont incluses.",
+ "route.unlock.h3": "BONUS ET TAMPON",
+ "route.unlock.p3": "Termine-le sans perdre et gagne un bonus de pièces et un tampon dans tes passeports. Cherche le bouton vert sur la carte et essaie-en un !"
 }

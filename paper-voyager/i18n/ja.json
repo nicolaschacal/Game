@@ -1380,5 +1380,13 @@
  "offer.noads.skip": "動画へ進む",
  "offer.season.t": "新しいシーズンが来た！",
  "offer.coins.t": "コインが足りない？",
- "offer.coins.s": "パックを手に入れて旅を続けよう。"
+ "offer.coins.s": "パックを手に入れて旅を続けよう。",
+ "route.unlock.no": "旅に新しい楽しみ",
+ "route.unlock.ok": "やってみる！",
+ "route.unlock.h1": "旅のルート！",
+ "route.unlock.p1": "本物の旅人のように、1回の旅でいくつもの都市を続けて回れるようになりました。",
+ "route.unlock.h2": "おトク",
+ "route.unlock.p2": "払うのは最初の航空券だけ。ルートの残りの行き先は込みです。",
+ "route.unlock.h3": "ボーナスとスタンプ",
+ "route.unlock.p3": "負けずに走り切ると、コインのボーナスとパスポートのスタンプがもらえます。マップの緑のボタンを探して、試してみよう！"
 }

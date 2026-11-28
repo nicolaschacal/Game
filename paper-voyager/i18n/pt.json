@@ -1380,5 +1380,13 @@
  "offer.noads.skip": "Continuar para o vídeo",
  "offer.season.t": "Chegou a nova temporada!",
  "offer.coins.t": "Faltam moedas?",
- "offer.coins.s": "Leve um pacote e continue viajando."
+ "offer.coins.s": "Leve um pacote e continue viajando.",
+ "route.unlock.no": "NOVIDADE NA SUA VIAGEM",
+ "route.unlock.ok": "QUERO TESTAR!",
+ "route.unlock.h1": "ROTAS DE VIAGEM!",
+ "route.unlock.p1": "Agora você pode visitar várias cidades seguidas numa só viagem, como fazem os viajantes de verdade.",
+ "route.unlock.h2": "MAIS BARATO",
+ "route.unlock.p2": "Você paga só a primeira passagem: as outras paradas da rota estão incluídas.",
+ "route.unlock.h3": "BÔNUS E CARIMBO",
+ "route.unlock.p3": "Complete sem perder e ganhe um bônus de moedas e um carimbo nos seus passaportes. Procure o botão verde no mapa e experimente uma!"
 }

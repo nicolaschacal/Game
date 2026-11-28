@@ -1380,5 +1380,13 @@
  "offer.noads.skip": "Continue to video",
  "offer.season.t": "The new season is here!",
  "offer.coins.t": "Short on coins?",
- "offer.coins.s": "Grab a pack and keep traveling."
+ "offer.coins.s": "Grab a pack and keep traveling.",
+ "route.unlock.no": "NEW ON YOUR TRIP",
+ "route.unlock.ok": "LET'S TRY IT!",
+ "route.unlock.h1": "TRAVEL ROUTES!",
+ "route.unlock.p1": "Now you can visit several cities in a row in a single trip, just like real travelers do.",
+ "route.unlock.h2": "CHEAPER",
+ "route.unlock.p2": "You only pay the first ticket: the other stops on the route are included.",
+ "route.unlock.h3": "BONUS AND STAMP",
+ "route.unlock.p3": "Finish it without losing and you get a coin bonus and a stamp in your passports. Look for the green button on the map and try one!"
 }
