@@ -1660,7 +1660,7 @@ const ROUTE_PICS=[()=>RSVG(`<path d="M60 118Q100 64 150 92T238 78" fill="none" s
  ()=>RSVG(`${RCOIN(110,108,24)}${RCOIN(146,96,24)}${RCOIN(182,108,24)}<g transform="rotate(10 236 52)"><circle cx="236" cy="52" r="26" fill="#F6EBD0" stroke="#D8462F" stroke-width="3"/><circle cx="236" cy="52" r="19" fill="none" stroke="#D8462F" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M227 52l6 6 11-13" fill="none" stroke="#D8462F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>`)];
 function routesUnlock(){if(startPick||!mechOn('routes')||MECH_ALL||store.get('routesIntro',0))return;
  const tryShow=n=>{if($('mapPanel').style.display!=='block')return; // si cerró el mapa, se presenta la próxima vez que lo abra
-  if(document.body.classList.contains('pvh-on')||$('tuto').style.display==='flex'||$('delayBd').classList.contains('on')){if(n<240)setTimeout(()=>tryShow(n+1),500);return;} // espera a que termine la historia
+  if(document.body.classList.contains('pvh-on')||$('tuto').style.display==='flex'||$('delayBd').classList.contains('on')||$('vOffer')){if(n<240)setTimeout(()=>tryShow(n+1),500);return;} // espera a que termine la historia
   showTuto(null,3,[1,2,3].map(k=>({no:t('route.unlock.no'),h:t('route.unlock.h'+k),p:t('route.unlock.p'+k),pic:ROUTE_PICS[k-1]})),'routesIntro');tutoOk=t('route.unlock.ok');drawTuto();SFX.tap();};
  setTimeout(()=>tryShow(0),1600);}
 function routesIntro(i){if(startPick||!mechOn('routes')||!V.routesOf(i).length||(!MECH_ALL&&store.get('routesIntro',0)))return;
@@ -1871,7 +1871,7 @@ function offerOk(k,o){if(!(window.Capacitor?.isNativePlatform?.()||Q.has('debug'
  if(k==='season')return store.get('of.season','')!==Iap.temporada;return Date.now()-(+store.get('of.'+k,0))>=(o.every||0);}
 function showOffer(k,cb){store.set('of.'+k,k==='season'?Iap.temporada:Date.now());import('./paper-voyager/tienda.js').then(m=>{if(!m.offer(ctx,k,cb))cb?.(false);}).catch(()=>cb?.(false));}
 // Al volver al inicio (después de cada viaje la página se recarga): primero la temporada nueva del mes, si no el pack de inicio
-function homeOffer(n=0){if(!menuOpen||V.needsPick())return;const ov=['intro','splash','travPick'].map(i=>document.getElementById(i)).find(e=>e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none');if(ov){if(n<40)setTimeout(()=>homeOffer(n+1),1500);return;}
+function homeOffer(n=0){if(!menuOpen||V.needsPick())return;const ov=['intro','splash','travPick','tuto','mapPanel'].map(i=>document.getElementById(i)).find(e=>e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none')||document.body.classList.contains('pvh-on');if(ov){if(n<40)setTimeout(()=>homeOffer(n+1),1500);return;}
  if(!Iap.temporadas.includes(Iap.temporada)&&offerOk('season',OFFER.season))showOffer('season');
  else if(!Iap.starter&&offerOk('starter',OFFER.starter))showOffer('starter');}
 // Monedas compradas (consumibles): se suman al confirmar la compra
