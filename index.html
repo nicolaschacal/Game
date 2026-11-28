@@ -88,7 +88,7 @@ body.home #hud{opacity:0}
 #routeBar b{display:none;font:400 13px 'Lilita One',sans-serif;letter-spacing:.6px;color:#F6EBD0}#routeBar span{display:flex;gap:4px}#routeBar span i{font:400 11px/18px 'Lilita One',sans-serif;font-style:normal;width:18px;height:18px;border-radius:50%;text-align:center;background:#F6EBD024;color:#F6EBD0b0}#routeBar span i.dn{background:#76B85A;color:#FFF7E2}#routeBar span i.cu{background:#EDB63B;color:#3A2410}
 body.home #routeBar.on{top:calc(var(--st) + 142px);right:auto;left:50%;transform:translateX(-50%);z-index:8}body.home #routeBar b{display:block}
 .dsl{min-width:0}.dsl>*{max-width:100%}.dsl .k,.dsl b,.dsl .c{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dsl .goTrip{width:100%;min-width:0;overflow:hidden}.dsl .goTrip .gtL{flex:1 1 auto}.dsl .goTrip.plain .gtL{opacity:.55}
+.dsl .goTrip{width:100%;min-width:0;overflow:hidden}.dsl .goTrip.bon{justify-content:center!important;gap:10px}.dsl .goTrip .gtL{flex:1 1 auto}.dsl .goTrip.plain .gtL{opacity:.55}
 .dsl .btn.rt{min-width:0;overflow:hidden}.dsl .btn.rt .rtN{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsl .rts .btn.rt+.btn.rt{margin-top:8px}.dsl .rts.many .btn.rt{min-height:36px;margin-top:6px;font-size:13px;padding:3px 8px 5px}.dsl .rts.many .btn.rt+.btn.rt{margin-top:6px}.dsl .rts.many .rt .stp i{width:13px;height:13px;font-size:8px;line-height:13px}.dsl .btn.rt{width:100%;height:auto;min-height:44px;margin-top:12px;padding:4px 8px 7px;font-size:15px;letter-spacing:.6px;line-height:1.05;text-align:center;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px}.dsl .rt .stp{display:flex;gap:3px;flex:none}.dsl .rt .stp i{width:16px;height:16px;border-radius:50%;font:400 10px/16px 'Lilita One',sans-serif;font-style:normal;letter-spacing:0;text-align:center;background:#FFF7E2;color:#356F2E;text-shadow:none}.dsl .rtn{font:900 9.5px Nunito;letter-spacing:.6px;color:#8E3526;margin-top:6px}.dsl .cu{font:900 9.5px Nunito;letter-spacing:.5px;color:#5d5546;margin:-8px 0 8px;display:flex;align-items:center;gap:5px}.dsl .cu i{width:11px;height:11px;border-radius:3px;border:2px solid var(--ink);flex:none}
 /* vuelo demorado al elegir destino: tarjeta de papel como #tuto, mínimo texto */
@@ -1308,9 +1308,7 @@ function onGameOver(){
   $('revive').style.display='flex';SFX.nope();clearTimeout(reviveTimer);let left=5;const tickR=()=>{left--;if($('rvN'))$('rvN').textContent=Math.max(1,left);if(left<=0){$('revive').style.display='none';endGame(title,reason);}else reviveTimer=setTimeout(tickR,1000);};reviveTimer=setTimeout(tickR,1000);
   $('rvBtn').onclick=()=>{clearTimeout(reviveTimer);$('revive').style.display='none';if(own)stock.revive--;else{wallet-=revivePrice();store.set('wallet',wallet);}store.set('items',stock);revives++;rescue();pop(t('toast.back'),'big');};
   $('rvNo').onclick=()=>{clearTimeout(reviveTimer);$('revive').style.display='none';endGame(title,reason);};
-  $('rvAd').onclick=async()=>{clearTimeout(reviveTimer);$('revive').style.display='none';const go=async()=>{if(await Ads.recompensa('revive')){revives++;rescue();pop(t('toast.back'),'big');}else endGame(title,reason);};
-   // antes del video: oferta de «sin anuncios» (con eso revive directo); si la cierra o elige seguir, va el video
-   if(!Iap.sinAnuncios&&offerOk('noads',OFFER.noads))showOffer('noads',bought=>bought?(revives++,rescue(),pop(t('toast.back'),'big')):go());else go();};
+  $('rvAd').onclick=async()=>{clearTimeout(reviveTimer);$('revive').style.display='none';if(await Ads.recompensa('revive')){revives++;rescue();pop(t('toast.back'),'big');}else endGame(title,reason);};
   return;
  }
  endGame(title,reason);
@@ -1663,11 +1661,11 @@ function goTrip(b){const i=+b.dataset.i,s=pinState(i);
  if(startPick){SFX.whoosh();b.textContent='✈ '+t('map.fly');V.pickStart(i);setTimeout(()=>location.reload(),650);return;}
  if(s.st==='cur'){SFX.tap();$('mapPanel').style.display='none';$('play').click();return;}
  if(s.st==='nopass'){SFX.tap();$('mapPanel').style.display='none';openStore('pasaportes');return;}
- if(s.st==='nocoins'){SFX.nope();buzz(40);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');showToast(t('map.need',{n:s.cost-wallet}));return;}
+ if(s.st==='nocoins'){SFX.nope();buzz(40);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');showToast(t('map.need',{n:s.cost-wallet}));if(offerOk('coins',OFFER.coins))setTimeout(()=>showOffer('coins'),700);return;}
  if(!buy(s.cost,THEMES[i].place))return;if(V.travel(i,wallet+s.cost)==null){wallet+=s.cost;store.set('wallet',wallet);return;}
  const dk=rollDelay(i); // viajar a otro destino cancela la ruta en curso (se detecta al recargar)
  if(dk){showDelay(i,dk);return;}
- SFX.whoosh();b.textContent='✈ '+t('map.bonVoyage');setTimeout(()=>location.reload(),650);}
+ SFX.whoosh();b.classList.add('bon');b.textContent='✈ '+t('map.bonVoyage');setTimeout(()=>location.reload(),650);}
 // Vuelo demorado: ~12% al elegir destino, nunca en los mundos 1-5, nunca dos viajes seguidos, nunca dentro de una ruta. ?mech=all lo fuerza la primera vez; ?delay=sea|rail|sky, siempre.
 function rollDelay(i){const cool=store.get('delayCool',0);store.set('delayCool',0);store.set('delay',null);
  const force=QD||(MECH_ALL&&!store.get('delaySeen',0));
@@ -1704,9 +1702,9 @@ function routesIntro(i){if(startPick||!mechOn('routes')||!V.routesOf(i).length||
 // Ruta especial: se paga el viaje al primer destino y las demás ciudades son gratis (premio al completarla)
 function goRoute(b){const rt=V.ROUTES.find(r=>r.id===b.dataset.route);if(!rt)return;const first=+b.dataset.start,seq=V.routeSeq(rt,first),s=pinState(first);
  if(rt.cities.some(c=>!V.hasPass(V.regionOf(c)))){SFX.tap();$('mapPanel').style.display='none';openStore('pasaportes');return;}
- const go=()=>{store.set('route',{id:rt.id,i:0,seq});store.set('delay',null);SFX.whoosh();b.textContent='✈ '+t('map.bonVoyage');setTimeout(()=>location.reload(),650);};
+ const go=()=>{store.set('route',{id:rt.id,i:0,seq});store.set('delay',null);SFX.whoosh();b.classList.add('bon');b.textContent='✈ '+t('map.bonVoyage');setTimeout(()=>location.reload(),650);};
  if(s.st==='cur'){go();return;}
- if(s.st==='nocoins'){SFX.nope();buzz(40);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');showToast(t('map.need',{n:s.cost-wallet}));return;}
+ if(s.st==='nocoins'){SFX.nope();buzz(40);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');showToast(t('map.need',{n:s.cost-wallet}));if(offerOk('coins',OFFER.coins))setTimeout(()=>showOffer('coins'),700);return;}
  if(!buy(s.cost,THEMES[first].place))return;if(V.travel(first,wallet+s.cost)==null){wallet+=s.cost;store.set('wallet',wallet);return;}
  go();}
 let mKp=0,dTmr=0;
@@ -1791,7 +1789,7 @@ async function openMap(){audio();SFX.tap();routesUnlock();$('mapSub').innerHTML=
 $('worldChip').addEventListener('click',openMap);
 $('mGear').addEventListener('click',e=>{e.stopPropagation();SFX.tap();const o=$('mSet').hidden;$('mSet').hidden=!o;$('mGear').setAttribute('aria-expanded',o);});
 $('menu').addEventListener('click',e=>{if(!e.target.closest('#mSet,#mGear'))$('mSet').hidden=true;});
-$('walletChip').addEventListener('click',()=>$('openShop').click());
+$('walletChip').addEventListener('click',()=>{audio();import('./paper-voyager/tienda.js').then(m=>{if(!m.offer(ctx,'coins'))$('openShop').click();}).catch(()=>$('openShop').click());});
 // la barra inferior queda fija sobre los paneles: marca la sección abierta y tocar otra cierra la actual
 {const NAVS=[['shop','openShop'],['scores','openScores'],['mapPanel','navMap']];
  const open=()=>{const o=id=>$(id).style.display==='block';for(const[id,b]of NAVS)if(o(id))return b;return document.querySelector('.panel.pva')?'openAlbum':document.querySelector('.panel.pvk')?'pvk':'navHome';}; // pvk = cofres / misiones (sin botón propio en la barra)
@@ -1908,6 +1906,8 @@ function showOffer(k,cb){store.set('of.'+k,k==='season'?Iap.temporada:Date.now()
 function homeOffer(n=0){if(!menuOpen||V.needsPick())return;const ov=['intro','splash','travPick','tuto','mapPanel'].map(i=>document.getElementById(i)).find(e=>e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none')||document.body.classList.contains('pvh-on');if(ov){if(n<40)setTimeout(()=>homeOffer(n+1),1500);return;}
  if(!Iap.temporadas.includes(Iap.temporada)&&offerOk('season',OFFER.season))showOffer('season');
  else if(!Iap.starter&&offerOk('starter',OFFER.starter))showOffer('starter');}
+// Antes de CUALQUIER video con recompensa (revivir, +1 vida, abrir cofre ya, duplicar): oferta de «sin anuncios». Si la compra, el premio llega sin video.
+Ads.setPreAd(()=>new Promise(ok=>{if(Iap.sinAnuncios||!offerOk('noads',OFFER.noads))return ok(false);showOffer('noads',ok);}));
 // Monedas compradas (consumibles): se suman al confirmar la compra
 Iap.onMonedas(n=>{wallet+=n;store.set('wallet',wallet);drawHome();});
 grantStarter();grantSeasons();Iap.onCambio(()=>{grantStarter();grantSeasons();});
