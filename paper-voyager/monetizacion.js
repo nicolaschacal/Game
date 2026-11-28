@@ -9,14 +9,15 @@
 //  · BANNER       → abajo de la pantalla de inicio.
 //  · INTERSTICIAL → al perder, cada 3 partidas (nunca antes de 90 s de la anterior).
 //  · RECOMPENSADO → revivir gratis, duplicar monedas al perder, abrir un cofre extra.
-// Compras (RevenueCat), dos entitlements:
-//  · "sin_anuncios"      → pago único (producto no consumible, paquete $rc_lifetime): sin banner ni intersticiales.
-//  · "viajero_frecuente" → suscripción mensual ($rc_monthly) o anual ($rc_annual): vidas ilimitadas, sin anuncios
-//                          y +25% de monedas («millas»). Los videos con recompensa quedan siempre, porque los elige el jugador.
-// En el panel de RevenueCat conviene darle a los productos de la suscripción también "sin_anuncios"; igual el código
-// trata a viajero frecuente como sin anuncios por su cuenta.
+// Compras (RevenueCat). No hay suscripciones: sólo compras únicas y monedas.
+//  · "starter"      → pack de inicio, no consumible (entitlement "pack_inicio"): personaje, traje, pasaporte, monedas, stickers, potenciadores.
+//  · "temporada"    → pack del mes, no consumible: producto pv_temporada_AAAA_MM (ver temporadas.js). Se detecta por el id del producto.
+//  · "$rc_lifetime" → sin anuncios para siempre, no consumible (entitlement "sin_anuncios"): sin banner ni intersticiales.
+//                     Los videos con recompensa quedan siempre, porque los elige el jugador.
+//  · "monedas_s/m/l"→ monedas, consumibles: se entregan al confirmar la compra (nunca al restaurar).
 
 import { t as tt } from './i18n.js';
+import { keyOf, currentKey } from './temporadas.js';
 export const CONFIG = {
   // IDs de prueba oficiales de Google (sirven en desarrollo sin cuenta). Cambiar por los reales antes de publicar.
   admob: {
@@ -28,18 +29,22 @@ export const CONFIG = {
     // Clave de prueba (Test Store). Para producción: una clave pública por plataforma (goog_… / appl_…) desde el panel de RevenueCat.
     apiKey: { test: 'test_PGIWIvBmdBFGIAlJEzBdlmjrEZW', android: 'goog_XXXXXXXXXXXXXXXXXXXXXXXX', ios: 'appl_XXXXXXXXXXXXXXXXXXXXXXXX' },
     usarClaveDePrueba: true,       // true mientras se prueba con el Test Store; false al publicar
-    entNoAds: 'sin_anuncios', entVF: 'viajero_frecuente', entStarter: 'pack_inicio',
+    entNoAds: 'sin_anuncios', entStarter: 'pack_inicio',
     // Identificadores de los paquetes dentro de la offering "default" (se arman en el panel de RevenueCat). El precio es orientativo (web).
     paquetes: [
-      // Pack de inicio: compra única (no consumible, paquete personalizado «starter», entitlement pack_inicio). Se entrega una sola vez por dispositivo.
+      // Pack de inicio: compra única (paquete personalizado «starter», entitlement pack_inicio). Se entrega una sola vez.
       { id: 'starter', tipo: 'starter', nombre: tt('pack.starter'), desc: tt('pack.starter.desc'), precio: 'US$ 2,99' },
+      // Pack de temporada: paquete personalizado «temporada» → producto del mes (pv_temporada_AAAA_MM)
+      { id: 'temporada', tipo: 'season', nombre: tt('pack.season'), desc: tt('pack.season.desc'), precio: 'US$ 4,99' },
       { id: '$rc_lifetime', tipo: 'noads', nombre: tt('pack.noads'), desc: tt('pack.noads.desc'), precio: 'US$ 3,99' },
-      { id: '$rc_monthly', tipo: 'vf', nombre: tt('pack.monthly'), desc: tt('pack.vf.monthly.desc'), precio: 'US$ 2,99' },
-      { id: '$rc_annual', tipo: 'vf', nombre: tt('pack.annual'), desc: tt('pack.vf.annual.desc'), precio: 'US$ 19,99', destacado: true },
+      // Monedas (consumibles; paquetes personalizados en la offering)
+      { id: 'monedas_s', tipo: 'coins', n: 1200, precio: 'US$ 0,99' },
+      { id: 'monedas_m', tipo: 'coins', n: 4000, precio: 'US$ 2,99', destacado: true },
+      { id: 'monedas_l', tipo: 'coins', n: 10000, precio: 'US$ 5,99' },
     ],
   },
   intersticialCada: 3, intersticialMinSeg: 90,
-  // Páginas legales (obligatorias para suscripciones: Apple 3.1.2 y Google Play). Cambiar al dominio propio al publicar.
+  // Páginas legales (términos, privacidad y soporte). Cambiar al dominio propio al publicar.
   legal: {
     privacidad: 'https://game-orcin-ten-70.vercel.app/privacidad.html',
     terminos: 'https://game-orcin-ten-70.vercel.app/terminos.html',
@@ -50,13 +55,15 @@ export const CONFIG = {
 export const esIOS = () => window.Capacitor?.getPlatform?.() === 'ios';
 
 const Q = new URLSearchParams(location.search);
-const KEY = 'pv.noads', KEY_VF = 'pv.vf';
+const KEY = 'pv.noads';
 const nativo = () => !!(window.Capacitor?.isNativePlatform?.());
 const plugin = n => window.Capacitor?.Plugins?.[n];
 const plataforma = () => window.Capacitor?.getPlatform?.() === 'ios' ? 'ios' : 'android';
-let noAds = localStorage.getItem(KEY) === '1' || localStorage.getItem('pv.pro') === '1', vf = localStorage.getItem(KEY_VF) === '1', starter = localStorage.getItem('pv.starter') === '1';
-if (Q.has('gratis')) { noAds = vf = starter = false; localStorage.removeItem('pv.starter'); localStorage.removeItem(KEY); localStorage.removeItem(KEY_VF); localStorage.removeItem('pv.pro'); } // ?gratis: vuelve a la versión gratis (pruebas)
-let pro = noAds || vf; // pro = sin anuncios (por compra única o por la suscripción)
+const leerTemp = () => { try { return JSON.parse(localStorage.getItem('pv.seasons') || '[]'); } catch (e) { return []; } };
+let noAds = localStorage.getItem(KEY) === '1' || localStorage.getItem('pv.pro') === '1', starter = localStorage.getItem('pv.starter') === '1', temps = leerTemp();
+localStorage.removeItem('pv.vf'); // ya no hay suscripción
+if (Q.has('gratis')) { noAds = starter = false; temps = []; for (const k of ['pv.starter', KEY, 'pv.pro', 'pv.seasons']) localStorage.removeItem(k); } // ?gratis: vuelve a la versión gratis (pruebas)
+let pro = noAds; // pro = sin anuncios
 let partidas = 0, ultimoInter = 0, adsListo = false, consentOpts = false;
 const avisar = new Set(); // callbacks cuando cambia el estado PRO
 
@@ -125,20 +132,27 @@ export const Ads = {
 };
 
 // ── RevenueCat ──
-function setEstado(na, v, st = starter) { const antes = noAds + '|' + vf + '|' + starter; noAds = !!na; vf = !!v; starter = !!st; pro = noAds || vf; localStorage.setItem('pv.starter', starter ? '1' : '0');
-  localStorage.setItem(KEY, noAds ? '1' : '0'); localStorage.setItem(KEY_VF, vf ? '1' : '0'); localStorage.removeItem('pv.pro');
-  if (pro) document.getElementById('adBanner')?.classList.remove('on'); if (antes !== noAds + '|' + vf + '|' + starter) avisar.forEach(f => f(pro)); }
-const setDesde = info => { const a = info?.entitlements?.active || {}; setEstado(!!a[CONFIG.revenuecat.entNoAds], !!a[CONFIG.revenuecat.entVF], !!a[CONFIG.revenuecat.entStarter] || starter); };
+const avisarMonedas = new Set(); // callbacks al comprar monedas (consumibles)
+function setEstado(na, st = starter, tp = temps) { const antes = noAds + '|' + starter + '|' + temps.join(); noAds = !!na; starter = !!st; temps = [...new Set(tp)]; pro = noAds;
+  localStorage.setItem('pv.starter', starter ? '1' : '0'); localStorage.setItem(KEY, noAds ? '1' : '0'); localStorage.setItem('pv.seasons', JSON.stringify(temps)); localStorage.removeItem('pv.pro');
+  if (pro) document.getElementById('adBanner')?.classList.remove('on'); if (antes !== noAds + '|' + starter + '|' + temps.join()) avisar.forEach(f => f(pro)); }
+// Temporadas compradas = productos no consumibles pv_temporada_AAAA_MM que figuran en el historial del cliente
+const tempsDe = info => [...(info?.allPurchasedProductIdentifiers || []), ...(info?.nonSubscriptionTransactions || []).map(t => t.productIdentifier)].map(keyOf).filter(Boolean);
+const setDesde = info => { const a = info?.entitlements?.active || {}; setEstado(!!a[CONFIG.revenuecat.entNoAds], !!a[CONFIG.revenuecat.entStarter] || starter, [...temps, ...tempsDe(info)]); };
 let offering = null; // offering actual (con precios reales de la tienda)
+const paquete = id => offering?.availablePackages?.find(p => p.identifier === id);
 
 export const Iap = {
   paquetes: CONFIG.revenuecat.paquetes,
-  get pro() { return pro; },          // sin anuncios (compra única o suscripción)
-  get sinAnuncios() { return noAds; }, // compró el pago único
-  get frecuente() { return vf; },      // viajero frecuente: vidas ilimitadas y +25% de monedas
-  get starter() { return starter; },   // compró el pack de inicio
-  tiene(id) { const p = CONFIG.revenuecat.paquetes.find(x => x.id === id); return p?.tipo === 'vf' ? vf : p?.tipo === 'starter' ? starter : noAds; },
+  get pro() { return pro; },           // sin anuncios
+  get sinAnuncios() { return noAds; },
+  get starter() { return starter; },    // compró el pack de inicio
+  get temporadas() { return temps; },   // claves AAAA_MM de los packs de temporada comprados
+  // Temporada a la venta: la del producto que tiene la offering (si cargó); si no, la del mes actual
+  get temporada() { return keyOf(paquete('temporada')?.product?.identifier) || currentKey(); },
+  tiene(id) { const p = CONFIG.revenuecat.paquetes.find(x => x.id === id); return p?.tipo === 'starter' ? starter : p?.tipo === 'season' ? temps.includes(Iap.temporada) : p?.tipo === 'noads' ? noAds : false; },
   onCambio(f) { avisar.add(f); },
+  onMonedas(f) { avisarMonedas.add(f); },
   // Configura el SDK una sola vez al abrir la app y escucha cambios del cliente (renovaciones, reembolsos, otro dispositivo).
   async init() {
     const P = plugin('Purchases'); if (!nativo() || !P) return;
@@ -166,14 +180,16 @@ export const Iap = {
   get legal() { return CONFIG.legal; },
   // Compra un paquete. Devuelve 'ok' | 'cancelado' | 'error' | 'solo-app'.
   async comprar(id) {
-    const P = plugin('Purchases');
+    const P = plugin('Purchases'), pk0 = CONFIG.revenuecat.paquetes.find(x => x.id === id);
     if (nativo() && P) {
       try {
         if (!offering) await Iap.cargarOfertas();
-        const pk = offering?.availablePackages?.find(p => p.identifier === id);
+        const pk = paquete(id);
         if (!pk) return 'error';
-        const { customerInfo } = await P.purchasePackage({ aPackage: pk });
-        setDesde(customerInfo);
+        const r = await P.purchasePackage({ aPackage: pk });
+        if (pk0?.tipo === 'coins') { avisarMonedas.forEach(f => f(pk0.n)); setDesde(r.customerInfo); return 'ok'; }
+        const k = keyOf(r.productIdentifier || pk.product?.identifier);
+        setDesde(r.customerInfo); if (pk0?.tipo === 'season' && k) setEstado(noAds, starter, [...temps, k]);
         return Iap.tiene(id) ? 'ok' : 'error';
       } catch (e) {
         if (e?.userCancelled || e?.code === '1' || /cancel/i.test(e?.message || '')) return 'cancelado';
@@ -181,26 +197,14 @@ export const Iap = {
       }
     }
     if (!Q.has('debug')) return 'solo-app'; // web: sólo en modo prueba se concede, para revisar el flujo
-    const pk = CONFIG.revenuecat.paquetes.find(x => x.id === id);
-    if (pk?.tipo === 'vf') setEstado(noAds, true); else if (pk?.tipo === 'starter') setEstado(noAds, vf, true); else setEstado(true, vf); return 'ok';
+    if (pk0?.tipo === 'coins') avisarMonedas.forEach(f => f(pk0.n));
+    else if (pk0?.tipo === 'starter') setEstado(noAds, true);
+    else if (pk0?.tipo === 'season') setEstado(noAds, starter, [...temps, Iap.temporada]);
+    else setEstado(true); return 'ok';
   },
-  // Paywall de RevenueCat (purchases-capacitor-ui). Si no está el plugin, la tienda del juego hace de paywall.
-  async paywall() {
-    const UI = plugin('RevenueCatUI'); if (!nativo() || !UI) return 'sin-ui';
-    try {
-      const { result } = await UI.presentPaywallIfNeeded({ requiredEntitlementIdentifier: CONFIG.revenuecat.entVF });
-      const P = plugin('Purchases'); const { customerInfo } = await P.getCustomerInfo(); setDesde(customerInfo);
-      return result; // 'PURCHASED' | 'RESTORED' | 'CANCELLED' | 'NOT_PRESENTED' | 'ERROR'
-    } catch (e) { console.warn('paywall', e); return 'ERROR'; }
-  },
-  // Customer Center: gestionar o cancelar la suscripción, pedir reembolso, restaurar. Sólo tiene sentido si el jugador es PRO.
-  async centroCliente() {
-    const UI = plugin('RevenueCatUI'); if (!nativo() || !UI) return false;
-    try { await UI.presentCustomerCenter(); const P = plugin('Purchases'); const { customerInfo } = await P.getCustomerInfo(); setDesde(customerInfo); return true; }
-    catch (e) { console.warn('customer center', e); return false; }
-  },
+  // Restaurar compras (obligatorio en iOS para lo no consumible): sin anuncios, pack de inicio y temporadas. Las monedas no se restauran.
   async restaurar() {
     const P = plugin('Purchases'); if (!nativo() || !P) return false;
-    try { const { customerInfo } = await P.restorePurchases(); setDesde(customerInfo); return pro; } catch (e) { console.warn('restore', e); return false; }
+    try { const { customerInfo } = await P.restorePurchases(); setDesde(customerInfo); return pro || starter || temps.length > 0; } catch (e) { console.warn('restore', e); return false; }
   },
 };

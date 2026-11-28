@@ -780,6 +780,7 @@ import { mountScene, runnerLaneAtScreen, updateRunnerTile, runnerPulse, runnerSt
 import { lluviaAhora, climaEstado, alternarClima, refrescarSiHaceFalta, horaFija } from './paper-voyager/clima.js';
 import { BOAT, BALLOON, TRAIN, ROCK, STUMP, REEF, FIN, BARREL, COIN, PEARL, AIRPORT, JET, PLANE, PEAK, CLOUD, STORM, STAR, BARRIER, CRATE, GEM, CART, SKINS, thumbOf, LEGACY_PRICES, LANDMARKS, artFor, DOUBLE, SHIELD, CHEST, ANCHOR, BALLAST, NEEDLEKEY, COMPASS } from './paper-voyager/runner-art.js';
 import { Ads, Iap } from './paper-voyager/monetizacion.js';
+import { seasonFor, souvenirFor } from './paper-voyager/temporadas.js';
 import { Vidas, reloj } from './paper-voyager/vidas.js';
 import { ico as pIco, ICO_CSS, autoGlyphs } from './paper-voyager/iconos.js';
 import { DESTINOS, IDX } from './paper-voyager/destinos.js';
@@ -1169,7 +1170,7 @@ let maxMult=carry?.maxMult||1;
 function showCombo(){const c=$('combo'),m=mult();maxMult=Math.max(maxMult,m);if(m>1){c.textContent='x'+m+(m>baseMult()?' '+t('hud.streak'):'');c.style.opacity='1';}else c.style.opacity='0';if(streak>0)missionAdd('streak',Math.min(4,Math.floor(streak/6))+1);}
 showCombo();
 // las monedas de la pista se cobran sólo al llegar al aeropuerto: si perdés o salís, se pierden
-function bank(){const n=coinCount-banked;if(n>0)wallet+=Math.round(n*(Iap.frecuente?1.25:1)*(DELAYED?V.DELAY_MULT:1)); /* vuelo demorado: monedas x1.5 */banked=coinCount;store.set('wallet',wallet);} // PRO: +25% al guardar
+function bank(){const n=coinCount-banked;if(n>0)wallet+=Math.round(n*(DELAYED?V.DELAY_MULT:1)); /* vuelo demorado: monedas x1.5 */banked=coinCount;store.set('wallet',wallet);}
 const doubleOn=()=>boost.double||boostUntil.double>performance.now();
 function onCoin(id){const c=coins.find(x=>x.id===id);if(!c)return;if(c.power){onPower(c);return;}const before=mult();streak++;const gain=c.value*mult();addScore(gain);coinCount+=(c.prize?5:1)*(doubleOn()?2:1);$('coinsN').textContent=coinCount;bump('coinPill');
  missionAdd(c.prize?'prize':'coin',1);
@@ -1199,7 +1200,7 @@ renderPolicy(()=>document.body.classList.contains('pnlopen')||document.body.clas
 function endGame(title,reason){if(ended)return;ended=true;if(lifeTaken){lifeTaken=false;reason+=' · '+t(Vidas.n>1?'lives.lost':Vidas.n===1?'lives.lostOne':'lives.lostLast',{n:Vidas.n});}
  if(route){route=null;RT=null;store.set('route',null);drawRouteBar();reason+=' · '+t('route.lostToast');} // perder una partida cancela la ruta (sin premio de ruta)
  runner.gameOver=true;runner.hitPause=999;Music.mode='menu';Music.sync();const lost=coinCount-banked,keep=Math.floor(lost/2); // sin llegar te quedás con la mitad de las monedas; los cofres ya quedaron guardados
- if(keep>0){wallet+=Math.round(keep*(Iap.frecuente?1.25:1));banked+=keep;store.set('wallet',wallet);}
+ if(keep>0){wallet+=keep;banked+=keep;store.set('wallet',wallet);}
  const record=score>best&&score>0;if(record){best=score;store.set('best',best);}
  tops.push({s:score,w:stage+1,t:Date.now()});tops.sort((a,b)=>b.s-a.s);tops.length=Math.min(tops.length,5);store.set('tops',tops);
  $('goTitle').textContent=title;$('gameReason').textContent=reason;$('goRec').style.display=record?'inline-block':'none';
@@ -1218,7 +1219,7 @@ function drawChests(){const row=$('goChest'),n=runChests.length,top=['oro','plat
   $('adChestBtn').onclick=async()=>{audio();adChest=true;drawChests();if(await Ads.recompensa('chest'))K.reveal('madera').then(()=>{drawHome();});};}
  else row.style.display='none';}
 $('goDouble').addEventListener('click',async()=>{if(adDouble)return;audio();adDouble=true;$('goDouble').style.display='none';
- if(await Ads.recompensa('double')){wallet+=Math.round(coinCount*(Iap.frecuente?1.25:1));store.set('wallet',wallet);$('goCoins').textContent='+'+coinCount*2;pop(t('toast.coins2'),'big');SFX.prize();confetti();}});
+ if(await Ads.recompensa('double')){wallet+=coinCount;store.set('wallet',wallet);$('goCoins').textContent='+'+coinCount*2;pop(t('toast.coins2'),'big');SFX.prize();confetti();}});
 function nextWorld(){if(ended)return;ended=true;if(lifeTaken){lifeTaken=false;Vidas.sumar(1);} /* llegaste: la vida apostada vuelve */runner.gameOver=true;runner.onBoat=true;runner.boatId=null;/* Nilo entra a la terminal */Music.mode='menu';Music.sync();V.roundDone();store.set('maxWorld',Math.max(store.get('maxWorld',0),V.T.trips));
  let rtNext=null,rtDone=null;if(DELAYED)store.set('delay',null); // el vuelo demorado se consume al llegar
  if(route){const R=RT;if(route.i+1<route.seq.length){route={...route,i:route.i+1};store.set('route',route);rtNext=route.seq[route.i];V.hop(rtNext);}else{rtDone=R;store.set('route',null);V.routeComplete(R.id);}} // en ruta: siguiente ciudad sin tarifa; al final, premio
@@ -1576,9 +1577,8 @@ function drawShop(){if(!$('skins'))return; // la tienda nueva (tienda.js) reempl
  const COL={revive:'#E8452C',shield:'#3E5BA9',double:'#5DB84F',freeze:'#4FB3D9',anchor:'#2F7FA8',ballast:'#7A6AA8',needle:'#D9961E',compass:'#C23B2A'};
  $('items').innerHTML=ITEMS.map(k=>`<button class="it" data-id="${k.id}"><i style="background:${COL[k.id]}">${k.icon}</i><div><b>${k.name}${stock[k.id]?'<u>x'+stock[k.id]+'</u>':''}</b><small>${k.tag}</small></div><span class="price">◉ ${k.price}</span></button>`).join('')+'<div class="note" style="grid-column:1/3">'+t('shop.itemsNote')+'</div>';
  $('pro').innerHTML='<div class="note" style="grid-column:1/3">'+t(Iap.pro?'shop.proOwn':'shop.proInfo')+'</div>'
-  +(Iap.pro?'':'<button class="btn green" id="paywall" style="grid-column:1/3;height:52px;font-size:19px">'+t('shop.getPro')+'</button>')
-  +Iap.paquetes.map(p=>`<button class="it pk${p.destacado?' best':''}${Iap.pro?' own':''}" data-id="${p.id}"><i>${p.icono||'★'}</i><div><b>${p.nombre}</b><small>${p.desc}</small></div><span class="price">${Iap.pro?t('shop.active'):Iap.precio(p.id)}</span></button>`).join('')
-  +'<button class="link" id="restore" style="grid-column:1/3">'+t(Iap.pro?'shop.manage':'shop.restore')+'</button>';
+    +Iap.paquetes.map(p=>`<button class="it pk${p.destacado?' best':''}${Iap.pro?' own':''}" data-id="${p.id}"><i>${p.icono||'★'}</i><div><b>${p.nombre}</b><small>${p.desc}</small></div><span class="price">${Iap.pro?t('shop.active'):Iap.precio(p.id)}</span></button>`).join('')
+  +'<button class="link" id="restore" style="grid-column:1/3">'+t('shop.restore')+'</button>';
  $('top5').innerHTML=tops.length?tops.map((e,i)=>`<div><i>${i+1}</i>${fmt(e.s)}<small>${t('scores.world',{n:e.w})}<br>${new Date(e.t).toLocaleDateString(lang)}</small></div>`).join(''):'<p class="note">'+t('scores.empty')+'</p>';
 }
 function pickSkin(i){browse=(i+SKINS.length)%SKINS.length;const k=SKINS[browse];if(owned.includes(k.id)){skinId=k.id;store.set('skin',skinId);}applySkin(k.id);drawHome();drawShop();}
@@ -1595,10 +1595,9 @@ async function comprarPro(id){const r=await Iap.comprar(id);
  if(r==='ok'){pop(t('toast.pro'),'big');SFX.buy();confetti();Ads.banner(false);document.body.classList.remove('ads');drawHome();drawShop();}
  else if(r==='solo-app')showToast(t('toast.storeOnly'));
  else if(r==='error')showToast(t('toast.purchaseError'));}
-$('pro').addEventListener('click',async e=>{audio();const pw=e.target.closest('#paywall'),pk=e.target.closest('.pk'),rs=e.target.closest('#restore');
- if(pw){SFX.tap();const r=await Iap.paywall();if(r==='PURCHASED'||r==='RESTORED'){pop(t('toast.pro'),'big');SFX.buy();confetti();Ads.banner(false);document.body.classList.remove('ads');drawHome();drawShop();}else if(r==='sin-ui')showToast(t('toast.pickPlan'));}
- else if(pk){SFX.tap();if(Iap.pro)showToast(t('toast.alreadyPro'));else comprarPro(pk.dataset.id);}
- else if(rs){SFX.tap();if(Iap.pro){if(!await Iap.centroCliente())showToast(t('toast.manageInApp'));}else{showToast(await Iap.restaurar()?t('toast.restored'):t('toast.noRestore'));drawShop();drawHome();}}});
+$('pro').addEventListener('click',async e=>{audio();const pk=e.target.closest('.pk'),rs=e.target.closest('#restore');
+ if(pk){SFX.tap();if(Iap.tiene(pk.dataset.id))showToast(t('toast.alreadyPro'));else comprarPro(pk.dataset.id);}
+ else if(rs){SFX.tap();showToast(await Iap.restaurar()?t('toast.restored'):t('toast.noRestore'));drawShop();drawHome();}});
 Iap.onCambio(()=>{drawShop();drawHome();import('./paper-voyager/tienda.js').then(m=>m.refreshShop?.()).catch(()=>{});if(Iap.pro){Ads.banner(false);document.body.classList.remove('ads');}});
 const openPanel=id=>{audio();SFX.tap();drawHome();drawShop();$(id).style.display='block';};
 import('./paper-voyager/tienda.js').catch(()=>{}); // precarga: la tienda se muestra recién cuando está armada (sin salto de layout)
@@ -1821,8 +1820,7 @@ const ctx={store,V,DESTINOS,SKINS,artFor,ITEMS,Iap,get wallet(){return wallet},g
  get stock(){return stock},saveStock(){store.set('items',stock);},SFX,pop,confetti,toast:t=>showToast(t),buzz,refresh(){drawHome();$('sWallet').textContent=fmtW(wallet);$('mapWallet').textContent=fmtW(wallet);},
  tops:()=>store.get('tops',[]),drawRecords(el){const tops=store.get('tops',[]);el.innerHTML='<div class="top5">'+(tops.length?tops.map((e,i)=>`<div><i>${i+1}</i>${fmt(e.s)}<small>${(THEMES[(e.w-1)%NW]?.place||t('scores.world',{n:e.w})).toUpperCase()}<br>${new Date(e.t).toLocaleDateString(lang)}</small></div>`).join(''):'<p class="note">'+t('scores.empty')+'</p>')+'</div>';}};
 ctx.Ads=Ads;ctx.Vidas=Vidas;K.initCofres(ctx);
-// Vidas: chip en el inicio (corazón + cuántas quedan + cuánto falta para la próxima); viajero frecuente = ∞
-Vidas.setInfinito(()=>Iap.frecuente);
+// Vidas: chip en el inicio (corazón + cuántas quedan + cuánto falta para la próxima); ∞ durante la gracia (primeros viajes o días de un pack)
 {const L=Iap.legal||{};$('lkHelp').href=L.soporte||'#';$('lkPriv').href=L.privacidad||'#';$('lkTerms').href=(window.Capacitor?.getPlatform?.()==='ios'?L.eulaApple:L.terminos)||'#';}
 {const st=document.createElement('style');st.textContent=ICO_CSS;document.head.appendChild(st);$('livesChip').querySelector('svg').outerHTML=pIco('corazon',32);}
 autoGlyphs();
@@ -1830,16 +1828,28 @@ autoGlyphs();
 const GRACE_TRIPS=5,graceUntil=()=>+store.get('graceUntil',0)||0;
 ctx.graceTrips=()=>Math.max(0,GRACE_TRIPS-(V.T.trips||0));ctx.graceLeft=()=>Math.max(0,graceUntil()-Date.now());
 Vidas.setGracia(()=>graceUntil()>Date.now()||(!Q.has('vidas')&&(V.T.trips||0)<GRACE_TRIPS)); // ?vidas=N prueba sin la gracia de los primeros viajes
-// Pack de inicio (compra única): +1000 monedas, 3 revivir y 72 h de vidas ilimitadas. Se entrega una vez por dispositivo.
+// Pack de inicio (compra única): Mora, traje Marinero de Nilo, un pasaporte, 1000 monedas, stickers del álbum, potenciadores y 5 días de vidas ilimitadas.
+// Se entrega una vez por dispositivo; lo que ya tenía se le devuelve en monedas.
+const giveItems=list=>{for(const[k,n]of list)stock[k]=(stock[k]||0)+n;store.set('items',stock);};
+const giveDays=d=>store.set('graceUntil',Math.max(graceUntil(),Date.now())+d*864e5);
+const givePass=r=>{if(!r)return 0;if(V.hasPass(r))return V.passPrice(r);V.buyPass(r,Infinity);return 0;};
+const givePhoto=(id,price)=>{const P=V.PHOTO;if(!P||!id)return price||0;if(P.owned.includes(id))return price||0;P.owned.push(id);V.savePhoto();return 0;};
+const giveHero=(id,skin)=>{let extra=0;const H=SKINS.find(k=>k.id===id);if(!H)return 0;if(owned.includes(id))extra+=H.price||0;else{owned.push(id);store.set('owned',owned);}
+ if(skin&&skin!=='base'){const w=H.skins.find(x=>x.id===skin),key=id+':'+skin;if(ownedV.includes(key))extra+=w?.price||0;else{ownedV.push(key);store.set('ownedv',ownedV);}}return extra;};
 function grantStarter(){if(!Iap.starter||store.get('starterGot',0))return;store.set('starterGot',1);
- // Pack de inicio: 1000 monedas, Mora, traje Marinero de Nilo, pack de potenciadores y 5 días de vidas ilimitadas. Si ya tenía a Mora o el traje, se le devuelve su precio en monedas.
- let extra=0;const mora=SKINS.find(k=>k.id==='mora');if(owned.includes('mora'))extra+=mora?.price||1500;else{owned.push('mora');store.set('owned',owned);}
- const mk='nilo:marinero';if(ownedV.includes(mk))extra+=800;else{ownedV.push(mk);store.set('ownedv',ownedV);}
- wallet+=1000+extra;store.set('wallet',wallet);for(const[k,n]of[['revive',3],['shield',2],['double',2],['freeze',2]])stock[k]=(stock[k]||0)+n;store.set('items',stock);
- store.set('graceUntil',Math.max(graceUntil(),Date.now())+5*864e5);confetti();SFX.prize?.();drawHome();}
-// Viajero frecuente: un cofre de oro por semana (al abrir el juego)
-function weeklyChest(){if(!Iap.frecuente)return;const wk=Math.floor(Date.now()/(7*864e5));if(store.get('vfWeek',-1)===wk)return;store.set('vfWeek',wk);K.addChest('oro');setTimeout(()=>{pop(t('vf.weekly'),'big');drawHome();},1500);}
-grantStarter();weeklyChest();Iap.onCambio(()=>{grantStarter();weeklyChest();});
+ let extra=giveHero('mora','base')+giveHero('nilo','marinero');
+ extra+=givePass(Object.keys(V.REGIONS).find(r=>!V.hasPass(r)));
+ extra+=givePhoto('d-stickers',180);
+ wallet+=1000+extra;store.set('wallet',wallet);giveItems([['revive',3],['shield',2],['double',2],['freeze',2]]);giveDays(5);confetti();SFX.prize?.();drawHome();}
+// Packs de temporada (uno por mes, ver temporadas.js): personaje + traje + pasaporte + souvenir + monedas + potenciadores + días de vidas ilimitadas
+function grantSeasons(){const got=store.get('seasonGot',[]);let n=0;
+ for(const k of Iap.temporadas){if(got.includes(k))continue;got.push(k);store.set('seasonGot',got);n++;const S=seasonFor(k);
+  let extra=giveHero(S.hero,S.skin)+givePass(S.region);const sou=souvenirFor(V,S);extra+=sou?givePhoto(sou.id,sou.price):200;
+  wallet+=S.coins+extra;store.set('wallet',wallet);giveItems(S.items);giveDays(S.days);}
+ if(n){confetti();SFX.prize?.();drawHome();}}
+// Monedas compradas (consumibles): se suman al confirmar la compra
+Iap.onMonedas(n=>{wallet+=n;store.set('wallet',wallet);drawHome();});
+grantStarter();grantSeasons();Iap.onCambio(()=>{grantStarter();grantSeasons();});
 function drawLives(){const n=$('livesN');if(!n)return;const inf=Vidas.infinito,v=Vidas.n,nx=Vidas.proxima();n.textContent=inf?'∞':v;$('livesT').textContent=reloj(!inf&&nx>0?nx:0);$('livesChip').classList.toggle('low',!inf&&v===0);}
 drawLives();setInterval(()=>{if(menuOpen||ended)drawLives();},1000);Vidas.onCambio(drawLives);Iap.onCambio(drawLives);
 $('livesChip').addEventListener('click',()=>{if(Vidas.infinito||Vidas.n>=Vidas.MAX)openStore('pro');else{audio();SFX.tap();import('./paper-voyager/tienda.js').then(m=>m.noLives(ctx));}});

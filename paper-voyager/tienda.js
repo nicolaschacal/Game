@@ -4,8 +4,8 @@
 import { photoPreview } from './album.js';
 import { t as tt } from './i18n.js';
 import { Vidas, reloj } from './vidas.js';
-import { esIOS } from './monetizacion.js';
 import { ico, icoTxt, ICO_CSS } from './iconos.js';
+import { seasonFor, souvenirFor } from './temporadas.js';
 
 const TABS = [
   ['viajeros', 'viajero', tt('store.tab.travelers')], ['pasaportes', 'pasaporte', tt('store.tab.passports')], ['objetos', 'objeto', tt('store.tab.objects')], ['pro', 'pro', tt('store.tab.pro')],
@@ -117,7 +117,7 @@ body.gpapel .vsub button,body.gpapel .vmod .vma{clip-path:var(--P);background-co
 body.gpapel .vsub button{--top:#EBDDB9;--bot:#B39463;--cant:4px;--P:var(--pill-a);color:#6c6450;height:38px;padding-bottom:3px}
 body.gpapel .vsub .on{--top:#34437F;--bot:#1C2352;color:#F6EBD0}
 body.gpapel .vmod .vma{--top:#DCE9F7;--bot:#9DB4CF;--cant:4px;--P:var(--tab-a);background-image:var(--nz),radial-gradient(circle at 50% 60%,#fff 0,var(--top) 70%);background-size:160px,100% calc(100% - var(--cant));filter:drop-shadow(0 2px 2px rgba(40,24,10,.3))}
-.it.pk.best b::after{content:'MEJOR VALOR';display:inline-block;margin-left:8px;vertical-align:2px;background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 8px 1px;font:900 8.5px/1.3 Nunito;letter-spacing:.8px}
+.it.pk.best b::after{content:attr(data-best);display:inline-block;margin-left:8px;vertical-align:2px;background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 8px 1px;font:900 8.5px/1.3 Nunito;letter-spacing:.8px}
 `;
   document.head.appendChild(s);
 }
@@ -217,34 +217,46 @@ export function livesHTML(c, modal) {
 <div class="row"><button class="btn" data-v="lvAd"${full || !vid ? ' disabled' : ''}>${icoTxt('play', tt('lives.video'), 18)}</button><button class="btn green" data-v="lvFill"${full ? ' disabled' : ''}>${tt('lives.fill')} · ${coin(Vidas.PRECIO_LLENAR)}</button></div>
 ${!full && !vid && Vidas.videosHoy() >= Vidas.VIDEOS_DIA ? `<small style="margin:8px 0 0">${tt('lives.videoLimit')}</small>` : ''}</div>`;
 }
-// Letra chica obligatoria de la suscripción (Apple 3.1.2 / Google Play): renovación automática, cómo cancelar y enlaces a Términos y Privacidad
+// Enlaces legales al pie de la pestaña PRO (términos, privacidad y, si hay formulario de consentimiento, privacidad de anuncios)
 function legalHTML(c) {
   const L = c.Iap?.legal; if (!L) return '';
   const a = (u, k) => `<a href="${u}" target="_blank" rel="noopener">${tt(k)}</a>`;
-  return `<div class="vleg">${tt('legal.subs')}<br>${a(esIOS() ? L.eulaApple : L.terminos, 'legal.terms')} · ${a(L.privacidad, 'legal.privacy')}${c.Ads?.privacidadAds ? ` · <a href="#" data-v="adsPriv">${tt('legal.adsPrivacy')}</a>` : ''}</div>`;
+  return `<div class="vleg">${tt('legal.packs')}<br>${a(L.terminos, 'legal.terms')} · ${a(L.privacidad, 'legal.privacy')}${c.Ads?.privacidadAds ? ` · <a href="#" data-v="adsPriv">${tt('legal.adsPrivacy')}</a>` : ''}</div>`;
 }
-function vfCard(c) {
-  const I = c.Iap, own = I?.frecuente, pk = (I?.paquetes || []).filter(p => p.tipo === 'vf');
-  const perks = [['corazon', 'vf.perk.lives'], ['sinads', 'vf.perk.ads'], ['moneda', 'vf.perk.coins'], ['cofre', 'vf.perk.chest']].map(([i, k]) => `<li><i>${ico(i, 22)}</i>${tt(k)}</li>`).join('') + `<li class="odds">${tt('vf.chestOdds')}</li>`;
-  return `<div class="card vfc"><h3>${ico('avion', 32)}${tt('vf.title')}</h3><ul>${perks}</ul>` +
-    (own ? `<div class="ok">${icoTxt('check', tt('vf.active'), 20)}</div>` : pk.map(p => `<button class="it pk${p.destacado ? ' best' : ''}" data-v="pk" data-id="${p.id}"><i>${ico(p.id === '$rc_annual' ? 'sol' : 'luna', 30)}</i><div><b>${esc(p.nombre)}</b><small>${esc(p.desc)}</small></div><span class="price">${I.precio(p.id)}</span></button>`).join('') + legalHTML(c)) + '</div>';
-}
+const who = (c, id, sk, name) => `<div class="stw"><div class="stA">${thumb(c, id, sk)}</div><b>${esc(name)}</b></div>`;
+const li = rows => rows.map(([i, txt]) => `<li><i>${ico(i, 22)}</i>${txt}</li>`).join('');
+// Región del pasaporte que trae el pack de inicio: la primera que el jugador todavía no tiene
+export const starterRegion = V => Object.keys(V.REGIONS).find(r => !V.hasPass(r)) || null;
 function starterCard(c) {
   const I = c.Iap, p = (I?.paquetes || []).find(x => x.tipo === 'starter'); if (!p || I.starter) return '';
-  const items = [['moneda', 'starter.coins'], ['corazon', 'starter.lives'], ['revivir', 'starter.items']].map(([i, k]) => `<li><i>${ico(i, 22)}</i>${tt(k)}</li>`).join('');
-  const who = (id, sk, name) => `<div class="stw"><div class="stA">${thumb(c, id, sk)}</div><b>${esc(name)}</b></div>`;
-  const pics = `<div class="vstp">${who('mora', 'base', tt('starter.char'))}${who('nilo', 'marinero', tt('starter.skin'))}</div>`;
+  const r = starterRegion(c.V), R = r && c.V.REGIONS[r];
+  const items = li([['moneda', tt('starter.coins')], ...(R ? [['avion', tt('starter.pass', { pass: esc(R.pass) })]] : []), ['libro', tt('starter.stickers')], ['revivir', tt('starter.items')], ['corazon', tt('starter.lives')]]);
+  const pics = `<div class="vstp">${who(c, 'mora', 'base', tt('starter.char'))}${who(c, 'nilo', 'marinero', tt('starter.skin'))}</div>`;
   return `<div class="card vfc st"><span class="stb">${tt('starter.once')}</span><h3>${ico('mochila', 32)}${tt('pack.starter')}</h3>${pics}<ul>${items}</ul><button class="it pk" data-v="pk" data-id="${p.id}"><i>${ico('avion', 30)}</i><div><b>${tt('pack.once')}</b><small>${esc(p.desc)}</small></div><span class="price">${I.precio(p.id)}</span></button></div>`;
+}
+// Pack de temporada: personaje + traje + pasaporte + souvenir + monedas + potenciadores + vidas ilimitadas unos días
+function seasonCard(c) {
+  const I = c.Iap, p = (I?.paquetes || []).find(x => x.tipo === 'season'); if (!p) return '';
+  const S = seasonFor(I.temporada), H = c.SKINS.find(k => k.id === S.hero), sk = H?.skins.find(w => w.id === S.skin), R = c.V.REGIONS[S.region], sou = souvenirFor(c.V, S);
+  if (!H || !sk) return '';
+  const own = I.temporadas.includes(S.key);
+  const items = li([['estrella', tt('season.char', { name: esc(H.name), skin: esc(sk.name) })], ['avion', tt('starter.pass', { pass: esc(R.pass) })], ...(sou ? [['cofre', tt('season.souvenir', { name: esc(sou.name) })]] : []),
+    ['moneda', tt('season.coins', { n: S.coins })], ['revivir', tt('season.items')], ['corazon', tt('season.lives', { n: S.days })]]);
+  return `<div class="card vfc st se"><span class="stb">${tt('season.badge')}</span><h3>${ico('sol', 32)}${tt('season.title', { skin: esc(sk.name) })}</h3><div class="vstp">${who(c, S.hero, S.skin, H.name + ' · ' + sk.name)}</div><ul>${items}</ul>` +
+    (own ? `<div class="ok">${icoTxt('check', tt('shop.active'), 20)}</div>` : `<button class="it pk" data-v="pk" data-id="${p.id}"><i>${ico('sol', 30)}</i><div><b>${tt('pack.once')}</b><small>${tt('season.note')}</small></div><span class="price">${I.precio(p.id)}</span></button>`) + '</div>';
+}
+function coinsCard(c) {
+  const I = c.Iap, pk = (I?.paquetes || []).filter(x => x.tipo === 'coins'); if (!pk.length) return '';
+  return `<div class="card vfc mo"><h3>${ico('moneda', 32)}${tt('coins.title')}</h3>` + pk.map(p => `<button class="it pk${p.destacado ? ' best' : ''}" data-v="pk" data-id="${p.id}"><i>${ico('moneda', 30)}</i><div><b${p.destacado ? ` data-best="${esc(tt('coins.best').toUpperCase())}"` : ''}>${tt('coins.n', { n: p.n.toLocaleString() })}</b></div><span class="price">${I.precio(p.id)}</span></button>`).join('') + '</div>';
 }
 function naCard(c) {
   const I = c.Iap, p = (I?.paquetes || []).find(x => x.tipo === 'noads'); if (!p) return '';
-  if (I.frecuente && !I.sinAnuncios) return '';
   return `<div class="card vfc na"><h3>${ico('sinads', 32)}${tt('pack.noads')}</h3><p>${tt('pack.noads.long')}</p>` +
     (I.sinAnuncios ? `<div class="ok">${icoTxt('check', tt('shop.active'), 20)}</div>` : `<button class="it pk" data-v="pk" data-id="${p.id}"><i>${ico('sinads', 30)}</i><div><b>${tt('pack.once')}</b><small>${esc(p.desc)}</small></div><span class="price">${I.precio(p.id)}</span></button>`) + '</div>';
 }
 function pro(c) {
   const I = c.Iap;
-  return livesHTML(c) + (I ? starterCard(c) + vfCard(c) + naCard(c) + `<div class="vg vpro"><button class="link" data-v="restore" style="grid-column:1/3">${tt(I.pro ? 'shop.manage' : 'shop.restore')}</button></div>` : '');
+  return livesHTML(c) + (I ? starterCard(c) + seasonCard(c) + naCard(c) + coinsCard(c) + `<div class="vg vpro"><button class="link" data-v="restore" style="grid-column:1/3">${tt('shop.restore')}</button></div>` + `<div style="margin:0 16px 14px">${legalHTML(c)}</div>` : '');
 }
 // Aviso «sin vidas» al tocar JUGAR o REINTENTAR con 0 vidas. onReady() se llama si el jugador recupera una vida.
 let noLivesCb = null;
@@ -252,7 +264,7 @@ export function noLives(ctx, onReady) {
   injectCSS(); lastCtx = ctx; noLivesCb = onReady || null;
   document.getElementById('vNoLives')?.remove();
   const m = document.createElement('div'); m.id = 'vNoLives';
-  const draw = () => { m.innerHTML = `<div class="vmod" data-v="closeNL"><div class="card vmc" style="padding:14px 4px 10px"><button class="round vmx" data-v="closeNL" aria-label="${tt('common.close')}">✕</button><div class="vmi">${livesHTML(ctx, true)}${ctx.Iap && !ctx.Iap.frecuente ? starterCard(ctx) + vfCard(ctx) : ''}</div></div></div>`; };
+  const draw = () => { m.innerHTML = `<div class="vmod" data-v="closeNL"><div class="card vmc" style="padding:14px 4px 10px"><button class="round vmx" data-v="closeNL" aria-label="${tt('common.close')}">✕</button><div class="vmi">${livesHTML(ctx, true)}${ctx.Iap ? starterCard(ctx) + coinsCard(ctx) : ''}</div></div></div>`; };
   m._draw = draw; draw(); m.addEventListener('click', onClick); document.body.appendChild(m);
   tickLives();
 }
@@ -354,7 +366,7 @@ async function onClick(e) {
     const k = c.ITEMS.find(x => x.id === id);
     if (!c.buy(k.price, k.name)) return bad(el);
     c.stock[id]++; c.saveStock(); c.SFX.buy(); done(c);
-  } else if (kind === 'paywall' || kind === 'pk' || kind === 'restore') proFlow(c, kind, id);
+  } else if (kind === 'pk' || kind === 'restore') proFlow(c, kind, id);
 }
 
 async function livesBuy(c, kind, el) {
@@ -369,17 +381,13 @@ async function livesBuy(c, kind, el) {
   redraw();
 }
 async function proFlow(c, kind, id) {
-  const I = c.Iap, ok = () => { document.getElementById('vNoLives')?.remove(); if (noLivesCb && Vidas.puede()) { const f = noLivesCb; noLivesCb = null; setTimeout(f, 600); } c.pop(tt(id === 'starter' ? 'toast.starter' : I.frecuente ? 'toast.vf' : 'toast.pro'), 'big'); c.SFX.buy(); c.confetti(); document.body.classList.remove('ads'); c.refresh(); render(); };
+  const I = c.Iap, ok = () => { document.getElementById('vNoLives')?.remove(); if (noLivesCb && Vidas.puede()) { const f = noLivesCb; noLivesCb = null; setTimeout(f, 600); } c.pop(tt(id === 'starter' ? 'toast.starter' : id === 'temporada' ? 'toast.season' : /^monedas/.test(id) ? 'toast.coinsBought' : 'toast.pro'), 'big'); c.SFX.buy(); c.confetti(); document.body.classList.remove('ads'); c.refresh(); render(); };
   c.SFX.tap();
-  if (kind === 'paywall') {
-    const r = await I.paywall();
-    if (r === 'PURCHASED' || r === 'RESTORED') ok(); else if (r === 'sin-ui') c.toast(tt('toast.pickPlan'));
-  } else if (kind === 'pk') {
+  if (kind === 'pk') {
     if (I.tiene(id)) return c.toast(tt('toast.alreadyPro'));
     const r = await I.comprar(id);
     if (r === 'ok') ok(); else if (r === 'solo-app') c.toast(tt('toast.storeOnly')); else if (r === 'error') c.toast(tt('toast.purchaseError'));
-  } else if (I.pro) { if (!await I.centroCliente()) c.toast(tt('toast.manageInApp')); }
-  else { c.toast(await I.restaurar() ? tt('toast.restored') : tt('toast.noRestore')); c.refresh(); render(); }
+  } else { c.toast(await I.restaurar() ? tt('toast.restored') : tt('toast.noRestore')); c.refresh(); render(); }
 }
 
 export function openShop(ctx, t = 'viajeros') {

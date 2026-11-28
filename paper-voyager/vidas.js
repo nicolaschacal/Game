@@ -1,7 +1,7 @@
 // ── Vidas ──
 // Versión gratis: hasta MAX vidas. Se pierde una al perder una partida (llegar al destino no cuesta nada).
 // Se recupera una cada REGEN_MIN minutos hasta llenarse (de 0 a 5 en una hora). Con 0 no se puede salir a jugar.
-// Viajero frecuente (suscripción) = vidas ilimitadas.
+// Vidas ilimitadas: sólo durante la gracia (primeros viajes o días que regala un pack).
 // Recargas: ver un video (+1, hasta VIDEOS_DIA por día) o llenar todas con monedas (PRECIO_LLENAR).
 // ?vidas=N fuerza N vidas (para probar).
 export const MAX = 5, REGEN_MIN = 12, PRECIO_LLENAR = 150, VIDEOS_DIA = 5;

@@ -53,24 +53,31 @@ En la **web** los tres se ven como carteles simulados (así se puede probar el f
 
 ## 3. Compras (RevenueCat)
 
-La app ya está configurada con tu clave de prueba `test_PGIWIvBmdBFGIAlJEzBdlmjrEZW` (Test Store: compras simuladas, sin pasar por las tiendas). El entitlement es **`paper_voyager_pro`**.
+La app ya está configurada con tu clave de prueba `test_PGIWIvBmdBFGIAlJEzBdlmjrEZW` (Test Store: compras simuladas, sin pasar por las tiendas). Entitlements: **`pack_inicio`** y **`sin_anuncios`**.
 
 ### 3.1 En el panel de RevenueCat
 
-1. **Productos** (Products): creá tres, con los mismos identificadores en Google Play y App Store Connect:
-   - `monthly` · suscripción mensual
-   - `yearly` · suscripción anual
-   - `lifetime` · compra única (no consumible)
-2. **Entitlement** `paper_voyager_pro`: asociá los tres productos.
-3. **Offering** `default` con tres paquetes: `$rc_monthly` → monthly, `$rc_annual` → yearly, `$rc_lifetime` → lifetime. Marcala como *current*.
-4. **Paywall**: en Paywalls, creá uno para la offering `default` (plantilla a gusto). El botón "★ HACETE PRO" de la tienda lo abre con `presentPaywallIfNeeded`.
-5. **Customer Center**: en Customer Center, activá la configuración por defecto. Cuando el jugador es PRO, el botón "GESTIONAR SUSCRIPCIÓN" lo abre (cancelar, cambiar de plan, reembolso, restaurar).
-6. **Claves**: Project settings → API keys. Copiá la pública de Google (`goog_…`) y la de Apple (`appl_…`) a `CONFIG.revenuecat.apiKey` en `monetizacion.js` y poné `usarClaveDePrueba: false`.
+No hay suscripciones: sólo compras únicas (no consumibles) y monedas (consumibles).
+
+| Paquete (offering `default`) | Producto (mismo id en App Store y Google Play) | Tipo | Entitlement | Precio sugerido |
+|---|---|---|---|---|
+| `starter` | `pv_pack_inicio` | No consumible | `pack_inicio` | US$ 2,99 |
+| `temporada` | `pv_temporada_AAAA_MM` (ej. `pv_temporada_2026_12`) | No consumible | — (se detecta por el id) | US$ 4,99 |
+| `$rc_lifetime` | `pv_sin_anuncios` | No consumible | `sin_anuncios` | US$ 3,99 |
+| `monedas_s` | `pv_monedas_1200` | Consumible | — | US$ 0,99 |
+| `monedas_m` | `pv_monedas_4000` | Consumible | — | US$ 2,99 |
+| `monedas_l` | `pv_monedas_10000` | Consumible | — | US$ 5,99 |
+
+1. Creá los productos y los dos entitlements de la tabla.
+2. **Offering** `default` con los seis paquetes. Marcala como *current*.
+3. **Cada mes**: creá en las tiendas el producto del mes siguiente (`pv_temporada_AAAA_MM`), esperá a que lo aprueben y cambiá el paquete `temporada` para que apunte a él. El contenido sale solo del id (ver `paper-voyager/temporadas.js`): no hace falta tocar código. Si el panel se actualiza tarde, el jugador recibe lo del mes del producto que compró, que es el que se muestra en la tienda.
+4. No hace falta Paywall ni Customer Center: la tienda del juego muestra los packs y el botón «Restaurar compras».
+5. **Claves**: Project settings → API keys. Copiá la pública de Google (`goog_…`) y la de Apple (`appl_…`) a `CONFIG.revenuecat.apiKey` en `monetizacion.js` y poné `usarClaveDePrueba: false`.
 
 ### 3.2 En las tiendas
 
-- **Google Play Console** → Monetización → Productos: creá `lifetime` (producto gestionado) y `monthly` / `yearly` (suscripciones, con un plan base cada una). Conectá Play con RevenueCat (cuenta de servicio, está en la guía de RevenueCat).
-- **App Store Connect** → In-App Purchases: `lifetime` (Non-Consumable), `monthly` y `yearly` (Auto-Renewable, mismo grupo). Cargá la clave de In-App Purchase (.p8) en RevenueCat.
+- **Google Play Console** → Monetización → Productos integrados en la app: los seis productos de la tabla (los de monedas se marcan como consumibles en RevenueCat). Conectá Play con RevenueCat (cuenta de servicio).
+- **App Store Connect** → In-App Purchases: `pv_pack_inicio`, `pv_temporada_…` y `pv_sin_anuncios` como *Non-Consumable*; los de monedas como *Consumable*. Cargá la clave de In-App Purchase (.p8) en RevenueCat.
 - Los precios orientativos que muestra la tienda del juego (`CONFIG.revenuecat.paquetes[].precio`) se reemplazan solos por los reales cuando la offering carga.
 
 ### 3.3 Cómo está implementado (`paper-voyager/monetizacion.js`)
@@ -99,7 +106,7 @@ Qué da PRO en el juego: sin banner ni intersticiales y +25 % de monedas al guar
 2. `cd ios/App && pod install`, abrí `App.xcworkspace`, elegí tu Team en Signing. Archive → Distribute → App Store Connect.
 3. Capabilities necesarias: In-App Purchase (se agrega sola con RevenueCat).
 4. App Store Connect: ficha, capturas 6.9" y 6.5" (solo iPhone: la app ya no es universal), categoría Juegos, clasificación por edades, **App Privacy** (anuncios → "Identifiers / Advertising data", compras → "Purchase history", ubicación aproximada opcional), URL de privacidad.
-5. Revisión: Apple pide que las suscripciones muestren precio, duración y un enlace a Términos y Privacidad en el paywall; el paywall de RevenueCat ya los incluye si cargás las URLs en el panel.
+5. Revisión: cada pack muestra su contenido y el precio real de la tienda antes de comprar; el pie de la pestaña PRO enlaza Términos y Privacidad.
 
 ## 6. Política de privacidad
 
@@ -116,9 +123,9 @@ Qué da PRO en el juego: sin banner ni intersticiales y +25 % de monedas al guar
 ## 8. Checklist de aprobación (revisado nov. 2026)
 - [ ] `CONFIG.admob.testing = false` e IDs reales de AdMob (también `GADApplicationIdentifier` en Info.plist y `APPLICATION_ID` en AndroidManifest).
 - [ ] `CONFIG.revenuecat.usarClaveDePrueba = false` y claves `appl_…` / `goog_…`.
-- [ ] RevenueCat: entitlement `pack_inicio` (no consumible, paquete personalizado `starter`) y entitlements `sin_anuncios` (producto no consumible, paquete `$rc_lifetime`) y `viajero_frecuente` (suscripciones `$rc_monthly` y `$rc_annual`, mismo grupo de suscripción en App Store Connect).
+- [ ] RevenueCat: offering `default` con `starter`, `temporada`, `$rc_lifetime` y `monedas_s/m/l` (ver tabla de la sección 3.1); entitlements `pack_inicio` y `sin_anuncios`.
 - [ ] `privacidad.html` y `terminos.html`: completar nombre y correo, publicarlas en el dominio propio y actualizar `CONFIG.legal`.
-- [ ] App Store Connect: URL de privacidad, enlace al EULA estándar de Apple en la descripción (o EULA propio), capturas del paywall para la revisión de las compras.
+- [ ] App Store Connect: URL de privacidad, enlace al EULA estándar de Apple en la descripción (o EULA propio), capturas de la pestaña PRO para la revisión de las compras.
 - [x] Clima real eliminado: ahora es un interruptor día/noche, sin ubicación ni servicios externos.
 - [ ] AdMob: activar el mensaje de consentimiento (UMP/GDPR) y el de ATT en la consola de AdMob → «Privacidad y mensajes». El código ya los pide al iniciar.
 - [ ] Lista completa de `SKAdNetworkItems` de Google en Info.plist (hoy hay una sola).

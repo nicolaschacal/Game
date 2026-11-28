@@ -19,7 +19,7 @@ Leyenda: **BLOQUEA** = rechazo seguro si no se arregla · **RIESGO** = puede tra
 |---|---|---|---|
 | 1 | Ambas | IDs de prueba de AdMob en `Info.plist` (`GADApplicationIdentifier`) y `AndroidManifest.xml` (`APPLICATION_ID`), y `CONFIG.admob.testing = true` | **BLOQUEA** → poner los reales |
 | 2 | Ambas | RevenueCat con clave de prueba (`usarClaveDePrueba: true`) | **BLOQUEA** → claves `appl_…` / `goog_…` |
-| 3 | Ambas | Productos creados y con los mismos IDs: `pack_inicio` (paquete `starter`), `sin_anuncios` (`$rc_lifetime`), `viajero_frecuente` (`$rc_monthly`, `$rc_annual`, mismo grupo de suscripción) | **A MANO** |
+| 3 | Ambas | Productos creados y con los mismos IDs que en PUBLICAR.md §3.1: `pv_pack_inicio` (`starter`), `pv_temporada_AAAA_MM` (`temporada`), `pv_sin_anuncios` (`$rc_lifetime`) y monedas `pv_monedas_1200/4000/10000` (consumibles). | Pendiente |
 | 4 | Ambas | `privacidad.html` y `terminos.html` con nombre y correo reales, publicadas en un dominio propio, y `CONFIG.legal` apuntando ahí | **BLOQUEA** |
 | 5 | Apple | URL de **Soporte** obligatoria en App Store Connect (página con forma de contacto o correo) | **BLOQUEA** → hace falta el sitio |
 | 6 | Ambas | ~~Clima real con Open-Meteo~~ → reemplazado por un interruptor día/noche, sin ubicación ni servicios externos | **OK** |
@@ -41,16 +41,15 @@ Leyenda: **BLOQUEA** = rechazo seguro si no se arregla · **RIESGO** = puede tra
 - **OK** No hay cuentas ni login → no aplica borrar cuenta ni Sign in with Apple.
 - **OK** No hay contenido generado por usuarios ni chat.
 
-## 3. Compras y suscripción (Apple 3.1 · Google Pagos)
+## 3. Compras (Apple 3.1 · Google Pagos)
 
 - **OK** Todo lo digital se vende por compra dentro de la app (RevenueCat → StoreKit / Google Play Billing).
-- **OK** Pantalla de suscripción: precio, período, renovación automática, cómo cancelar y enlaces a Términos (EULA de Apple en iOS) y Privacidad.
-- **OK** Botón «Restaurar compras» y «Gestionar suscripción».
+- **OK** Sin suscripciones: sólo compras únicas y monedas; cada pack muestra su contenido y el precio real de la tienda antes de comprar.
+- **OK** Botón «Restaurar compras» (pack de inicio, temporadas y sin anuncios). Las monedas compradas no vencen (Apple 3.1.1).
 - **OK** En la app nativa los precios salen de la tienda; nunca un precio escrito a mano.
 - **OK** Texto del anual corregido («ahorrás más del 40%», antes decía «2 meses de regalo», que no era cierto).
-- **OK** Probabilidades de cofres: el cofre de oro semanal de Viajero frecuente es un premio al azar que viene con una compra → se publican las probabilidades en la tienda y en los términos (Apple 3.1.1 y Google lo exigen).
+- **OK** Ningún pack vendido trae premios al azar (contenido fijo). El cofre de oro sólo se gana jugando; igual sus probabilidades figuran en los términos.
 - **OK** Las monedas se ganan jugando; el Pack de inicio trae monedas pero los cofres nunca se venden directo.
-- **RIESGO** Viajero frecuente debe dar valor continuo (Apple 3.1.2): vidas ilimitadas, sin anuncios, +25% monedas y cofre semanal → cumple. Si se suma un traje exclusivo mensual, mejor.
 - **A MANO** Capturas del paywall para la revisión de cada producto en App Store Connect.
 
 ## 4. Anuncios
@@ -92,7 +91,7 @@ Leyenda: **BLOQUEA** = rechazo seguro si no se arregla · **RIESGO** = puede tra
 |---|---|---|
 | Política de privacidad | Obligatoria | Obligatoria |
 | Soporte / contacto | **Obligatoria** (Support URL) | Correo de contacto obligatorio (el sitio es opcional) |
-| Términos de uso | Requerido para suscripciones (o EULA estándar de Apple) | Recomendado |
+| Términos de uso | Recomendado (describe cada pack) | Recomendado |
 | Página del juego (marketing) | Opcional | Opcional |
 
 Ya existen `privacidad.html` y `terminos.html`; faltan la página de soporte y una portada simple del juego, en un dominio propio.
@@ -117,14 +116,13 @@ Ya existen `privacidad.html` y `terminos.html`; faltan la página de soporte y u
 | Google Datos del usuario | Ya no se usa ubicación | **OK** formulario de Seguridad de datos: solo ID de publicidad (AdMob), compras (RevenueCat), diagnóstico de SDK |
 | Google Política de anuncios | Intersticiales solo en pausas naturales, nunca al abrir la app ni durante el juego | **OK** |
 | Google Pagos | Todo por Google Play Billing (RevenueCat) | **OK** |
-| Google Suscripciones | Oferta clara + cómo cancelar | **OK** |
 
 ### Lista final, en orden
 
 1. Completar nombre y correo en `privacidad.html`, `terminos.html` y `soporte.html`; publicar el sitio en dominio propio y actualizar `CONFIG.legal`.
 2. Cuentas: Apple Developer y Google Play (si podés, de empresa: evita los 12 testers).
 3. AdMob: app + bloques reales → IDs en `Info.plist`, `AndroidManifest.xml` y `monetizacion.js`; `testing: false`; mensajes de privacidad (UMP y ATT) activos; lista completa de `SKAdNetworkItems`.
-4. Tiendas + RevenueCat: `pack_inicio`, `sin_anuncios`, `viajero_frecuente` (mensual y anual) → claves reales, `usarClaveDePrueba: false`.
+4. Tiendas + RevenueCat: packs de PUBLICAR.md §3.1 (inicio, temporada, sin anuncios, monedas) → claves reales, `usarClaveDePrueba: false`.
 5. Build: Xcode 26 → Archive → informe de privacidad → TestFlight. Android: AAB → prueba cerrada.
 6. Probar compras en sandbox y abrir la app en iPad (modo compatibilidad).
 7. Fichas: capturas de iPhone 6,9", descripción que mencione las compras, clasificación por edad, etiquetas de privacidad / Seguridad de datos, notas para el revisor.
