@@ -9,6 +9,11 @@ import { t as tt } from './i18n.js';
 import { CHEST, COIN } from './runner-art.js';
 
 export const SLOTS = 4, FREE_MS = 4 * 3600e3;
+// «Abrir ya» (con video, o sin video si compró Sin anuncios): hasta AD_DAY veces por día, para todos
+export const AD_DAY = 6;
+const dayKey = () => new Date().toDateString();
+const adsLeft = () => { const a = C.store.get('chestAds', null); return AD_DAY - (a && a.d === dayKey() ? a.n : 0); };
+const useAd = () => { const a = C.store.get('chestAds', null), n = a && a.d === dayKey() ? a.n : 0; C.store.set('chestAds', { d: dayKey(), n: n + 1 }); };
 export const TIERS = {
   madera: { ms: 0, glow: '#F2B937' },
   plata: { ms: 20 * 60e3, glow: '#BFD3EE' },
@@ -26,7 +31,7 @@ export function chestArt(tier = 'madera') {
   return ART[tier] = m ? CHEST.replace(/#[0-9A-Fa-f]{6}/g, c => m[c] || c) : CHEST;
 }
 
-let C = null; // ctx del juego (store, ITEMS, stock, addCoins, V, Iap, Ads, SFX, pop, confetti, buzz, refresh)
+let C = null; // ctx del juego (store, ITEMS, stock, addCoins, V, Iap, Ads, SFX, pop, buzz, refresh)
 const now = () => Date.now();
 const sfx = n => { try { C.SFX?.[n]?.(); } catch (e) {} };
 function load() {
@@ -36,7 +41,7 @@ function load() {
 const save = S => C.store.set('cofres', S);
 export function initCofres(ctx) { C = ctx; }
 export const tierName = t => tt('chest.t.' + t);
-const isReady = c => C.Iap?.pro || c.ready <= now();
+const isReady = c => c.ready <= now(); // Sin anuncios NO saltea la espera: sólo hace que «Abrir ya» no pida video
 
 // Rareza del cofre de la pista: más chance de los buenos en las vueltas difíciles
 export function rollTier(lap = 0) {
@@ -76,21 +81,22 @@ export function openCofres(ctx, onClose) {
       const ok = isReady(c), left = c.ready - now();
       return `<div class="ks ${c.t}${ok ? ' rdy' : ''}"><div class="ka">${chestArt(c.t)}</div><b>${tierName(c.t)}</b>`
         + (ok ? `<button class="kb go" data-open="${i}">${tt('chest.open')}</button>`
-          : `<small data-left="${c.ready}">${fmtT(left)}</small><button class="kb ad" data-ad="${i}">▶ ${c.t === 'oro' && left > 3600e3 ? tt('chest.skip1h') : tt('chest.skipAd')}</button>`) + `</div>`;
+          : `<small data-left="${c.ready}">${fmtT(left)}</small>${adsLeft() > 0 ? `<button class="kb ad" data-ad="${i}">▶ ${c.t === 'oro' && left > 3600e3 ? tt('chest.skip1h') : tt('chest.skipAd')}</button>` : ''}`) + `</div>`;
     };
     const fr = S.free <= now();
     root.innerHTML = `<div class="head"><button class="round close" data-x aria-label="${tt('common.close')}">✕</button><small>${tt('chest.panelSub')}</small><h2>${tt('chest.panel')}</h2></div>
 <div class="kfree${fr ? ' rdy' : ''}"><div class="ka">${chestArt('madera')}</div><div class="kt"><b>${tt('chest.free')}</b><small>${fr ? tt('chest.freeNow') : tt('chest.freeIn', { time: `<span data-left="${S.free}">${fmtT(S.free - now())}</span>` })}</small></div>${fr ? `<button class="kb go" data-free>${tt('chest.open')}</button>` : ''}</div>
 <div class="kgrid">${Array.from({ length: SLOTS }, (_, i) => slot(S.slots[i], i)).join('')}</div>
-<div class="khow"><b>${tt('chest.howT')}</b>${tt('chest.how', { n: SLOTS })}${pro ? '' : `<br><u>${tt('chest.proHint')}</u>`}</div>
+<div class="khow"><b>${tt('chest.howT')}</b>${tt('chest.how', { n: SLOTS })}<br>${tt('chest.adLimit', { n: AD_DAY, left: Math.max(0, adsLeft()) })}${pro ? '' : `<br><u>${tt('chest.proHint')}</u>`}</div>
 <div class="ktiers">${Object.keys(TIERS).map(k => `<div><span>${chestArt(k)}</span><b>${tierName(k)}</b><small>${tt('chest.has.' + k)}</small></div>`).join('')}</div>`;
     root.querySelector('[data-x]').onclick = close;
     root.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const S2 = load(), c = S2.slots[+b.dataset.open]; if (!c || !isReady(c)) return; S2.slots.splice(+b.dataset.open, 1); save(S2); reveal(c.t).then(draw); });
     root.querySelector('[data-free]')?.addEventListener('click', () => { const S2 = load(); if (S2.free > now()) return; S2.free = now() + FREE_MS; save(S2); reveal('madera').then(draw); });
     root.querySelectorAll('[data-ad]').forEach(b => b.onclick = async () => {
-      sfx('tap'); b.disabled = true;
+      if (adsLeft() <= 0) return; sfx('tap'); b.disabled = true;
       let ok = false; try { ok = await C.Ads?.recompensa?.('chest'); } catch (e) {}
       if (!ok) { b.disabled = false; return; }
+      useAd();
       const S2 = load(), c = S2.slots[+b.dataset.ad]; if (!c) return;
       c.ready = c.t === 'oro' && c.ready - now() > 3600e3 ? c.ready - 3600e3 : now(); save(S2); sfx('prize'); draw();
     });
@@ -156,7 +162,7 @@ export function reveal(tier = 'madera') {
     const open = () => {
       busy = true; hint.style.display = 'none'; kc.classList.add('shake'); sfx('chest'); try { C.buzz?.([15, 30, 15]); } catch (e) {}
       setTimeout(() => {
-        kc.classList.remove('shake'); kc.classList.add('open'); ov.classList.add('lit'); sfx('prize'); try { C.confetti?.(); C.buzz?.([20, 40, 20]); } catch (e) {}
+        kc.classList.remove('shake'); kc.classList.add('open'); ov.classList.add('lit'); sfx('prize'); try { C.buzz?.([20, 40, 20]); } catch (e) {}
         list.forEach((r, k) => setTimeout(() => {
           const d = document.createElement('div'); d.className = 'kcard' + (r.souvenir ? ' sv' : '');
           d.innerHTML = `<div class="ki">${arts[k]}</div><b>${rewardText(r)}</b><small>${rewardSub(r)}</small>`; kr.appendChild(d); sfx(r.souvenir ? 'win' : 'tap');

@@ -653,7 +653,7 @@
  "chest.full": "상자가 가득 찼어요: +◉{n}",
  "chest.howT": "어떻게 작동하나요?",
  "chest.how": "상자는 트랙 위에 나타나거나 미션을 완료하면 생기고, 져도 사라지지 않아요. 나무 상자는 바로 열리고, 은 상자는 20분, 황금 상자는 2시간이 걸려요. 칸은 {n}개예요. 가득 차면 새 상자는 동전 몇 개로 바뀌어요.",
- "chest.proHint": "PRO면 모두 바로 열려요.",
+ "chest.proHint": "광고 제거가 있으면 「지금 열기」에 영상이 필요 없어요.",
  "chest.has.madera": "동전, 가끔 아이템",
  "chest.has.plata": "동전, 아이템, 어쩌면 기념품",
  "chest.has.oro": "동전 잔뜩, 아이템 2개와 기념품",
@@ -1333,7 +1333,7 @@
  "lives.lostLast": "라이프가 없어요",
  "pack.noads": "광고 제거",
  "pack.noads.desc": "한 번 결제로 영구 적용",
- "pack.noads.long": "모든 광고를 영원히 없애요. 영상 보상(부활, 생명, 코인 2배)은 보지 않아도 바로 받아요.",
+ "pack.noads.long": "모든 광고를 영원히 없애요. 영상 보상(부활, 생명, 코인 2배, 상자 지금 열기)은 보지 않아도 바로 받아요.",
  "pack.once": "1회 결제",
  "legal.terms": "이용약관",
  "legal.privacy": "개인정보 처리방침",
@@ -1376,7 +1376,7 @@
  "legal.packs": "모든 구매는 App Store 또는 Google Play 계정으로 한 번만 결제돼요. 구독은 없어요.",
  "season.items": "파워업: 부활 2, 방패 2, 더블 2",
  "offer.noads.t": "광고가 지겨우세요?",
- "offer.noads.s": "광고 제거로 영상 없이 지금 바로 부활해요. 영원히요.",
+ "offer.noads.s": "광고 제거로 영상 없이 지금 바로 보상을 받아요. 영원히요.",
  "offer.noads.skip": "영상 보러 가기",
  "offer.season.t": "새 시즌이 왔어요!",
  "offer.coins.t": "코인이 부족하세요?",
@@ -1388,5 +1388,10 @@
  "route.unlock.h2": "더 저렴해요",
  "route.unlock.p2": "첫 항공권만 내면 루트의 나머지 정류장은 포함이에요.",
  "route.unlock.h3": "보너스와 도장",
- "route.unlock.p3": "지지 않고 완주하면 코인 보너스와 여권 도장을 받아요. 지도에서 초록 버튼을 찾아 한번 해 보세요!"
+ "route.unlock.p3": "지지 않고 완주하면 코인 보너스와 여권 도장을 받아요. 지도에서 초록 버튼을 찾아 한번 해 보세요!",
+ "arrive.title": "{place} 도착!",
+ "arrive.next": "계속",
+ "how.basics": "기본",
+ "how.back": "돌아가기",
+ "chest.adLimit": "「지금 열기」는 하루 {n}번까지 (남은 횟수 {left})."
 }

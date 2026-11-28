@@ -79,7 +79,9 @@ function simulado(tipo, seg) {
   });
 }
 
+let preAd = null; // lo fija index.html: muestra la oferta de «sin anuncios» antes de un video con recompensa
 export const Ads = {
+  setPreAd(f) { preAd = f; },
   get enabled() { return !pro; },
   // Punto de entrada a «opciones de privacidad» que pide Google cuando hay formulario de consentimiento (UMP).
   get privacidadAds() { return nativo() && consentOpts; },
@@ -121,6 +123,7 @@ export const Ads = {
   // Video con recompensa. Devuelve true si el jugador lo vio entero (y hay que darle el premio).
   async recompensa(motivo) {
     if (noAds) return true; // sin anuncios: el premio llega directo, sin ver el video
+    if (preAd) { try { if (await preAd(motivo)) return true; } catch (e) {} } // antes del video: oferta de «sin anuncios» (si la compra, premio directo)
     const A = plugin('AdMob');
     if (nativo() && A) {
       try {

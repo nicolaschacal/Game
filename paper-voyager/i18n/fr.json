@@ -642,7 +642,7 @@
  "chest.full": "Coffres pleins : +◉{n}",
  "chest.howT": "Comment ça marche ?",
  "chest.how": "Ils apparaissent sur la piste et quand tu réussis des missions, et tu les gardes même si tu perds. Le coffre en bois s'ouvre tout de suite ; l'argent prend 20 min et l'or 2 h. Tu as {n} emplacements : s'ils sont pleins, les nouveaux deviennent quelques pièces.",
- "chest.proHint": "Avec PRO, tout s'ouvre tout de suite.",
+ "chest.proHint": "Avec Sans publicité, « Ouvrir » ne demande pas de vidéo.",
  "chest.has.madera": "Des pièces et parfois un objet",
  "chest.has.plata": "Des pièces, un objet et peut-être un souvenir",
  "chest.has.oro": "Plein de pièces, 2 objets et des souvenirs",
@@ -1333,7 +1333,7 @@
  "lives.lostLast": "Plus de vies",
  "pack.noads": "Sans publicité",
  "pack.noads.desc": "Pour toujours, un seul paiement",
- "pack.noads.long": "Supprime toutes les pubs pour toujours. Les récompenses des vidéos (réanimer, vies, pièces x2) arrivent directement, sans les regarder.",
+ "pack.noads.long": "Supprime toutes les pubs pour toujours. Les récompenses des vidéos (réanimer, vies, pièces x2, ouvrir les coffres) arrivent directement, sans les regarder.",
  "pack.once": "Paiement unique",
  "legal.terms": "Conditions d’utilisation",
  "legal.privacy": "Confidentialité",
@@ -1376,7 +1376,7 @@
  "legal.packs": "Tout se paie une seule fois avec ton compte App Store ou Google Play. Aucun abonnement.",
  "season.items": "Bonus : 2 réanimations, 2 boucliers et 2 doubles",
  "offer.noads.t": "Marre des pubs ?",
- "offer.noads.s": "Avec Sans publicité, tu reviens tout de suite, sans vidéo, pour toujours.",
+ "offer.noads.s": "Avec Sans publicité, tu reçois la récompense tout de suite, sans vidéo, pour toujours.",
  "offer.noads.skip": "Continuer vers la vidéo",
  "offer.season.t": "La nouvelle saison est là !",
  "offer.coins.t": "Pas assez de pièces ?",
@@ -1388,5 +1388,10 @@
  "route.unlock.h2": "MOINS CHER",
  "route.unlock.p2": "Tu ne paies que le premier billet : les autres étapes de l'itinéraire sont incluses.",
  "route.unlock.h3": "BONUS ET TAMPON",
- "route.unlock.p3": "Termine-le sans perdre et gagne un bonus de pièces et un tampon dans tes passeports. Cherche le bouton vert sur la carte et essaie-en un !"
+ "route.unlock.p3": "Termine-le sans perdre et gagne un bonus de pièces et un tampon dans tes passeports. Cherche le bouton vert sur la carte et essaie-en un !",
+ "arrive.title": "BIENVENUE À {place} !",
+ "arrive.next": "CONTINUER",
+ "how.basics": "Les bases",
+ "how.back": "RETOUR",
+ "chest.adLimit": "« Ouvrir » s’utilise {n} fois par jour (il en reste {left})."
 }

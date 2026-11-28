@@ -642,7 +642,7 @@
  "chest.full": "Baús cheios: +◉{n}",
  "chest.howT": "Como funcionam?",
  "chest.how": "Aparecem na pista e ao cumprir missões, e ficam guardados mesmo se você perder. O de madeira abre na hora; o de prata leva 20 min e o de ouro 2 h. Você tem {n} espaços: se estiverem cheios, os novos viram algumas moedas.",
- "chest.proHint": "Com PRO todos abrem na hora.",
+ "chest.proHint": "Com Sem anúncios, «Abrir já» não pede vídeo.",
  "chest.has.madera": "Moedas e às vezes um item",
  "chest.has.plata": "Moedas, um item e talvez um souvenir",
  "chest.has.oro": "Muitas moedas, 2 itens e souvenirs",
@@ -1333,7 +1333,7 @@
  "lives.lostLast": "Você ficou sem vidas",
  "pack.noads": "Sem anúncios",
  "pack.noads.desc": "Para sempre, um só pagamento",
- "pack.noads.long": "Remove todos os anúncios para sempre. Os prêmios dos vídeos (reviver, vidas, dobrar moedas) chegam na hora, sem assistir.",
+ "pack.noads.long": "Remove todos os anúncios para sempre. Os prêmios dos vídeos (reviver, vidas, dobrar moedas, abrir baús já) chegam na hora, sem assistir.",
  "pack.once": "Pagamento único",
  "legal.terms": "Termos de uso",
  "legal.privacy": "Privacidade",
@@ -1376,7 +1376,7 @@
  "legal.packs": "Tudo é pago uma única vez com sua conta da App Store ou do Google Play. Não há assinaturas.",
  "season.items": "Potencializadores: 2 reviver, 2 escudos e 2 dobros",
  "offer.noads.t": "Cansado dos anúncios?",
- "offer.noads.s": "Com Sem anúncios você revive agora mesmo, sem vídeo, para sempre.",
+ "offer.noads.s": "Com Sem anúncios você recebe o prêmio agora mesmo, sem vídeo, para sempre.",
  "offer.noads.skip": "Continuar para o vídeo",
  "offer.season.t": "Chegou a nova temporada!",
  "offer.coins.t": "Faltam moedas?",
@@ -1388,5 +1388,10 @@
  "route.unlock.h2": "MAIS BARATO",
  "route.unlock.p2": "Você paga só a primeira passagem: as outras paradas da rota estão incluídas.",
  "route.unlock.h3": "BÔNUS E CARIMBO",
- "route.unlock.p3": "Complete sem perder e ganhe um bônus de moedas e um carimbo nos seus passaportes. Procure o botão verde no mapa e experimente uma!"
+ "route.unlock.p3": "Complete sem perder e ganhe um bônus de moedas e um carimbo nos seus passaportes. Procure o botão verde no mapa e experimente uma!",
+ "arrive.title": "VOCÊ CHEGOU A {place}!",
+ "arrive.next": "CONTINUAR",
+ "how.basics": "O básico",
+ "how.back": "VOLTAR",
+ "chest.adLimit": "«Abrir já» pode ser usado {n} vezes por dia (restam {left})."
 }
