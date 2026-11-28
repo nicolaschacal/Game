@@ -1388,5 +1388,9 @@
  "route.unlock.h2": "CHEAPER",
  "route.unlock.p2": "You only pay the first ticket: the other stops on the route are included.",
  "route.unlock.h3": "BONUS AND STAMP",
- "route.unlock.p3": "Finish it without losing and you get a coin bonus and a stamp in your passports. Look for the green button on the map and try one!"
+ "route.unlock.p3": "Finish it without losing and you get a coin bonus and a stamp in your passports. Look for the green button on the map and try one!",
+ "arrive.title": "YOU MADE IT TO {place}!",
+ "arrive.next": "CONTINUE",
+ "how.basics": "The basics",
+ "how.back": "BACK"
 }

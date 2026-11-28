@@ -1388,5 +1388,9 @@
  "route.unlock.h2": "더 저렴해요",
  "route.unlock.p2": "첫 항공권만 내면 루트의 나머지 정류장은 포함이에요.",
  "route.unlock.h3": "보너스와 도장",
- "route.unlock.p3": "지지 않고 완주하면 코인 보너스와 여권 도장을 받아요. 지도에서 초록 버튼을 찾아 한번 해 보세요!"
+ "route.unlock.p3": "지지 않고 완주하면 코인 보너스와 여권 도장을 받아요. 지도에서 초록 버튼을 찾아 한번 해 보세요!",
+ "arrive.title": "{place} 도착!",
+ "arrive.next": "계속",
+ "how.basics": "기본",
+ "how.back": "돌아가기"
 }

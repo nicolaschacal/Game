@@ -367,7 +367,7 @@ async function onClick(e) {
     if (!c.buy(price, R.pass)) return bad(el);
     const r = V.buyPass(id, w); // se le pasa el saldo previo al cobro: buyPass sólo valida
     if (!r.ok) { c.addCoins(price); return bad(el); }
-    fresh = id; c.SFX.stamp(); c.confetti(); c.pop(tt('toast.prize', { name: R.pass.toUpperCase() }), 'big');
+    fresh = id; c.SFX.stamp(); c.pop(tt('toast.prize', { name: R.pass.toUpperCase() }), 'big');
     done(c); setTimeout(() => { if (fresh === id) fresh = null; }, 900);
   } else if (kind === 'photo' || kind === 'sou') {
     const P = V.PHOTO;
@@ -405,7 +405,7 @@ async function livesBuy(c, kind, el) {
   redraw();
 }
 async function proFlow(c, kind, id) {
-  const I = c.Iap, ok = () => { document.getElementById('vNoLives')?.remove(); if (document.getElementById('vOffer')) closeOffer(true); if (noLivesCb && Vidas.puede()) { const f = noLivesCb; noLivesCb = null; setTimeout(f, 600); } c.pop(tt(id === 'starter' ? 'toast.starter' : id === 'temporada' ? 'toast.season' : /^monedas/.test(id) ? 'toast.coinsBought' : 'toast.pro'), 'big'); c.SFX.buy(); c.confetti(); document.body.classList.remove('ads'); c.refresh(); render(); };
+  const I = c.Iap, ok = () => { document.getElementById('vNoLives')?.remove(); if (document.getElementById('vOffer')) closeOffer(true); if (noLivesCb && Vidas.puede()) { const f = noLivesCb; noLivesCb = null; setTimeout(f, 600); } c.pop(tt(id === 'starter' ? 'toast.starter' : id === 'temporada' ? 'toast.season' : /^monedas/.test(id) ? 'toast.coinsBought' : 'toast.pro'), 'big'); c.SFX.buy(); document.body.classList.remove('ads'); c.refresh(); render(); };
   c.SFX.tap();
   if (kind === 'pk') {
     if (I.tiene(id)) return c.toast(tt('toast.alreadyPro'));

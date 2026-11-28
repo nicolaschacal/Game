@@ -505,7 +505,7 @@ export function selfieReveal(ctx, i, res) {
   el.innerHTML = `<div class="row"><div class="pol">${selfieHTML(i, res.shot, { frame: V.PHOTO?.frame, filter: V.PHOTO?.filter, hero, rot: 0 })}</div><div class="tx"><div class="tt">${res.nuevo ? tt('toast.selfieNew') : tt('album.dup', { n: res.coins })}</div>${res.nuevo ? `<div class="cc">+◉${res.coins}</div>` : ''}</div></div>`
     + (R ? `<div class="rg">${tt('album.regionDone', { region: esc(R.name.toUpperCase()) })}<br>+◉300 +♥</div>` : '') + sparks;
   document.body.append(fl, el);
-  try { ctx.SFX?.[res.nuevo ? 'prize' : 'tap']?.(); ctx.buzz?.([20, 30, 20]); if (R) { setTimeout(() => { ctx.confetti?.(); ctx.SFX?.win?.(); }, 700); } } catch (e) {}
+  try { ctx.SFX?.[res.nuevo ? 'prize' : 'tap']?.(); ctx.buzz?.([20, 30, 20]); if (R) { setTimeout(() => { ctx.SFX?.win?.(); }, 700); } } catch (e) {}
   setTimeout(() => { fl.remove(); el.remove(); }, long ? 2800 : 1900);
 }
 

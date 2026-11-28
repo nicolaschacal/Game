@@ -617,7 +617,7 @@ function applyMood(root, mood) {
 }
 
 // ── Escena de diálogo (como en los juegos de aventura: personaje grande, globo de papel, tocar para seguir) ──
-// ctx: { thumbOf, wornOf, SFX, buzz, confetti }. Devuelve una promesa al cerrarse.
+// ctx: { thumbOf, wornOf, SFX, buzz }. Devuelve una promesa al cerrarse.
 export function playScene(ctx, hero, id, opts = {}) {
   css();
   // opts.lines: una conversación suelta (p. ej. la bienvenida) con el mismo escenario de diálogo, sin postal al final
@@ -678,7 +678,7 @@ export function playScene(ctx, hero, id, opts = {}) {
     const winSkin = r => { if (!r.skin) return ''; let art = ''; try { art = uniq(ctx.thumbOf?.(hero, r.skin) || ''); } catch (e) {} // ids propios: la escena ya tiene un personaje con los mismos ids
       return `<div class="hwin"><div class="hwa">${art}</div><div><em>${tt('hist.win.title')}</em><b>${esc(tt('cast.skin.' + r.skin))}</b><small>${tt('hist.win.skinSub')}</small></div></div>`; };
     const finale = () => {
-      clearInterval(typing); ov.classList.add('fin'); sfx('prize'); try { ctx.buzz?.([20, 40, 20]); ctx.confetti?.(); } catch (e) {}
+      clearInterval(typing); ov.classList.add('fin'); sfx('prize'); try { ctx.buzz?.([20, 40, 20]); } catch (e) {}
       const r = ch.reward || {}, chips = [r.coins ? `+◉ ${r.coins}` : '', r.chest ? tt('chest.t.' + r.chest) : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
       const card = document.createElement('div'); card.className = 'hend';
       card.innerHTML = `<small>${tt('diary.newPostal')} · ${ch.id}/${S.chapters.filter(c => !c.secret).length}${ch.secret ? ' · ' + tt('diary.secret') : ''}</small><div class="hpc">${postalFront(ch, 250)}</div><b>${esc(ch.title)}</b>${opts.replay ? '' : `<div class="hrw">${chips}</div>${winSkin(r)}`}<button class="hok">${opts.replay ? tt('diary.close') : tt('diary.saveIt')}</button>`;

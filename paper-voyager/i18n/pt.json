@@ -1388,5 +1388,9 @@
  "route.unlock.h2": "MAIS BARATO",
  "route.unlock.p2": "Você paga só a primeira passagem: as outras paradas da rota estão incluídas.",
  "route.unlock.h3": "BÔNUS E CARIMBO",
- "route.unlock.p3": "Complete sem perder e ganhe um bônus de moedas e um carimbo nos seus passaportes. Procure o botão verde no mapa e experimente uma!"
+ "route.unlock.p3": "Complete sem perder e ganhe um bônus de moedas e um carimbo nos seus passaportes. Procure o botão verde no mapa e experimente uma!",
+ "arrive.title": "VOCÊ CHEGOU A {place}!",
+ "arrive.next": "CONTINUAR",
+ "how.basics": "O básico",
+ "how.back": "VOLTAR"
 }

@@ -1388,5 +1388,9 @@
  "route.unlock.h2": "MOINS CHER",
  "route.unlock.p2": "Tu ne paies que le premier billet : les autres étapes de l'itinéraire sont incluses.",
  "route.unlock.h3": "BONUS ET TAMPON",
- "route.unlock.p3": "Termine-le sans perdre et gagne un bonus de pièces et un tampon dans tes passeports. Cherche le bouton vert sur la carte et essaie-en un !"
+ "route.unlock.p3": "Termine-le sans perdre et gagne un bonus de pièces et un tampon dans tes passeports. Cherche le bouton vert sur la carte et essaie-en un !",
+ "arrive.title": "BIENVENUE À {place} !",
+ "arrive.next": "CONTINUER",
+ "how.basics": "Les bases",
+ "how.back": "RETOUR"
 }

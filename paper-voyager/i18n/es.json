@@ -1388,5 +1388,9 @@
  "route.unlock.h2": "MÁS BARATO",
  "route.unlock.p2": "Pagas solo el primer pasaje: las demás paradas de la ruta van incluidas.",
  "route.unlock.h3": "BONO Y SELLO",
- "route.unlock.p3": "Complétala sin perder y ganas un bono de monedas y un sello en tus pasaportes. ¡Busca el botón verde en el mapa y prueba una!"
+ "route.unlock.p3": "Complétala sin perder y ganas un bono de monedas y un sello en tus pasaportes. ¡Busca el botón verde en el mapa y prueba una!",
+ "arrive.title": "¡LLEGASTE A {place}!",
+ "arrive.next": "CONTINUAR",
+ "how.basics": "Lo básico",
+ "how.back": "VOLVER"
 }

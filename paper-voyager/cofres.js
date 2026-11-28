@@ -26,7 +26,7 @@ export function chestArt(tier = 'madera') {
   return ART[tier] = m ? CHEST.replace(/#[0-9A-Fa-f]{6}/g, c => m[c] || c) : CHEST;
 }
 
-let C = null; // ctx del juego (store, ITEMS, stock, addCoins, V, Iap, Ads, SFX, pop, confetti, buzz, refresh)
+let C = null; // ctx del juego (store, ITEMS, stock, addCoins, V, Iap, Ads, SFX, pop, buzz, refresh)
 const now = () => Date.now();
 const sfx = n => { try { C.SFX?.[n]?.(); } catch (e) {} };
 function load() {
@@ -156,7 +156,7 @@ export function reveal(tier = 'madera') {
     const open = () => {
       busy = true; hint.style.display = 'none'; kc.classList.add('shake'); sfx('chest'); try { C.buzz?.([15, 30, 15]); } catch (e) {}
       setTimeout(() => {
-        kc.classList.remove('shake'); kc.classList.add('open'); ov.classList.add('lit'); sfx('prize'); try { C.confetti?.(); C.buzz?.([20, 40, 20]); } catch (e) {}
+        kc.classList.remove('shake'); kc.classList.add('open'); ov.classList.add('lit'); sfx('prize'); try { C.buzz?.([20, 40, 20]); } catch (e) {}
         list.forEach((r, k) => setTimeout(() => {
           const d = document.createElement('div'); d.className = 'kcard' + (r.souvenir ? ' sv' : '');
           d.innerHTML = `<div class="ki">${arts[k]}</div><b>${rewardText(r)}</b><small>${rewardSub(r)}</small>`; kr.appendChild(d); sfx(r.souvenir ? 'win' : 'tap');

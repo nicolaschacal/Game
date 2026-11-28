@@ -1388,5 +1388,9 @@
  "route.unlock.h2": "GÜNSTIGER",
  "route.unlock.p2": "Du zahlst nur das erste Ticket: Die anderen Stopps der Route sind inklusive.",
  "route.unlock.h3": "BONUS UND STEMPEL",
- "route.unlock.p3": "Schaff sie ohne zu verlieren und du bekommst einen Münzbonus und einen Stempel in deinen Pässen. Such den grünen Knopf auf der Karte und probier eine aus!"
+ "route.unlock.p3": "Schaff sie ohne zu verlieren und du bekommst einen Münzbonus und einen Stempel in deinen Pässen. Such den grünen Knopf auf der Karte und probier eine aus!",
+ "arrive.title": "DU BIST IN {place}!",
+ "arrive.next": "WEITER",
+ "how.basics": "Die Grundlagen",
+ "how.back": "ZURÜCK"
 }
