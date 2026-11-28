@@ -69,7 +69,7 @@ function injectCSS() {
 .pp .ds{font:700 10.5px/1.25 Nunito;color:#5d5640;margin:5px 4px 3px;min-height:26px}.pp .pm{font:900 8.5px Nunito;letter-spacing:.5px;color:var(--mute);margin-bottom:8px}
 .pp.solo{grid-column:1/3;justify-self:center;width:calc(50% - 6px)}
 .pp.own{background:#FFF9E8}
-.stp{transform:rotate(-16deg);transform-box:fill-box;transform-origin:center}.stp.new{animation:vstamp .55s cubic-bezier(.2,1.3,.3,1) both}
+.vpStamp{transform:rotate(-16deg);transform-box:fill-box;transform-origin:center}.vpStamp.new{animation:vstamp .55s cubic-bezier(.2,1.3,.3,1) both}
 @keyframes vstamp{0%{transform:scale(3) rotate(-40deg);opacity:0}55%{transform:scale(.88) rotate(-16deg);opacity:1}100%{transform:scale(1) rotate(-16deg);opacity:1}}
 .pp.pulse{animation:vpulse .5s .2s}@keyframes vpulse{40%{transform:scale(1.04)}}
 .ph{position:relative;border-radius:18px;border:3.5px solid var(--ink);box-shadow:0 5px 0 var(--ink);background:var(--cream);padding:8px 8px 10px;text-align:center;color:var(--ink)}
@@ -162,7 +162,7 @@ function booklet(R, own, isNew) {
 <g transform="translate(-6 4) scale(1.0)"><circle cx="66" cy="57" r="30" fill="#F2B937" stroke="#FFF4DC" stroke-width="3.5"/><circle cx="66" cy="57" r="24" fill="#FFD86B" stroke="#C98A1E" stroke-width="1.6"/><g transform="translate(6 0)">${GLYPH[R.id] || ''}</g></g>
 <text x="62" y="112" text-anchor="middle" font-family="'Lilita One',sans-serif" font-size="14" letter-spacing="1" fill="#F2B937" stroke="${R.dark}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${tt('passport.word')}</text>
 <text x="62" y="128" text-anchor="middle" font-family="'Lilita One',sans-serif" font-size="11" letter-spacing="1.2" fill="#FFF4DC">${esc(R.name.toUpperCase())}</text>
-${own ? `<g class="stp${isNew ? ' new' : ''}"><g opacity=".93"><circle cx="84" cy="88" r="23" fill="#FFF4DC" fill-opacity=".72" stroke="#C8301A" stroke-width="3.5"/><circle cx="84" cy="88" r="18.5" fill="none" stroke="#C8301A" stroke-width="1.4" stroke-dasharray="3 2"/><text x="84" y="92" text-anchor="middle" font-family="'Lilita One',sans-serif" font-size="10.5" fill="#C8301A">${tt('passport.owned')}</text></g></g>` : ''}</svg>`;
+${own ? `<g class="vpStamp${isNew ? ' new' : ''}"><g opacity=".93"><circle cx="84" cy="88" r="23" fill="#FFF4DC" fill-opacity=".72" stroke="#C8301A" stroke-width="3.5"/><circle cx="84" cy="88" r="18.5" fill="none" stroke="#C8301A" stroke-width="1.4" stroke-dasharray="3 2"/><text x="84" y="92" text-anchor="middle" font-family="'Lilita One',sans-serif" font-size="10.5" fill="#C8301A">${tt('passport.owned')}</text></g></g>` : ''}</svg>`;
 }
 
 function pasaportes(c) {
