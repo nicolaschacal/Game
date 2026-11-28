@@ -642,7 +642,7 @@
  "chest.full": "Chests full: +◉{n}",
  "chest.howT": "How do they work?",
  "chest.how": "They appear on the track and when you complete missions, and you keep them even if you lose. Wooden chests open instantly; silver takes 20 min and gold 2 h. You have {n} slots: when they're full, new chests turn into a few coins.",
- "chest.proHint": "With No ads, all chests open instantly.",
+ "chest.proHint": "With No ads, “Open now” needs no video.",
  "chest.has.madera": "Coins and sometimes an item",
  "chest.has.plata": "Coins, an item and maybe a souvenir",
  "chest.has.oro": "Lots of coins, 2 items and souvenirs",
@@ -1333,7 +1333,7 @@
  "lives.lostLast": "No lives left",
  "pack.noads": "No ads",
  "pack.noads.desc": "Forever, one payment",
- "pack.noads.long": "Removes all ads forever. Video rewards (revive, lives, double coins) are yours instantly and chests open right away.",
+ "pack.noads.long": "Removes all ads forever. Video rewards (revive, lives, double coins, open chests now) are yours instantly, no watching.",
  "pack.once": "One-time",
  "legal.terms": "Terms of Use",
  "legal.privacy": "Privacy Policy",
@@ -1392,5 +1392,6 @@
  "arrive.title": "YOU MADE IT TO {place}!",
  "arrive.next": "CONTINUE",
  "how.basics": "The basics",
- "how.back": "BACK"
+ "how.back": "BACK",
+ "chest.adLimit": "“Open now” can be used {n} times a day ({left} left)."
 }

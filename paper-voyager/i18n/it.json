@@ -642,7 +642,7 @@
  "chest.full": "Forzieri pieni: +◉{n}",
  "chest.howT": "Come funzionano?",
  "chest.how": "Compaiono sulla pista e quando completi le missioni, e li tieni anche se perdi. Quello di legno si apre subito; l'argento richiede 20 min e l'oro 2 h. Hai {n} spazi: se sono pieni, i nuovi diventano qualche moneta.",
- "chest.proHint": "Con Senza pubblicità si aprono tutti subito.",
+ "chest.proHint": "Con Senza pubblicità, «Apri ora» non chiede video.",
  "chest.has.madera": "Monete e a volte un oggetto",
  "chest.has.plata": "Monete, un oggetto e forse un souvenir",
  "chest.has.oro": "Tante monete, 2 oggetti e souvenir",
@@ -1333,7 +1333,7 @@
  "lives.lostLast": "Vite finite",
  "pack.noads": "Senza pubblicità",
  "pack.noads.desc": "Per sempre, un solo pagamento",
- "pack.noads.long": "Toglie tutta la pubblicità per sempre. I premi dei video (rinascita, vite, monete doppie) arrivano subito e i forzieri si aprono all’istante.",
+ "pack.noads.long": "Toglie tutta la pubblicità per sempre. I premi dei video (rinascita, vite, monete doppie, aprire forzieri ora) arrivano subito, senza guardarli.",
  "pack.once": "Pagamento unico",
  "legal.terms": "Termini d’uso",
  "legal.privacy": "Privacy",
@@ -1392,5 +1392,6 @@
  "arrive.title": "SEI ARRIVATO A {place}!",
  "arrive.next": "CONTINUA",
  "how.basics": "Le basi",
- "how.back": "INDIETRO"
+ "how.back": "INDIETRO",
+ "chest.adLimit": "«Apri ora» si può usare {n} volte al giorno (ne restano {left})."
 }

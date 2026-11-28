@@ -642,7 +642,7 @@
  "chest.full": "Baús cheios: +◉{n}",
  "chest.howT": "Como funcionam?",
  "chest.how": "Aparecem na pista e ao cumprir missões, e ficam guardados mesmo se você perder. O de madeira abre na hora; o de prata leva 20 min e o de ouro 2 h. Você tem {n} espaços: se estiverem cheios, os novos viram algumas moedas.",
- "chest.proHint": "Com Sem anúncios, todos abrem na hora.",
+ "chest.proHint": "Com Sem anúncios, «Abrir já» não pede vídeo.",
  "chest.has.madera": "Moedas e às vezes um item",
  "chest.has.plata": "Moedas, um item e talvez um souvenir",
  "chest.has.oro": "Muitas moedas, 2 itens e souvenirs",
@@ -1333,7 +1333,7 @@
  "lives.lostLast": "Você ficou sem vidas",
  "pack.noads": "Sem anúncios",
  "pack.noads.desc": "Para sempre, um só pagamento",
- "pack.noads.long": "Remove todos os anúncios para sempre. Os prêmios dos vídeos (reviver, vidas, dobrar moedas) chegam na hora e os baús abrem na hora.",
+ "pack.noads.long": "Remove todos os anúncios para sempre. Os prêmios dos vídeos (reviver, vidas, dobrar moedas, abrir baús já) chegam na hora, sem assistir.",
  "pack.once": "Pagamento único",
  "legal.terms": "Termos de uso",
  "legal.privacy": "Privacidade",
@@ -1392,5 +1392,6 @@
  "arrive.title": "VOCÊ CHEGOU A {place}!",
  "arrive.next": "CONTINUAR",
  "how.basics": "O básico",
- "how.back": "VOLTAR"
+ "how.back": "VOLTAR",
+ "chest.adLimit": "«Abrir já» pode ser usado {n} vezes por dia (restam {left})."
 }

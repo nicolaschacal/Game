@@ -1294,7 +1294,7 @@ function rescue(){
  runnerHideItems(ids);runner.blockedByRock=null;runner.driftCrash=null;runner.custCrash=false;runner.hitPause=0;runner.gameOver=false;buildToward(prevExit(y));
  $('flash').style.opacity='.6';setTimeout(()=>$('flash').style.opacity='0',160);SFX.streak();buzz([20,40,20]);runnerPulse('hop');drawBoosts();
 }
-let revives=carry?.revives||0,reviveTimer=0;
+let revives=carry?.revives||0,reviveTimer=0,adRev=false; // adRev: revivir con video, una sola vez por partida
 // Vidas: se apuesta una al salir a jugar y vuelve si llegás. Así perder = −1 y cerrar la app a mitad de partida también cuenta como perder.
 let lifeTaken=false;function takeLife(){if(Vidas.infinito||lifeTaken)return;Vidas.perder();lifeTaken=true;}
 const revivePrice=()=>120*(revives+1);
@@ -1302,13 +1302,13 @@ function fitText(el,min){if(!el)return;el.style.fontSize='';let f=parseFloat(get
 function onGameOver(){
  const [title,reason]=deathText();host.classList.remove('quake');void host.offsetWidth;host.classList.add('quake');$('speed').style.opacity=0;$('speed').classList.remove('on');
  if(boost.shield){boost.shield=false;rescue();pop(t('toast.shield'),'big');return;}
- if(revives<2){
+ if(revives<2&&(stock.revive>0||wallet>=revivePrice()||!adRev)){ // si ya usó el video y no puede pagar, no hay cartel de revivir
   const own=stock.revive>0,pay=own||wallet>=revivePrice();$('rvBtn').style.display=pay?'block':'none';$('rvSub').style.display=pay?'block':'none';$('rvTitle').textContent=title;$('rvBtn').innerHTML='<span class="pvit">'+pIco('revivir',24)+'<span>'+t('revive.btn')+'</span></span>'+'<div class="ring"><span id="rvN">5</span></div>';$('rvSub').textContent=own?t('revive.have',{n:stock.revive}):t('revive.cost',{cost:revivePrice(),wallet});
-  $('rvLife').textContent=lifeTaken?t('lives.reviveHint',{n:Vidas.n}):'';
+  $('rvAd').style.display=adRev?'none':'';$('rvLife').textContent=lifeTaken?t('lives.reviveHint',{n:Vidas.n}):'';
   $('revive').style.display='flex';SFX.nope();clearTimeout(reviveTimer);let left=5;const tickR=()=>{left--;if($('rvN'))$('rvN').textContent=Math.max(1,left);if(left<=0){$('revive').style.display='none';endGame(title,reason);}else reviveTimer=setTimeout(tickR,1000);};reviveTimer=setTimeout(tickR,1000);
   $('rvBtn').onclick=()=>{clearTimeout(reviveTimer);$('revive').style.display='none';if(own)stock.revive--;else{wallet-=revivePrice();store.set('wallet',wallet);}store.set('items',stock);revives++;rescue();pop(t('toast.back'),'big');};
   $('rvNo').onclick=()=>{clearTimeout(reviveTimer);$('revive').style.display='none';endGame(title,reason);};
-  $('rvAd').onclick=async()=>{clearTimeout(reviveTimer);$('revive').style.display='none';if(await Ads.recompensa('revive')){revives++;rescue();pop(t('toast.back'),'big');}else endGame(title,reason);};
+  $('rvAd').onclick=async()=>{clearTimeout(reviveTimer);$('revive').style.display='none';if(await Ads.recompensa('revive')){adRev=true;revives++;rescue();pop(t('toast.back'),'big');}else endGame(title,reason);};
   return;
  }
  endGame(title,reason);
