@@ -105,6 +105,8 @@ function injectCSS() {
 .vmod .card.vmc{width:min(92%,400px);padding:18px 14px 20px;text-align:left}
 .vmod .vmi{position:relative;max-height:calc(100vh - var(--st,0px) - 90px);overflow-y:auto;scrollbar-width:none}.vmod .vmi::-webkit-scrollbar{display:none}
 .vmod .vmx{right:-8px;top:-12px;z-index:2}
+.vofh{text-align:center;margin:6px 34px 0}.vofh b{display:block;font:400 22px/1.1 'Lilita One',sans-serif}.vofh small{display:block;font:800 12.5px/1.35 Nunito;color:#5d5546;margin-top:4px}
+#vOffer .vfc{margin-left:10px;margin-right:10px}.vofs{display:flex;justify-content:center;width:100%;margin:6px 0 4px}
 .vmod .vmh{display:flex;gap:12px;align-items:center;padding-right:30px}
 .vmod .vma{position:relative;width:120px;height:120px;flex:none;border-radius:18px;border:3px solid var(--ink);background:radial-gradient(circle at 50% 60%,#fff 0,#DCE9F7 70%);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}.vmod .vma svg{width:132px;height:132px;flex:none;margin-bottom:-6px}
 .vmod .vmh b{display:block;font:400 28px/1 'Lilita One',sans-serif}.vmod .vmh small{display:block;font:900 10px Nunito;letter-spacing:1.2px;color:var(--mute);margin-top:5px}
@@ -268,6 +270,26 @@ export function noLives(ctx, onReady) {
   m._draw = draw; draw(); m.addEventListener('click', onClick); document.body.appendChild(m);
   tickLives();
 }
+// ── Ofertas fuera de la tienda (modal con un pack) ──
+// kind: 'noads' (al pedir un video: con botón para seguir al video) · 'starter' · 'season' · 'coins' (cuando faltan monedas).
+// cb(true) si compró; cb(false) si cerró o eligió seguir. Devuelve false si no hay nada para ofrecer (ya lo tiene).
+let offerCb = null;
+export function offer(ctx, kind, cb) {
+  injectCSS(); lastCtx = ctx; const I = ctx.Iap; if (!I) return false;
+  const head = (t, s) => `<div class="vofh"><b>${tt(t)}</b>${s ? `<small>${tt(s)}</small>` : ''}</div>`;
+  let html = '';
+  if (kind === 'noads' && !I.sinAnuncios) html = head('offer.noads.t', 'offer.noads.s') + naCard(ctx) + `<button class="link vofs" data-v="ofSkip">${icoTxt('play', tt('offer.noads.skip'), 16)}</button>`;
+  else if (kind === 'starter') html = starterCard(ctx);
+  else if (kind === 'season' && !I.temporadas.includes(I.temporada)) html = head('offer.season.t') + seasonCard(ctx);
+  else if (kind === 'coins') html = head('offer.coins.t', 'offer.coins.s') + coinsCard(ctx);
+  if (!html) return false;
+  document.getElementById('vOffer')?.remove(); offerCb = cb || null;
+  const m = document.createElement('div'); m.id = 'vOffer';
+  m.innerHTML = `<div class="vmod" data-v="closeOf"><div class="card vmc" style="padding:14px 4px 10px"><button class="round vmx" data-v="closeOf" aria-label="${tt('common.close')}">✕</button><div class="vmi">${html}</div></div></div>`;
+  m.addEventListener('click', onClick); document.body.appendChild(m); ctx.SFX?.tap?.();
+  return true;
+}
+function closeOffer(bought) { document.getElementById('vOffer')?.remove(); const f = offerCb; offerCb = null; f?.(!!bought); }
 function tickLives() {
   clearInterval(livesTick);
   livesTick = setInterval(() => {
@@ -312,6 +334,8 @@ async function onClick(e) {
   const el = e.target.closest('[data-v]'); if (!el) return;
   const kind = el.dataset.v, id = el.dataset.id, V = c.V;
   if (kind === 'closeM') { if (e.target !== el && !e.target.closest('.vmx')) return; c.SFX.tap(); modal = null; return render(); }
+  if (kind === 'closeOf') { if (e.target !== el && !e.target.closest('.vmx')) return; c.SFX.tap(); return closeOffer(false); }
+  if (kind === 'ofSkip') { c.SFX.tap(); return closeOffer(false); }
   if (kind === 'closeNL') { if (e.target !== el && !e.target.closest('.vmx')) return; c.SFX.tap(); noLivesCb = null; document.getElementById('vNoLives')?.remove(); return; }
   if (kind === 'lvAd' || kind === 'lvFill') return livesBuy(c, kind, el);
   if (kind === 'adsPriv') { e.preventDefault(); return c.Ads?.opcionesPrivacidad(); }
@@ -381,7 +405,7 @@ async function livesBuy(c, kind, el) {
   redraw();
 }
 async function proFlow(c, kind, id) {
-  const I = c.Iap, ok = () => { document.getElementById('vNoLives')?.remove(); if (noLivesCb && Vidas.puede()) { const f = noLivesCb; noLivesCb = null; setTimeout(f, 600); } c.pop(tt(id === 'starter' ? 'toast.starter' : id === 'temporada' ? 'toast.season' : /^monedas/.test(id) ? 'toast.coinsBought' : 'toast.pro'), 'big'); c.SFX.buy(); c.confetti(); document.body.classList.remove('ads'); c.refresh(); render(); };
+  const I = c.Iap, ok = () => { document.getElementById('vNoLives')?.remove(); if (document.getElementById('vOffer')) closeOffer(true); if (noLivesCb && Vidas.puede()) { const f = noLivesCb; noLivesCb = null; setTimeout(f, 600); } c.pop(tt(id === 'starter' ? 'toast.starter' : id === 'temporada' ? 'toast.season' : /^monedas/.test(id) ? 'toast.coinsBought' : 'toast.pro'), 'big'); c.SFX.buy(); c.confetti(); document.body.classList.remove('ads'); c.refresh(); render(); };
   c.SFX.tap();
   if (kind === 'pk') {
     if (I.tiene(id)) return c.toast(tt('toast.alreadyPro'));

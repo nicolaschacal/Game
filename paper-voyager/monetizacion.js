@@ -12,8 +12,8 @@
 // Compras (RevenueCat). No hay suscripciones: sólo compras únicas y monedas.
 //  · "starter"      → pack de inicio, no consumible (entitlement "pack_inicio"): personaje, traje, pasaporte, monedas, stickers, potenciadores.
 //  · "temporada"    → pack del mes, no consumible: producto pv_temporada_AAAA_MM (ver temporadas.js). Se detecta por el id del producto.
-//  · "$rc_lifetime" → sin anuncios para siempre, no consumible (entitlement "sin_anuncios"): sin banner ni intersticiales.
-//                     Los videos con recompensa quedan siempre, porque los elige el jugador.
+//  · "$rc_lifetime" → sin anuncios para siempre, no consumible (entitlement "sin_anuncios"): sin banner ni intersticiales,
+//                     y los premios de los videos (revivir, vidas, duplicar) se reciben directo, sin ver el video.
 //  · "monedas_s/m/l"→ monedas, consumibles: se entregan al confirmar la compra (nunca al restaurar).
 
 import { t as tt } from './i18n.js';
@@ -120,6 +120,7 @@ export const Ads = {
   },
   // Video con recompensa. Devuelve true si el jugador lo vio entero (y hay que darle el premio).
   async recompensa(motivo) {
+    if (noAds) return true; // sin anuncios: el premio llega directo, sin ver el video
     const A = plugin('AdMob');
     if (nativo() && A) {
       try {
