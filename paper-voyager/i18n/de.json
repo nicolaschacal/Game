@@ -502,7 +502,7 @@
  "store.dest.one": "{n} ZIEL",
  "store.have": "BESITZT DU",
  "store.needPass": "Du brauchst den {pass}",
- "store.passNote": "Ein Pass öffnet dir für immer alle Ziele seiner Region.",
+ "store.passNote": "Ein Reisepass öffnet alle Ziele seiner Region, für immer. Jeder neue Pass kostet mehr als der vorige.",
  "store.permanent": "Dauerhaft · wird beim Reisen nicht verbraucht",
  "store.photo.covers": "Albumdesigns",
  "store.photo.decos": "Verzierungen",
@@ -1393,5 +1393,12 @@
  "arrive.next": "WEITER",
  "how.basics": "Die Grundlagen",
  "how.back": "ZURÜCK",
- "chest.adLimit": "„Jetzt öffnen“ geht {n}-mal am Tag (noch {left})."
+ "chest.adLimit": "„Jetzt öffnen“ geht {n}-mal am Tag (noch {left}).",
+ "pass.unlock.h1": "REISEPÄSSE",
+ "pass.unlock.p1": "Jede Region der Karte braucht ihren Reisepass. Damit bleiben alle ihre Ziele für immer offen.",
+ "pass.unlock.h2": "EINER GESCHENKT!",
+ "pass.unlock.p2": "Wähle eine Region und bekomme ihren Pass gratis. Die nächsten kosten Münzen, und jeder kostet mehr als der vorige.",
+ "pass.unlock.ok": "WÄHLEN",
+ "pass.gift.title": "WÄHLE DEINEN PASS",
+ "pass.gift.free": "GRATIS"
 }

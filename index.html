@@ -123,6 +123,7 @@ body.home #routeBar.on{top:calc(var(--st) + 142px);right:auto;left:50%;transform
 .chestRow{margin-top:12px;padding:10px;border-radius:16px;background:var(--paper);border:2.5px solid var(--ink);display:none;align-items:center;gap:10px;text-align:left}.chestRow svg{width:48px;height:48px;flex:none}.chestRow div{flex:1;min-width:0}.chestRow b{display:block;font:400 15px 'Lilita One',sans-serif;white-space:nowrap}.chestRow small{display:block;font:900 8.5px Nunito;letter-spacing:.4px;color:var(--mute);line-height:1.25}.chestRow .btn{flex:none;height:40px;padding:0 13px;font-size:15px;border-radius:13px;width:auto}
 .chestRow.shake svg{animation:shake .4s}
 .pk i{background:#2C2545}.pk.best{box-shadow:0 5px 0 var(--ink),0 0 0 3px var(--gold)}.pk.best::after{content:'MEJOR';position:absolute;right:12px;top:-12px;background:var(--gold);border:2.5px solid var(--ink);border-radius:99px;padding:1px 9px;font:900 9px Nunito;letter-spacing:1px}.pk.own .price{background:var(--green);color:#fff}
+#giftPass .card{padding:30px 16px 16px}#giftPass .gpi{display:flex;align-items:center;gap:12px;width:100%;height:58px;margin-top:10px;padding:0 14px;text-align:left}#giftPass .gpi span{flex:1;min-width:0}#giftPass .gpi b{display:block;font:400 17px/1.1 'Lilita One',sans-serif}#giftPass .gpi small{display:block;font:900 10px Nunito;letter-spacing:.8px;color:var(--mute)}#giftPass .gpi em{font:400 15px 'Lilita One',sans-serif;font-style:normal;color:#356F2E}
 #howList .card{padding:30px 16px 16px}#howList .hwi{display:flex;align-items:center;justify-content:space-between;width:100%;height:50px;margin-top:10px;padding:0 16px;font-size:17px;text-align:left}#howList .hwi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tuto{z-index:40}#tuto .card{padding:22px 18px 18px}#tuto .steps{display:flex;justify-content:center;gap:6px;margin-bottom:10px}#tuto .steps i{width:8px;height:8px;border-radius:50%;background:#D9CFB0;border:2px solid var(--ink)}#tuto .steps i.on{background:var(--gold)}
 #tuto .pic{height:176px;border-radius:18px;background:linear-gradient(#BFE3F5,#9FD08A);border:3px solid var(--ink);position:relative;overflow:hidden;margin-bottom:12px}
@@ -1208,8 +1209,7 @@ function endGame(title,reason){if(ended)return;ended=true;if(lifeTaken){lifeTake
  tops.push({s:score,w:stage+1,t:Date.now()});tops.sort((a,b)=>b.s-a.s);tops.length=Math.min(tops.length,5);store.set('tops',tops);
  $('goTitle').textContent=title;$('gameReason').textContent=reason;$('goRec').style.display=record?'inline-block':'none';
  $('goScore').textContent=fmt(score);$('goCoins').innerHTML=lost>0?'+'+keep+' <s style="opacity:.5;font-size:.7em">'+lost+'</s>':'0';if(lost>0)reason+=' · '+t('go.coinsNote');$('gameReason').textContent=reason;$('goStreak').textContent='x'+maxMult;$('goWorlds').textContent=stage+1;
- const next=SKINS.filter(k=>!owned.includes(k.id)).sort((a,b)=>a.price-b.price)[0],nd=$('goNudge');
- if(next){nd.style.display='block';nd.innerHTML=thumbOf(next.id).replace(/viewBox="[^"]*"/,'viewBox="-12 -22 144 144"')+(wallet>=next.price?t('go.nudgeCan',{name:next.name.toUpperCase()}):t('go.nudgeNeed',{n:next.price-wallet,name:next.name.toUpperCase()}))+'<div class="bar"><i style="width:'+Math.min(100,wallet/next.price*100)+'%"></i></div>';}
+ drawNudge();
  SFX.lose();buzz(120);setTimeout(()=>gameover.style.display='flex',350);
  drawChests();adDouble=false;$('goDouble').style.display='none';
  }
@@ -1261,6 +1261,12 @@ function takeoff(onDone){
  later(()=>SFX.arrive(),P+1500);
  later(finish,P+2450);
 }
+// Barra «te faltan X» del cartel de resultados: la meta más cercana entre el próximo pasaporte y el próximo personaje
+function drawNudge(){const nd=$('goNudge'),goals=[];
+ const pr=V.REGION_ORDER.find(r=>!V.hasPass(r));if(pr){const R=V.REGIONS[pr];goals.push({price:V.passPrice(),name:R.pass,art:passMini(pr,40)});}
+ const ch=SKINS.filter(k=>!owned.includes(k.id)).sort((a,b)=>a.price-b.price)[0];if(ch)goals.push({price:ch.price,name:ch.name,art:thumbOf(ch.id).replace(/viewBox="[^"]*"/,'viewBox="-12 -22 144 144"')});
+ const g=goals.sort((a,b)=>a.price-b.price)[0];if(!g){nd.style.display='none';return;}
+ nd.style.display='block';nd.innerHTML=g.art+(wallet>=g.price?t('go.nudgeCan',{name:g.name.toUpperCase()}):t('go.nudgeNeed',{n:g.price-wallet,name:g.name.toUpperCase()}))+'<div class="bar"><i style="width:'+Math.min(100,wallet/g.price*100)+'%"></i></div>';}
 // Resumen del viaje (mismo cartel que al perder): los números cuentan desde 0 de a uno por vez.
 // Tocar en cualquier parte (o CONTINUAR) pasa a la pantalla de carga como siempre.
 function countUp(el,to,ms,f=n=>n,delay=0){return new Promise(ok=>setTimeout(()=>{const t0=performance.now();let last=-1;
@@ -1273,8 +1279,7 @@ function showArrival({earned,rec,rtNext,rtDone}){
  $('gameReason').textContent=rtNext!=null?t('route.next',{place:THEMES[rtNext].place.toUpperCase()}):rtDone?t('route.done',{name:t(rtDone.name).toUpperCase()}):t('skip.tap');
  const nums=[[$('goScore'),score,900,fmt,0],[$('goCoins'),earned,700,n=>'+'+n,450],[$('goStreak'),maxMult,400,n=>'x'+n,850],[$('goWorlds'),stage+1,300,n=>n,1050]];
  nums.forEach(([el])=>{el._skip=false;el.textContent='0';});
- const next=SKINS.filter(k=>!owned.includes(k.id)).sort((a,b)=>a.price-b.price)[0],nd=$('goNudge');
- if(next){nd.style.display='block';nd.innerHTML=thumbOf(next.id).replace(/viewBox="[^"]*"/,'viewBox="-12 -22 144 144"')+(wallet>=next.price?t('go.nudgeCan',{name:next.name.toUpperCase()}):t('go.nudgeNeed',{n:next.price-wallet,name:next.name.toUpperCase()}))+'<div class="bar"><i style="width:'+Math.min(100,wallet/next.price*100)+'%"></i></div>';}else nd.style.display='none';
+ drawNudge();
  drawChests();go.style.display='flex';SFX.prize?.();buzz([20,40,20]);
  Promise.all(nums.map(([el,to,ms,f,d])=>countUp(el,to,ms,f,d))).then(()=>{if(rec){$('goRec').style.display='inline-block';SFX.prize?.();buzz([30,40,60]);}});
  let gone=false;const leave=()=>{if(gone)return;gone=true;SFX.tap?.();location.reload();};
@@ -1472,6 +1477,7 @@ $('tutoNext').addEventListener('click',()=>{SFX.tap();if(tutoStep<tutoN-1){tutoS
 // «Cómo se juega» (Ajustes y pausa): lo básico + cada tarjeta que ya apareció (mecánicas nuevas, rutas). Al terminar, vuelve a la lista.
 function openHow(){SFX.tap();$('howList')?.remove();const items=[['basics',t('how.basics'),()=>showTuto(()=>openHow(),3)]];
  for(const m of MECH_INTRO)if(store.get(m.key,0)||mechOn(m.id))items.push([m.id,m.card.h,()=>showTuto(()=>openHow(),1,[m.card])]);
+ if(store.get('passIntro',0)||DIF.P>=2)items.push(['pass',t('pass.unlock.h1'),()=>showTuto(()=>openHow(),2,passCards())]);
  if(store.get('routesIntro',0)||mechOn('routes'))items.push(['routes',t('route.unlock.h1'),()=>showTuto(()=>openHow(),3,[1,2,3].map(k=>({no:t('route.unlock.no'),h:t('route.unlock.h'+k),p:t('route.unlock.p'+k),pic:ROUTE_PICS[k-1]})))]);
  const d=document.createElement('div');d.id='howList';d.className='dim';d.style.cssText='display:flex;z-index:41';
  d.innerHTML='<div class="card"><div class="ribbon">'+t('menu.how').toUpperCase()+'</div>'+items.map(([k,h],i)=>'<button class="btn plain hwi" data-k="'+i+'"><span>'+h.toUpperCase()+'</span><b>›</b></button>').join('')+'<button class="link" id="howClose" style="margin-top:10px">'+t('common.close').toUpperCase()+'</button></div>';
@@ -1689,6 +1695,21 @@ const RTICK=(x,y,rot,paid)=>`<g transform="rotate(${rot} ${x+34} ${y+20})"><rect
 const ROUTE_PICS=[()=>RSVG(`<path d="M60 118Q100 64 150 92T238 78" fill="none" stroke="#7A4A2B" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>${RPIN(60,124,'#6FB24F')}${RPIN(150,98,'#6FB24F')}${RPIN(238,84,'#E14E34')}<path d="M150 30l10 6-10 6" fill="none" stroke="#1B1730" stroke-width="0"/>`),
  ()=>RSVG(RTICK(26,92,-8,1)+RTICK(116,84,3,0)+RTICK(206,92,8,0)),
  ()=>RSVG(`${RCOIN(110,108,24)}${RCOIN(146,96,24)}${RCOIN(182,108,24)}<g transform="rotate(10 236 52)"><circle cx="236" cy="52" r="26" fill="#F6EBD0" stroke="#D8462F" stroke-width="3"/><circle cx="236" cy="52" r="19" fill="none" stroke="#D8462F" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M227 52l6 6 11-13" fill="none" stroke="#D8462F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>`)];
+// Pasaportes: en el 3.er mundo (2 países hechos), al volver al mapa, tarjeta en 2 pasos y un pasaporte de regalo a elección.
+// Espera a que no haya historia ni otra tarjeta (y a que ya se haya presentado lo de las rutas).
+const PPASS=(x,y,c,rot)=>`<g transform="rotate(${rot} ${x+30} ${y+40})"><rect x="${x}" y="${y}" width="60" height="80" rx="7" fill="${c}" stroke="#1B1730" stroke-width="2.6"/><rect x="${x}" y="${y}" width="12" height="80" rx="4" fill="#1B173033"/><circle cx="${x+34}" cy="${y+32}" r="11" fill="none" stroke="#F6EBD0" stroke-width="2.6"/><path d="M${x+23} ${y+56}h22" stroke="#F6EBD0" stroke-width="2.6" stroke-linecap="round"/></g>`;
+const PASS_PICS=[()=>RSVG(PPASS(66,52,V.REGIONS.am.color,-12)+PPASS(120,44,V.REGIONS.eu.color,0)+PPASS(174,52,V.REGIONS.as.color,12)),
+ ()=>RSVG(PPASS(120,46,V.REGIONS.oc.color,-4)+'<path d="M150 46v80M120 86h60" stroke="#E8452C" stroke-width="7"/><path d="M150 46c-14-22-34-10-22 2 8 6 22-2 22-2zm0 0c14-22 34-10 22 2-8 6-22-2-22-2z" fill="#E8452C" stroke="#1B1730" stroke-width="2"/>')];
+const passCards=()=>[1,2].map(k=>({no:t('route.unlock.no'),h:t('pass.unlock.h'+k),p:t('pass.unlock.p'+k),pic:PASS_PICS[k-1]}));
+function passUnlock(){if(startPick||DIF.P<2||V.passGiftTaken()||!V.REGION_ORDER.some(r=>!V.hasPass(r)))return;
+ const tryShow=n=>{if($('mapPanel').style.display!=='block')return;
+  if(document.body.classList.contains('pvh-on')||$('tuto').style.display==='flex'||$('delayBd').classList.contains('on')||$('vOffer')||(mechOn('routes')&&!store.get('routesIntro',0))){if(n<240)setTimeout(()=>tryShow(n+1),500);return;}
+  showTuto(passGift,2,passCards());tutoOk=t('pass.unlock.ok');drawTuto();SFX.tap();};
+ setTimeout(()=>tryShow(0),1800);}
+function passGift(){store.set('passIntro',1);$('giftPass')?.remove();const d=document.createElement('div');d.id='giftPass';d.className='dim';d.style.cssText='display:flex;z-index:41';
+ d.innerHTML='<div class="card"><div class="ribbon">'+t('pass.gift.title')+'</div>'+V.REGION_ORDER.filter(r=>!V.hasPass(r)).map(r=>{const R=V.REGIONS[r],n=V.destsOf(r).length;return '<button class="btn plain gpi" data-r="'+r+'">'+passMini(r,24)+'<span><b>'+R.pass+'</b><small>'+t(n===1?'store.dest.one':'store.dest.many',{n})+'</small></span><em>'+t('pass.gift.free')+'</em></button>';}).join('')+'</div>';
+ d.addEventListener('click',e=>{const b=e.target.closest('.gpi');if(!b)return;if(V.giftPass(b.dataset.r)){SFX.stamp?.();buzz([60,30,40]);pop(t('toast.prize',{name:V.REGIONS[b.dataset.r].pass.toUpperCase()}),'big');d.remove();openMap();}});
+ document.body.appendChild(d);}
 function routesUnlock(){if(startPick||!mechOn('routes')||MECH_ALL||store.get('routesIntro',0))return;
  const tryShow=n=>{if($('mapPanel').style.display!=='block')return; // si cerró el mapa, se presenta la próxima vez que lo abra
   if(document.body.classList.contains('pvh-on')||$('tuto').style.display==='flex'||$('delayBd').classList.contains('on')||$('vOffer')){if(n<240)setTimeout(()=>tryShow(n+1),500);return;} // espera a que termine la historia
@@ -1780,7 +1801,7 @@ async function buildMap(){
  w.querySelectorAll('.mpin').forEach(e=>e.addEventListener('click',()=>{if(mapNoTap)return;SFX.tap();mPick=+e.dataset.i;drawCard();mapSelect(true);routesIntro(mPick);}));
  applyZoom();
 }
-async function openMap(){audio();SFX.tap();routesUnlock();$('mapSub').innerHTML=startPick?t('map.pickFirst'):t('map.youAreIn',{place:theme.place.toUpperCase()})+' · '+V.T.passports.map(r=>passMini(r,11)).join(' ');$('mapPanel').querySelector('h2').textContent=startPick?t('map.whereStart'):t('map.title');$('mapPanel').style.display='block';fitText($('mapPanel').querySelector('h2'),18);fitText($('mapSub'),7);
+async function openMap(){audio();SFX.tap();routesUnlock();passUnlock();$('mapSub').innerHTML=startPick?t('map.pickFirst'):t('map.youAreIn',{place:theme.place.toUpperCase()})+' · '+V.T.passports.map(r=>passMini(r,11)).join(' ');$('mapPanel').querySelector('h2').textContent=startPick?t('map.whereStart'):t('map.title');$('mapPanel').style.display='block';fitText($('mapPanel').querySelector('h2'),18);fitText($('mapSub'),7);
  await buildMap();mapZoomInit();$('mapWallet').textContent=fmtW(wallet);mapZ=1;applyZoom();const M=mapData,v=$('mapView'),sc=mapSc,cw=M.W*sc;v.scrollTop=0;
  mPick=startPick?18:WI;drawCard();v.scrollLeft=cw+M.pts[mPick][0]*sc-v.clientWidth/2; // primer arranque: Berlín (la ciudad de Nilo) ya viene marcada
  let wt=0;const wrap=()=>{const c=M.W*mapSc*mapZ;if(v.scrollLeft<c*.5)v.scrollLeft+=c;else if(v.scrollLeft>c*1.5)v.scrollLeft-=c;};
