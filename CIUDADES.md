@@ -38,7 +38,9 @@ Después, en `TABLA` de `destinos.js`:
 
 - **ciudad nueva** → agregar `fila(FICHAS['Nombre']),` **al final** (los índices guardados no cambian) y sus textos `dest.<índice>.place/country` en `paper-voyager/i18n/*.json`;
   además su fila en `GEO` de `viaje.js` (lat, lon, región; `1` si es remota), su pin al final de `pts` en `world-map.json` (mismo orden que `TABLA`;
-  ≥ 55 unidades de los pines vecinos: a la escala del mapa en el teléfono un pin mide ~54) y, si corresponde, su lugar en una ruta de `ROUTES`;
+  ≥ 50 unidades de todos los demás pines: un pin mide 28 × 1.2 ≈ 34 unidades) y, si corresponde, su lugar en una ruta de `ROUTES`.
+  Después correr `python3 scripts/pines-mapa.py` (lista los pares de pines a menos de 50 y los vecinos con el orden N/S/E/O al revés);
+  si no hay lugar, `python3 scripts/pines-mapa.py --reacomodar` recalcula todos los pines desde su lat/lon (ver el script);
 - **ciudad vieja que se migra** → reemplazar su fila por `fila(FICHAS['Nombre']),` **en el mismo lugar** (y borrar sus entradas de `LM_ESCALA`, `LM_X` y `FORE`).
 
 No hay que poner escala, posición ni lomas: salen solas. Para verla: `index.html?preview=Nombre` (sin tildes ni mayúsculas, no guarda nada).
@@ -160,7 +162,7 @@ Con la semilla de San Francisco (`#B0BCC8`) la regla da exactamente su paleta ap
 - **Posición**: centrado donde va el puente, sin pasar su borde derecho (así no se corta en pantalla).
 - **Lomas (FORE)**: la plantilla es el FORE de San Francisco pasado a coordenadas del recuadro del dibujo (loma baja al centro, dos laterales,
   dos más cercanas y oscuras); la central sube hasta tapar `tapar` de la altura (por defecto .395, la de San Francisco).
-- **Extras del paisaje**: `costa` agrega una lámina de agua con brillos entre el monumento y las lomas (las laterales crecen para tapar sus puntas; `enAgua` pone barcos o farolitos flotando con su reflejo); `ciudad` agrega una hilera continua de edificios bajos.
+- **Extras del paisaje**: `costa` agrega una lámina de agua con brillos entre el monumento y las lomas (las laterales crecen para tapar sus puntas; `enAgua` pone barcos o farolitos flotando con su reflejo). La hilera continua de edificios bajos de `ciudad` está **apagada por defecto**: sólo va con `composicion.edificios: true`.
 - Todo se puede sobrescribir en `composicion`: `escala`, `x`, `centro`, `tapar`, `laterales`, `agua`, `aguaAlto`, `aguaAncho`, `enAgua`, `edificios`, `edificiosAlto`, `fore`, `foreExtra`.
 
 Con el Golden Gate, la composición automática devuelve exactamente lo aprobado (escala 1, `lmX` -0.8 y el mismo FORE).
@@ -200,6 +202,9 @@ Lo que el usuario rechazó. Cada rechazo nuevo se anota acá.
 - **Ramas finas con borde crema grueso se funden en una mancha**: en árboles de ramas finas (baobab, árbol seco) el borde grueso va sólo en tronco y ramas principales; lo fino, en los detalles o con un borde de 1.6.
 - **Nada de monumentos con derechos de imagen**: en Río no va la estatua del Cristo Redentor (tiene derechos de imagen); el Corcovado va como pico pálido sin estatua y el protagonista es el Pan de Azúcar con su teleférico.
 - **Un tepui no es una caja**: la meseta lisa de `mesa` se leía como un bloque; `tepui` parte la pared en columnas, almena el borde y le pone selva en la cumbre y en la cornisa. Ojo con los adornos altos del costado: tapaban el pie y el QA de base fallaba.
+- **A las ciudades no se les ponen edificios chicos delante** (tanda 4: Ho Chi Minh, Viena): en `paisaje: 'ciudad'` la hilera de edificios bajos delante está apagada por defecto (se pide con `composicion.edificios: true`). Ojo: las lomas de una ciudad son perfiles de edificios (`city`), así que sin la hilera siguen quedando edificitos al pie; si el monumento es la ciudad misma (catedral, noria), `solo: true`, como Melbourne, Osaka y Pekín.
+- **Edificios bajos alrededor de una torre se leen como un castillo** (la Sky Tower de Auckland con bloques al pie): pocas torres altas, angostas y pálidas detrás, de alturas distintas, y nada de bloques chicos al pie.
+- **Mapa: ningún pin a menos de 50 de otro, y el orden real entre vecinos** (Fez estaba al sur de Marrakech, Viena encimada con Budapest, Venecia y Pisa): `scripts/pines-mapa.py` lo chequea; `--reacomodar` recalcula todos los pines.
 - No le gustan los arbolitos de bolita ni una luna extra en el cielo.
 - Quiere ver los destinos como se ven dentro del juego, no en maqueta aparte (por eso la galería usa el motor real).
 
@@ -212,10 +217,10 @@ Lo que el usuario rechazó. Cada rechazo nuevo se anota acá.
 - **Una terraza sola es una bandeja**: la curtiembre de Fez, sola delante de la medina, se veía como una caja apoyada; encajada entre casas de los dos costados (en una capa de adelante) se lee como el patio de piletas que es.
 - **Las cataratas de muchos saltos se vuelven cajas** si los costados del cerro caen a plomo: en Iguazú los brazos de la herradura llevan laderas de selva anchas (`laderas: [.5, .08]`), la garganta del fondo un poco de ladera y lomas de selva delante en los costados.
 - **Lo que se repite de color se funde**: los colosos de Luxor del mismo tono que el pilono eran manchas; un tono más oscuro y la corona doble los hacen faraones.
-- **Mapa**: el centro de Europa está saturado (los pines viejos ya están a ~43 entre sí). Praga entró al norte (≥ 55), pero Viena quedó a ~29 de Budapest, Venecia y Pisa (y a 42 de Berlín, la ciudad de Nilo). Si molesta, hay que reacomodar los pines de Europa central a mano.
+- **Mapa**: el centro de Europa estaba saturado (Viena a ~29 de Budapest, Venecia y Pisa). Resuelto: todos los pines se recalcularon con `scripts/pines-mapa.py --reacomodar` (ver Lecciones del usuario).
 - **QA**: desde que existen los packs de temporada, la oferta del mes tapaba la captura con `?debug` (y el QA no encontraba el monumento); el QA ahora marca las ofertas como ya vistas antes de abrir la ciudad.
 
 ## Pendiente
 
-Usan ficha: San Francisco, Melbourne, Ha Long, Hoi An, Capadocia, Krabi, Phi Phi, Hanói, Osaka, Pekín, Busan, Gyeongju, Ciudad del Cabo, Madagascar, Kilimanjaro, Nairobi, Zanzíbar, Sossusvlei, Swakopmund, Cataratas Victoria, Estambul, Marrakech, Río de Janeiro, Salto Ángel, Montevideo, Cartagena, Machu Picchu, Reikiavik, Edimburgo, Lisboa, Amán (70), Petra, Jaipur (71) y la tanda 4, nuevas al final: Delhi (72), Luxor (73), Ho Chi Minh (74), Fez (75), Merzouga (76), Auckland (77), Queenstown (78), Iguazú (79), Praga (80) y Viena (81). Con ellas quedan activas las rutas `india`, `egipto`, `vietnam`, `marruecos` y `nz`. El resto sigue con su fila escrita a mano en `TABLA`
+Usan ficha: San Francisco, Melbourne, Ha Long, Hoi An, Capadocia, Krabi, Phi Phi, Hanói, Osaka, Pekín, Busan, Gyeongju, Ciudad del Cabo, Madagascar, Kilimanjaro, Nairobi, Zanzíbar, Sossusvlei, Swakopmund, Cataratas Victoria, Estambul, Marrakech, Río de Janeiro, Salto Ángel, Montevideo, Cartagena, Machu Picchu, Reikiavik, Edimburgo, Lisboa, Amán (70), Petra, Jaipur (71) y la tanda 4, nuevas al final: Delhi (72), Luxor (73), Ho Chi Minh (74), Fez (75), Merzouga (76), Auckland (77), Queenstown (78), Iguazú (79), Praga (80) y Viena (81). Con ellas quedan activas las rutas `india`, `egipto`, `vietnam`, `marruecos` y `nz`, y se agregaron `centroeuropa` (Berlín → Praga → Viena → Budapest) y `sudamerica` (Río → Iguazú → Buenos Aires). El resto sigue con su fila escrita a mano en `TABLA`
 (con `LM_ESCALA`, `LM_X` y `FORE`) y se puede migrar de a una con el mismo procedimiento.

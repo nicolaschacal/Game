@@ -719,7 +719,7 @@ FICHAS['Machu Picchu'] = {
         K.fachada({ x0: 45, x1: 75, y0: 58, c: lad, pisos: [{ tipo: 'arcos', n: 3 }, { tipo: 'puertas', n: 3 }], sombra: .16 }), K.hastial({ x: 60, y: 58, w: 30, h: 12, c: luz(lad, .06), marco: '#B48270', oro: '#C9B08A' }), rosa],
       [K.palmera({ x: 12, h: 46, lean: 4, ct: '#9A8068', cf: '#7E9E76' }), K.palmera({ x: 110, h: 40, lean: -5, ct: '#9A8068', cf: '#7E9E76' })],
     ],
-    composicion: { tapar: .2, edificiosAlto: .6 },
+    composicion: { tapar: .2, solo: true }, // ciudad: nada delante (ni la hilera ni las lomas de perfiles de edificios)
     adornos: ['palmeraTropical', 'bici', 'farolPapel'],
   };
 }
@@ -783,9 +783,13 @@ FICHAS['Machu Picchu'] = {
 }
 
 // ── Auckland: la Sky Tower sobre el puerto, la «ciudad de las velas». La torre de hormigón con la cápsula de miradores y la antena,
-// los edificios del centro pálidos alrededor, el cono de Rangitoto en el golfo y veleros en el agua de Waitematā ──
-{ const ed = [[22, 31, 86, '#C6CCD4'], [33, 44, 72, '#BCC4CE'], [66, 75, 82, '#C0C8D0'], [78, 88, 66, '#C8CED6'], [91, 99, 80, '#BEC6CE'], [102, 112, 90, '#CAD0D6']]
-    .map(([x0, x1, y0, c]) => K.fachada({ x0, x1, y0, c, pisos: Array.from({ length: Math.round((118 - y0) / 7) }, () => ({ tipo: 'ventanas', n: Math.round((x1 - x0) / 3.6) })), sombra: .22 }));
+// unas pocas torres de vidrio altas y pálidas del centro detrás (no bloques chicos al pie: se leían como un castillo), el cono de
+// Rangitoto en el golfo y veleros en el agua de Waitematā ──
+{ const ed = [[40, 47, 60, 0], [64, 72, 48, 1], [74, 81, 58, 0], [84, 90, 68, 1]].map(([x0, x1, y0, bisel], i) => { // torres de oficinas: vidrio con pisos, una de techo en bisel
+    const c = ['#C9D0D8', '#C2CAD3', '#CBD1D8', '#C5CCD4'][i], T = K.tonos(c), top = bisel ? `M${x0} ${y0 + 5} L${x1} ${y0}` : `M${x0} ${y0} L${x1} ${y0}`;
+    let d = R(x1 - (x1 - x0) * .36, y0, (x1 - x0) * .36, 118 - y0, T.som, ' opacity=".4"');
+    for (let y = y0 + 8; y < 116; y += 3.6) d += Ln(`M${x0 + .8} ${f1(y)} H${x1 - .8}`, T.lin, .45, ' opacity=".5"');
+    return { f: P(`${top} L${x1} 118 L${x0} 118Z`, c), d, box: [x0, y0, x1, 118] }; });
   const rangitoto = { f: P('M0 118 L0 88 Q18 78 30 74 Q36 72 42 74 Q56 80 72 92 L74 118Z', '#B4C0C8'), d: P('M36 72.6 Q42 74 56 80 Q66 86 72 92 L74 118 L46 118 Q44 90 36 72.6Z', '#98A6B2', ' opacity=".4"'), box: [0, 72, 74, 118] };
   FICHAS['Auckland'] = {
     mundo: 'VELAS', nombre: 'Auckland', pais: 'Nueva Zelanda', color: '#9CBCCC', paisaje: 'costa', suelo: 'ciudad', hora: 14, clima: 'bubbles', horizonte: 'city',
@@ -880,7 +884,7 @@ FICHAS['Machu Picchu'] = {
       [K.torreReloj({ x: 30, w: 10, top: 34, c: pie, techo: 'aguja', cTecho: '#A09C90', reloj: false }), K.fachada({ x0: 18, x1: 62, y0: 82, c: pie, pisos: [{ tipo: 'arcos', n: 7 }], sombra: .2 }), techo, ...ciudad],
       [K.noria({ x: 76, y: 50, r: 38, c: '#8C8698', cCabina: '#BC7462' })],
     ],
-    composicion: { tapar: .2, tamano: .84, edificiosAlto: .7, laterales: 1.2 },
+    composicion: { tapar: .2, tamano: .84, solo: true }, // ciudad: nada delante (ni la hilera ni las lomas de perfiles de edificios)
     adornos: ['castano', 'quiosco', 'farolEuropeo'],
   };
 }

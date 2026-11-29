@@ -1217,15 +1217,16 @@ export function componer(ficha, mon) {
   const agua0 = o.agua ?? (paisaje === 'costa'), hA = o.aguaAlto ?? hc * .62;
   const minLat = agua0 ? hA * 1.3 : 0; // con agua, las lomas de los costados tienen que tapar las puntas de la lámina
   let fore = o.fore ?? PLANTILLA.map(p => ({ t: 'hill', x: f2(bx2plano(p.bx)), w: f1(p.kw * M.W), h: f1(p.rol === 'centro' ? p.kh * hc : Math.max(p.kh * hc * (o.laterales ?? 1), p.rol === 'cerca' ? minLat * .7 : minLat)), c: p.c, dz: p.dz, kind }));
-  // 4) extras del paisaje: costa / río → agua con brillos entre el monumento y las lomas; ciudad → hilera de edificios bajos
+  // 4) extras del paisaje: costa / río → agua con brillos entre el monumento y las lomas; ciudad → hilera de edificios bajos (sólo si se pide)
   const extras = [];
   if (agua0) { const sA = f1(M.W * (o.aguaAncho ?? 1.05)), yA = 120 - (hA / sA) * 120 / .906; // y del borde del agua en su recorte
     const a = agua({ x0: 6, x1: 114, y0: f1(Math.max(40, yA)), y1: 120, c: o.cAgua ?? ficha.cAgua ?? '#A9C8CC', brillos: 4, seed: 5 });
     const ex = typeof o.enAgua === 'function' ? o.enAgua({ y0: f1(Math.max(40, yA)), s: sA }) : {}; // lo que va EN el agua: bajo = reflejos (debajo), f = recortes con borde, d = detalles
     const svg = `<svg viewBox="0 0 120 120"><g stroke="${CREAM}" stroke-width="${(5 * 8.5 / sA).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round">${a.f}${ex.f || ''}</g>${a.f}${a.d}${ex.bajo || ''}${ex.f || ''}${ex.d || ''}</svg>`;
     extras.push({ t: 'cut', svg, x: f2(bx2plano(.5)), s: sA, y: 0, dz: .3, at: .5 }); }
-  // ciudad: hilera continua de edificios bajos (la textura 'city' del horizonte) que tapa el zócalo de punta a punta, entre el monumento y las lomas
-  if (paisaje === 'ciudad' && o.edificios !== false) extras.push({ t: 'hill', x: f2(bx2plano(.5)), w: f1(M.W * 1.3), h: f1(hc * (o.edificiosAlto ?? .8)), c: [1, 2, .65], dz: .4, kind: 'city' });
+  // ciudad: hilera continua de edificios bajos (la textura 'city' del horizonte) entre el monumento y las lomas. APAGADA por defecto (el usuario
+  // no quiere edificios chicos delante de las ciudades): sólo va si la ficha la pide con composicion.edificios = true
+  if (paisaje === 'ciudad' && o.edificios === true) extras.push({ t: 'hill', x: f2(bx2plano(.5)), w: f1(M.W * 1.3), h: f1(hc * (o.edificiosAlto ?? .8)), c: [1, 2, .65], dz: .4, kind: 'city' });
   fore = [...extras, ...fore, ...(o.foreExtra || [])];
   // solo: el monumento va sin nada delante (ni lomas, ni edificios, ni agua); para los que ya resaltan solos, como Melbourne
   if (o.solo) fore = [...(o.foreExtra || [])];

@@ -144,7 +144,7 @@ export const SOUVENIRS = [
 //
 // Cómo agregar una ruta: sumá un objeto a ROUTES con
 //   id:     identificador corto (se guarda en el progreso; no lo cambies después)
-//   name:   clave i18n del nombre (agregala en los 7 JSON de paper-voyager/i18n/, p. ej. "route.golden")
+//   name:   clave i18n del nombre (agregala en los 8 JSON de paper-voyager/i18n/, p. ej. "route.golden")
 //   cities: nombres de las ciudades tal como figuran en DESTINOS (en español, en el orden de la ruta)
 // Y su premio en ROUTE_REWARDS con la misma id.
 // Una ruta sólo se ofrece si TODAS sus ciudades existen en DESTINOS: si falta alguna, queda fuera sin romper nada.
@@ -171,6 +171,9 @@ export const ROUTES = [
   { id: 'oeste', name: 'route.oeste', cities: ['San Francisco', 'Los Ángeles', 'Las Vegas', 'Gran Cañón', 'Monument Valley'] },
   { id: 'este', name: 'route.este', cities: ['Nueva York', 'Washington', 'Niágara'] },
   { id: 'benelux', name: 'route.benelux', cities: ['París', 'Bruselas', 'Ámsterdam'] },
+  // El clásico en tren por Europa central: Berlín → Praga → Viena → Budapest
+  { id: 'centroeuropa', name: 'route.centroeuropa', cities: ['Berlín', 'Praga', 'Viena', 'Budapest'] },
+  { id: 'sudamerica', name: 'route.sudamerica', cities: ['Río de Janeiro', 'Iguazú', 'Buenos Aires'] },
 ].map(r => ({ ...r, cities: r.cities.map(n => IDX[n]) })).filter(r => r.cities.every(c => c != null));
 // PROVISORIO: el premio de cada ruta son monedas: 150 por ciudad. El dueño definirá trajes/souvenirs exclusivos después (agregar acá, p. ej. { coins, suit, souvenir }).
 export const ROUTE_REWARDS = Object.fromEntries(ROUTES.map(r => [r.id, { coins: 150 * r.cities.length }]));
