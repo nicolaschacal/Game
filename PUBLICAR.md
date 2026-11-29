@@ -53,7 +53,7 @@ En la **web** los tres se ven como carteles simulados (así se puede probar el f
 
 ## 3. Compras (RevenueCat)
 
-La app ya está configurada con tu clave de prueba `test_PGIWIvBmdBFGIAlJEzBdlmjrEZW` (Test Store: compras simuladas, sin pasar por las tiendas). Entitlements: **`pack_inicio`** y **`sin_anuncios`**.
+La app ya está configurada con tu clave de prueba `test_PGIWIvBmdBFGIAlJEzBdlmjrEZW` (Test Store: compras simuladas, sin pasar por las tiendas). Entitlements: **`starter_pack`** y **`no_ads`**.
 
 ### 3.1 En el panel de RevenueCat
 
@@ -61,23 +61,23 @@ No hay suscripciones: sólo compras únicas (no consumibles) y monedas (consumib
 
 | Paquete (offering `default`) | Producto (mismo id en App Store y Google Play) | Tipo | Entitlement | Precio sugerido |
 |---|---|---|---|---|
-| `starter` | `pv_pack_inicio` | No consumible | `pack_inicio` | US$ 2,99 |
-| `temporada` | `pv_temporada_AAAA_MM` (ej. `pv_temporada_2026_12`) | No consumible | — (se detecta por el id) | US$ 4,99 |
-| `$rc_lifetime` | `pv_sin_anuncios` | No consumible | `sin_anuncios` | US$ 3,99 |
-| `monedas_s` | `pv_monedas_1200` | Consumible | — | US$ 0,99 |
-| `monedas_m` | `pv_monedas_4000` | Consumible | — | US$ 2,99 |
-| `monedas_l` | `pv_monedas_10000` | Consumible | — | US$ 5,99 |
+| `starter` | `pv_starter_pack` | No consumible | `starter_pack` | US$ 2,99 |
+| `season` | `pv_season_YYYY_MM` (ej. `pv_season_2026_12`) | No consumible | — (se detecta por el id) | US$ 4,99 |
+| `$rc_lifetime` | `pv_no_ads` | No consumible | `no_ads` | US$ 3,99 |
+| `coins_s` | `pv_coins_1200` | Consumible | — | US$ 0,99 |
+| `coins_m` | `pv_coins_4000` | Consumible | — | US$ 2,99 |
+| `coins_l` | `pv_coins_10000` | Consumible | — | US$ 5,99 |
 
 1. Creá los productos y los dos entitlements de la tabla.
 2. **Offering** `default` con los seis paquetes. Marcala como *current*.
-3. **Cada mes**: creá en las tiendas el producto del mes siguiente (`pv_temporada_AAAA_MM`), esperá a que lo aprueben y cambiá el paquete `temporada` para que apunte a él. El contenido sale solo del id (ver `paper-voyager/temporadas.js`): no hace falta tocar código. Si el panel se actualiza tarde, el jugador recibe lo del mes del producto que compró, que es el que se muestra en la tienda.
+3. **Cada mes**: creá en las tiendas el producto del mes siguiente (`pv_season_YYYY_MM`), esperá a que lo aprueben y cambiá el paquete `season` para que apunte a él. El contenido sale solo del id (ver `paper-voyager/temporadas.js`): no hace falta tocar código. Si el panel se actualiza tarde, el jugador recibe lo del mes del producto que compró, que es el que se muestra en la tienda.
 4. No hace falta Paywall ni Customer Center: la tienda del juego muestra los packs y el botón «Restaurar compras».
 5. **Claves**: Project settings → API keys. Copiá la pública de Google (`goog_…`) y la de Apple (`appl_…`) a `CONFIG.revenuecat.apiKey` en `monetizacion.js` y poné `usarClaveDePrueba: false`.
 
 ### 3.2 En las tiendas
 
 - **Google Play Console** → Monetización → Productos integrados en la app: los seis productos de la tabla (los de monedas se marcan como consumibles en RevenueCat). Conectá Play con RevenueCat (cuenta de servicio).
-- **App Store Connect** → In-App Purchases: `pv_pack_inicio`, `pv_temporada_…` y `pv_sin_anuncios` como *Non-Consumable*; los de monedas como *Consumable*. Cargá la clave de In-App Purchase (.p8) en RevenueCat.
+- **App Store Connect** → In-App Purchases: `pv_starter_pack`, `pv_season_…` y `pv_no_ads` como *Non-Consumable*; los de monedas como *Consumable*. Cargá la clave de In-App Purchase (.p8) en RevenueCat.
 - Los precios orientativos que muestra la tienda del juego (`CONFIG.revenuecat.paquetes[].precio`) se reemplazan solos por los reales cuando la offering carga.
 
 ### 3.3 Cómo está implementado (`paper-voyager/monetizacion.js`)
@@ -123,7 +123,7 @@ Qué da PRO en el juego: sin banner ni intersticiales y +25 % de monedas al guar
 ## 8. Checklist de aprobación (revisado nov. 2026)
 - [ ] `CONFIG.admob.testing = false` e IDs reales de AdMob (también `GADApplicationIdentifier` en Info.plist y `APPLICATION_ID` en AndroidManifest).
 - [ ] `CONFIG.revenuecat.usarClaveDePrueba = false` y claves `appl_…` / `goog_…`.
-- [ ] RevenueCat: offering `default` con `starter`, `temporada`, `$rc_lifetime` y `monedas_s/m/l` (ver tabla de la sección 3.1); entitlements `pack_inicio` y `sin_anuncios`.
+- [ ] RevenueCat: offering `default` con `starter`, `season`, `$rc_lifetime` y `coins_s/m/l` (ver tabla de la sección 3.1); entitlements `starter_pack` y `no_ads`.
 - [ ] `privacidad.html` y `terminos.html`: completar nombre y correo, publicarlas en el dominio propio y actualizar `CONFIG.legal`.
 - [ ] App Store Connect: URL de privacidad, enlace al EULA estándar de Apple en la descripción (o EULA propio), capturas de la pestaña PRO para la revisión de las compras.
 - [x] Clima real eliminado: ahora es un interruptor día/noche, sin ubicación ni servicios externos.

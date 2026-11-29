@@ -1,7 +1,7 @@
 // Pack de temporada: cambia cada mes sin tocar código ni dibujar arte nuevo.
 // · En la tienda (App Store / Google Play / RevenueCat) cada mes es un producto propio, no consumible:
-//     pv_temporada_AAAA_MM   (ej. pv_temporada_2026_12)
-//   y en la offering "default" de RevenueCat el paquete «temporada» apunta al producto del mes en curso.
+//     pv_season_YYYY_MM   (ej. pv_season_2026_12)
+//   y en la offering "default" de RevenueCat el paquete «season» apunta al producto del mes en curso.
 // · El contenido sale del id del producto: el mes elige una entrada de la rotación (personaje + traje + pasaporte),
 //   así que lo que se cobra y lo que se entrega siempre coinciden aunque el panel se actualice tarde.
 // · Lo que el jugador ya tenga se le devuelve en monedas (como el pack de inicio).
@@ -13,7 +13,7 @@ const ROT = [
   ['cal', 'nevada', 'as'], ['mora', 'montana', 'am'], ['nilo', 'nieve', 'eu'], ['nilo', 'marinero', 'oc'],
 ];
 const BASE = 2026 * 12 + 10;
-export const PRODUCT_RE = /temporada_(\d{4})_(\d{2})/;
+export const PRODUCT_RE = /season_(\d{4})_(\d{2})/;
 // Clave «AAAA_MM» del mes actual (UTC), o la que sale del id de un producto
 export const currentKey = (d = new Date()) => d.getUTCFullYear() + '_' + String(d.getUTCMonth() + 1).padStart(2, '0');
 export const keyOf = productId => { const m = PRODUCT_RE.exec(productId || ''); return m ? m[1] + '_' + m[2] : null; };
