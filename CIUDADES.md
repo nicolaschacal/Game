@@ -38,8 +38,8 @@ Después, en `TABLA` de `destinos.js`:
 
 - **ciudad nueva** → agregar `fila(FICHAS['Nombre']),` **al final** (los índices guardados no cambian) y sus textos `dest.<índice>.place/country` en `paper-voyager/i18n/*.json`;
   además su fila en `GEO` de `viaje.js` (lat, lon, región; `1` si es remota), su pin al final de `pts` en `world-map.json` (mismo orden que `TABLA`;
-  ≥ 50 unidades de todos los demás pines: un pin mide 28 × 1.2 ≈ 34 unidades) y, si corresponde, su lugar en una ruta de `ROUTES`.
-  Después correr `python3 scripts/pines-mapa.py` (lista los pares de pines a menos de 50 y los vecinos con el orden N/S/E/O al revés);
+  ≥ 30–35 unidades de los demás pines: un pin mide 28 × 1.2 ≈ 34 unidades) y, si corresponde, su lugar en una ruta de `ROUTES`.
+  Después correr `python3 scripts/pines-mapa.py` (con `--min 30`: lista los pares de pines demasiado cerca y los vecinos con el orden N/S/E/O al revés);
   si no hay lugar, `python3 scripts/pines-mapa.py --reacomodar` recalcula todos los pines desde su lat/lon (ver el script);
 - **ciudad vieja que se migra** → reemplazar su fila por `fila(FICHAS['Nombre']),` **en el mismo lugar** (y borrar sus entradas de `LM_ESCALA`, `LM_X` y `FORE`).
 
@@ -204,7 +204,7 @@ Lo que el usuario rechazó. Cada rechazo nuevo se anota acá.
 - **Un tepui no es una caja**: la meseta lisa de `mesa` se leía como un bloque; `tepui` parte la pared en columnas, almena el borde y le pone selva en la cumbre y en la cornisa. Ojo con los adornos altos del costado: tapaban el pie y el QA de base fallaba.
 - **A las ciudades no se les ponen edificios chicos delante** (tanda 4: Ho Chi Minh, Viena): en `paisaje: 'ciudad'` la hilera de edificios bajos delante está apagada por defecto (se pide con `composicion.edificios: true`). Ojo: las lomas de una ciudad son perfiles de edificios (`city`), así que sin la hilera siguen quedando edificitos al pie; si el monumento es la ciudad misma (catedral, noria), `solo: true`, como Melbourne, Osaka y Pekín.
 - **Edificios bajos alrededor de una torre se leen como un castillo** (la Sky Tower de Auckland con bloques al pie): pocas torres altas, angostas y pálidas detrás, de alturas distintas, y nada de bloques chicos al pie.
-- **Mapa: ningún pin a menos de 50 de otro, y el orden real entre vecinos** (Fez estaba al sur de Marrakech, Viena encimada con Budapest, Venecia y Pisa): `scripts/pines-mapa.py` lo chequea; `--reacomodar` recalcula todos los pines.
+- **Mapa: los pines nuevos cerca de su lugar real, sin taparse, y el orden real entre vecinos** (Fez estaba al sur de Marrakech, Viena encimada con Budapest, Venecia y Pisa): `scripts/pines-mapa.py --min 30` lo chequea. **NO usar `--reacomodar`**: abre todo el mapa y deja ciudades lejos de su lugar (Berlín terminaba en Escandinavia, Madrid y Lisboa en el mar); el usuario prefiere los pines en su lugar aunque Europa quede densa. Ubicar sólo el pin nuevo, a ≥ 30–35 de los vecinos, lo más cerca posible de donde está (corrigiendo con el desfase de los pines vecinos viejos).
 - No le gustan los arbolitos de bolita ni una luna extra en el cielo.
 - Quiere ver los destinos como se ven dentro del juego, no en maqueta aparte (por eso la galería usa el motor real).
 
