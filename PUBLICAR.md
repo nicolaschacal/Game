@@ -1,6 +1,6 @@
 # Paper Voyager · Guía para publicar en App Store y Google Play
 
-El repo ya trae el proyecto nativo de Capacitor (`android/` e `ios/`), los íconos y splash generados, three.js empaquetado sin CDN, AdMob y RevenueCat conectados con IDs de prueba. Lo que queda es trabajo de cuentas y claves, no de código.
+El repo ya trae el proyecto nativo de Capacitor (`android/` e `ios/`), los íconos y splash generados, three.js empaquetado sin CDN, AdMob y RevenueCat conectados (AdMob con IDs reales en modo prueba, RevenueCat con el Test Store). Lo que queda es trabajo de cuentas y claves, no de código.
 
 ## 0. Requisitos en tu máquina
 
@@ -30,14 +30,17 @@ Versión: `android/app/build.gradle` (`versionCode`, `versionName`) y en Xcode (
 
 ## 2. Publicidad (AdMob)
 
-Hoy el juego usa los **IDs de prueba oficiales de Google**: muestran anuncios de prueba y no generan ingresos ni te pueden bloquear la cuenta. Cambiarlos es lo último.
+Cuenta creada (publisher `ca-app-pub-5234060487291612`). Apps y bloques ya cargados en el código; mientras `testing: true` se piden anuncios de prueba.
 
-1. Creá la app en [admob.google.com](https://admob.google.com) (una para Android, otra para iOS).
-2. Creá tres bloques por plataforma: **Banner**, **Intersticial** y **Recompensado**.
-3. Pegá los IDs en `paper-voyager/monetizacion.js` → `CONFIG.admob.android / ios`, y poné `testing: false`.
-4. ID de aplicación (`ca-app-pub-XXXX~YYYY`):
-   - Android: `android/app/src/main/AndroidManifest.xml` → `com.google.android.gms.ads.APPLICATION_ID`.
-   - iOS: `ios/App/App/Info.plist` → `GADApplicationIdentifier`.
+| Plataforma | App ID | Banner - Bottom | Interstitial - Game Over | Rewarded - Revive and Bonus |
+|---|---|---|---|---|
+| Android | `~4628391473` | `/7768338943` | `/4380979468` | `/2604863361` |
+| iOS | `~5095295339` | `/7576767255` | `/9250162763` | `/6263685587` |
+
+1. Completá los datos de pago en AdMob (Pagos): sin eso Google no revisa las apps.
+2. Cuando la app esté en la tienda, vinculala en AdMob (Aplicaciones → Añadir tienda) y subí `app-ads.txt` a tu sitio de desarrollador.
+3. Al publicar: `testing: false` en `CONFIG.admob` (`paper-voyager/monetizacion.js`).
+4. Para probar en tu teléfono con los IDs reales sin riesgo, agregá tu dispositivo como dispositivo de prueba en AdMob (Configuración → Dispositivos de prueba).
 5. iOS pide permiso de seguimiento (ATT). El texto ya está en `NSUserTrackingUsageDescription`; si querés pedirlo, llamá `AdMob.requestTrackingAuthorization()` antes de `initialize` (está documentado en el plugin). Sin seguimiento los anuncios se muestran igual, menos personalizados.
 6. Si vas a mostrar anuncios en Europa: en AdMob activá el mensaje de consentimiento (UMP); el plugin lo soporta con `AdMob.requestConsentInfo()` + `showConsentForm()`.
 

@@ -17,7 +17,7 @@ Leyenda: **BLOQUEA** = rechazo seguro si no se arregla · **RIESGO** = puede tra
 
 | # | Tienda | Qué | Estado |
 |---|---|---|---|
-| 1 | Ambas | IDs de prueba de AdMob en `Info.plist` (`GADApplicationIdentifier`) y `AndroidManifest.xml` (`APPLICATION_ID`), y `CONFIG.admob.testing = true` | **BLOQUEA** → poner los reales |
+| 1 | Ambas | IDs reales de AdMob ya cargados (apps y bloques). Falta `CONFIG.admob.testing = false` al publicar | Pendiente |
 | 2 | Ambas | RevenueCat con clave de prueba (`usarClaveDePrueba: true`) | **BLOQUEA** → claves `appl_…` / `goog_…` |
 | 3 | Ambas | Productos creados y con los mismos IDs que en PUBLICAR.md §3.1: `pv_starter_pack` (`starter`), `pv_season_YYYY_MM` (`season`), `pv_no_ads` (`$rc_lifetime`) y monedas `pv_coins_1200/4000/10000` (consumibles). | Pendiente |
 | 4 | Ambas | `privacidad.html` y `terminos.html` con nombre y correo reales, publicadas en un dominio propio, y `CONFIG.legal` apuntando ahí | **BLOQUEA** |

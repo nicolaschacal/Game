@@ -46,7 +46,7 @@
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
 		<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-5234060487291612~5095295339</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Se usa para mostrarte anuncios más relevantes. Podés decir que no y el juego funciona igual.</string>
 	<key>SKAdNetworkItems</key>
