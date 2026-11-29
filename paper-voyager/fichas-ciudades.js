@@ -660,3 +660,227 @@ FICHAS['Machu Picchu'] = {
     adornos: ['palmera', 'anfora', 'farolDesierto'],
   };
 }
+
+// ═════════════════════════ Tanda 4: rutas India, Egipto, Vietnam, Marruecos y Nueva Zelanda; Iguazú, Praga, Viena ═════════════════════════
+
+// ── Delhi: la Puerta de la India al atardecer. El arco de triunfo de arenisca clara con su gran arco CALADO (se ve el cielo), el
+// zócalo de arenisca roja, el ático escalonado con la inscripción y el cuenco arriba; a los lados las hileras de ashokas (árbol
+// columnar de las avenidas de Delhi) y el césped del Kartavya Path. Distinta de Agra (cúpula blanca) y Jaipur (fachada rosa) ──
+{ const are = '#DCC4A2', roja = '#C99C8A', ash = '#8E9C70', ash2 = '#7E9064';
+  const fila = (xs, h, c, s) => xs.map((x, i) => K.arbolColumna({ x, h: h + (i % 2) * 4, w: 4.4, c, seed: s + i }));
+  FICHAS['Delhi'] = {
+    mundo: 'PUERTA', nombre: 'Delhi', pais: 'India', color: '#BDB892', paisaje: 'desierto', suelo: 'pueblo', hora: 17, clima: 'leaves', horizonte: 'city',
+    monumento: [
+      [...fila([8, 22, 98, 112], 42, luz(ash, .25), 1), ...fila([55, 65], 46, luz(ash, .38), 5)], // los de atrás se ven por el arco
+      [K.arcoTriunfal({ x: 60, w: 50, top: 8, c: are, cBase: roja })],
+      [...fila([15, 105], 32, ash2, 9)],
+    ],
+    composicion: { tapar: .24, laterales: 1.2 },
+    adornos: ['arbolUrbano', 'chhatri', 'farolPiedra'],
+  };
+}
+
+// ── Luxor: el templo de Luxor sobre el Nilo. El pilono de dos torres en talud con la gola y los relieves del faraón, los dos colosos
+// sentados de Ramsés a los lados de la puerta, el obelisco de granito rosado a la izquierda y, detrás a la derecha, la columnata de
+// papiros de Amenhotep. Delante el Nilo con una faluca de vela blanca. Templo, no pirámides: distinto de El Cairo ──
+{ const are = '#DCC29E', gra = '#D4AE9C';
+  FICHAS['Luxor'] = {
+    mundo: 'TEMPLOS', nombre: 'Luxor', pais: 'Egipto', color: '#D6B48E', paisaje: 'costa', suelo: 'desierto', hora: 16.5, clima: 'sand', horizonte: 'dune',
+    monumento: [
+      [K.columnata({ x0: 74, x1: 118, y: 46, n: 4, c: luz(are, .18) }), K.palmera({ x: 112, h: 44, lean: -4, ct: '#9A7A5A', cf: '#8CA070' })],
+      [K.pilono({ x0: 4, x1: 94, top: 40, c: are })],
+      [K.obelisco({ x: 16, w: 7, top: 14, c: gra }), K.coloso({ x: 33, h: 34, c: '#C8A88A' }), K.coloso({ x: 65, h: 34, c: '#C8A88A' })],
+    ],
+    cAgua: '#A8C4BC',
+    composicion: { tapar: .14, aguaAlto: .7, enAgua: ({ y0 }) => {
+      const wl = y0 + 8, b = K.dhow({ x: 92, y: wl, s: .42, c: '#8E6A50', vela: '#F0EADF', dir: -1 });
+      return { bajo: `<g opacity=".22" transform="translate(0 ${f1(2 * wl)}) scale(1 -1)">${b.f}</g>`, f: b.f, d: b.d + Ln(`M70 ${f1(wl + 2)} h12 M96 ${f1(wl + 3.4)} h10 M30 ${f1(wl + 1.6)} h10`, '#EEF4F0', 1, ' opacity=".9"') }; } },
+    adornos: ['palmera', 'columna', 'farolDesierto'],
+  };
+}
+
+// ── Ho Chi Minh: la catedral de Notre-Dame de Saigón, de ladrillo rojo de Toulouse: dos torres cuadradas con agujas de pizarra, el
+// frontón con el reloj y el rosetón, tres portadas; detrás, pálida, la torre Bitexco con su helipuerto, y palmeras a los lados.
+// Ladrillo empolvado, no rojo vivo. Distinta de Hanói (lago y torre de la Tortuga) y Hoi An (casas amarillas con farolitos) ──
+{ const lad = '#CC9A86', piz = '#8E96A4', Tl = K.tonos(lad);
+  const bitexco = (() => { const c = '#C6CCD2', T = K.tonos(c), x = 96; // torre de vidrio en forma de capullo de loto, con el helipuerto
+    const s = `M${x - 7} 118 L${x - 6} 40 Q${x - 4} 22 ${x + 2} 12 L${x + 6} 30 Q${x + 7} 60 ${x + 6} 118Z M${x - 1} 32 L${x + 14} 30 L${x + 14} 32.6 L${x - 1} 34.4Z`;
+    let d = P(`M${x + 1} 16 L${x + 6} 30 Q${x + 7} 60 ${x + 6} 118 L${x + 1} 118Z`, T.som, ' opacity=".4"');
+    for (let y = 42; y < 116; y += 4) d += Ln(`M${x - 6} ${y} H${x + 6}`, T.lin, .4, ' opacity=".45"');
+    return { f: P(s, c), d, box: [x - 7, 12, x + 14, 118] }; })();
+  const torres = [[2, 18, 66, '#CCD0D2'], [18, 30, 76, '#C4C8CC'], [104, 118, 70, '#CCD0D2']].map(([x0, x1, y0, c]) => K.fachada({ x0, x1, y0, c, pisos: Array.from({ length: Math.round((118 - y0) / 8) }, () => ({ tipo: 'ventanas', n: Math.round((x1 - x0) / 4) })), sombra: .2 }));
+  const rosa = { f: '', d: K.C(60, 66, 5.4, Tl.luz) + K.C(60, 66, 4.4, '#8E7484') + [0, 1, 2, 3, 4, 5, 6, 7].map(i => Ln(`M60 66 l${f1(Math.cos(i * .785) * 4.2)} ${f1(Math.sin(i * .785) * 4.2)}`, Tl.luz, .5)).join('') + K.C(60, 66, 1.2, Tl.luz)
+    + K.C(60, 50.6, 3.2, '#F4ECE0') + Ln('M60 50.6 v-2.2 M60 50.6 h1.6', '#4E4652', .6), box: [54, 47, 66, 72] };
+  FICHAS['Ho Chi Minh'] = {
+    mundo: 'CATEDRAL', nombre: 'Ho Chi Minh', pais: 'Vietnam', color: '#C2B8A4', paisaje: 'ciudad', hora: 15.5, clima: 'petals', horizonte: 'city',
+    monumento: [
+      [...torres, bitexco],
+      [K.torreReloj({ x: 38, w: 14, top: 30, c: lad, techo: 'aguja', cTecho: piz, reloj: false }), K.torreReloj({ x: 82, w: 14, top: 30, c: lad, techo: 'aguja', cTecho: piz, reloj: false }),
+        K.fachada({ x0: 45, x1: 75, y0: 58, c: lad, pisos: [{ tipo: 'arcos', n: 3 }, { tipo: 'puertas', n: 3 }], sombra: .16 }), K.hastial({ x: 60, y: 58, w: 30, h: 12, c: luz(lad, .06), marco: '#B48270', oro: '#C9B08A' }), rosa],
+      [K.palmera({ x: 12, h: 46, lean: 4, ct: '#9A8068', cf: '#7E9E76' }), K.palmera({ x: 110, h: 40, lean: -5, ct: '#9A8068', cf: '#7E9E76' })],
+    ],
+    composicion: { tapar: .2, edificiosAlto: .6 },
+    adornos: ['palmeraTropical', 'bici', 'farolPapel'],
+  };
+}
+
+// ── Fez: la curtiembre Chouara vista desde las terrazas. Las piletas de tinte de colores (azafrán, amapola, índigo apagado, cal,
+// henna) en filas que se alejan, la medina de casas cúbicas trepando la ladera con cueros secándose en las azoteas y techos de
+// teja verde, el alminar de la Qarawiyyin y los cerros detrás. Distinta de Marrakech (Kutubía alta) y Chefchaouen (azul) ──
+{ const cal = '#E4D4B6', tierra = '#D2B48E';
+  const casas = (() => { let f = '', d = '', i = 0;
+    [[72, 4, 116], [62, 10, 110], [52, 22, 98], [44, 34, 86]].reverse().forEach(([y, x0, x1]) => { for (let x = x0; x < x1 - 4; i++) { const w = 8 + (i * 7) % 5, top = y - ((i * 5) % 3) * 2.4, c = K.mix(cal, ['#EDE3CF', '#D8C2A0', '#E2CBA8', '#CDB496'][i % 4], .55), T = K.tonos(c);
+      f += R(x, top, w - .5, 118 - top, c); d += R(x + w * .2, top + 3, 1.8, 2.4, '#7A6656') + (i % 2 ? R(x + w * .58, top + 3, 1.8, 2.4, '#7A6656') : '') + R(x + w - 2.6, top, 2.1, 118 - top, T.som, ' opacity=".4"') + R(x, top, w - .5, .8, T.luz);
+      if (i % 4 === 1) d += P(`M${f1(x - .6)} ${f1(top + .4)} L${f1(x + w * .5)} ${f1(top - 3)} L${f1(x + w + .1)} ${f1(top + .4)}Z`, '#7E9E86'); // teja verde
+      if (i % 3 === 0) d += R(x + 1.2, top - 1.2, 2.8, 1.6, '#C9A878') + R(x + 4.4, top - 1.2, 2.6, 1.6, '#D8BC8E'); // cueros secándose
+      x += w; } });
+    return { f, d, box: [4, 36, 116, 118] }; })();
+  // casas de la medina a los dos lados de la curtiembre, más cerca: la terraza de piletas queda encajada entre los edificios (no es una bandeja suelta)
+  const lados = (() => { let f = '', d = ''; [[0, 74, 9], [9, 82, 7], [104, 78, 8], [111, 70, 9]].forEach(([x, top, w], i) => { const c = K.mix(cal, ['#D8C2A0', '#E2CBA8'][i % 2], .5), T = K.tonos(c);
+      f += R(x, top, w, 118 - top, c); d += R(x + w * .25, top + 4, 2, 2.6, '#7A6656') + R(x + w * .25, top + 12, 2, 2.6, '#7A6656') + R(x + w - 2.4, top, 2.2, 118 - top, T.som, ' opacity=".4"') + R(x, top, w, .8, T.luz)
+        + (i === 2 ? P(`M${x - .6} ${top + .4} L${x + w / 2} ${top - 3.4} L${x + w + .6} ${top + .4}Z`, '#7E9E86') : R(x + 1, top - 1.2, 3, 1.6, '#C9A878')); });
+    return { f, d, box: [0, 66, 120, 118] }; })();
+  FICHAS['Fez'] = {
+    mundo: 'MEDINA', nombre: 'Fez', pais: 'Marruecos', color: '#CDB894', paisaje: 'desierto', suelo: 'pueblo', hora: 11, clima: 'sand', horizonte: 'peak',
+    monumento: [
+      [K.macizo({ x0: 0, x1: 120, alto: 82, c: '#C8C4A0', ondas: 4, seed: 7 })],
+      [K.alminar({ x: 84, w: 13, top: 24, c: '#D8C2A2', cFriso: '#7EA28C', cOro: '#CCAA5E' })],
+      [casas],
+      [K.curtiembre({ x0: 8, x1: 112, y0: 80, filas: 4, c: tierra, seed: 3 })],
+      [lados],
+    ],
+    composicion: { tapar: .1, solo: true },
+    adornos: ['olivo', 'puesto', 'farolDesierto'],
+  };
+}
+
+// ── Merzouga: el Erg Chebbi al amanecer. La gran duna dorada-naranja con la cresta en S (al sol y en sombra), dunas más pálidas
+// detrás y, sobre el lomo de la duna de adelante, la caravana de dromedarios con su guía de turbante; al pie, las jaimas del
+// campamento. Arena dorada, sin árboles muertos: distinta de Sossusvlei ──
+{ const loma = 'M0 118 Q4 106 14 96 Q22 91 34 90 Q56 88 76 94 Q98 100 108 106 Q116 110 120 118Z';
+  const yl = x => 10 + (x < 34 ? 92 - 12 * Math.sin(x / 34 * Math.PI / 2) : x < 76 ? 80 + 4 * Math.pow((x - 56) / 22, 2) - (x < 56 ? 2 * (1 - (x - 34) / 22) : 0) : 84 + 8 * (x - 76) / 44);
+  const frente = { f: P(loma, '#E0A868'), d: P('M34 90 Q56 88 76 94 Q98 100 108 106 Q116 110 120 118 L58 118 Q60 104 34 90Z', '#B87850', ' opacity=".35"') + Ln('M6 104 Q14 94 34 90', '#F4D4A4', 1.1, ' opacity=".8"')
+    + Ln('M10 108 q8 -2 16 0 M18 114 q10 -2 20 0', '#C08A5A', .7, ' opacity=".5"'), box: [0, 88, 120, 118] };
+  // la gran duna del Erg Chebbi: lomo largo y cóncavo a la izquierda, cumbre REDONDEADA y la cara de sotavento convexa; la cresta
+  // baja en S y separa la cara al sol de la cara en sombra (con laderas curvas: no es una pirámide)
+  const ergS = 'M0 118 C10 102 24 84 38 70 C50 58 58 44 68 36 Q76 30 84 35 C96 46 108 78 120 118Z';
+  const erg = { f: P(ergS, '#E6A866'), d: `<clipPath id="ergc"><path d="${ergS}"/></clipPath><g clip-path="url(#ergc)">` + P('M76 31.5 C72 48 60 60 62 76 C64 92 82 104 90 118 L122 118 L122 30Z', '#B8724C', ' opacity=".5"')
+    + Ln('M76 31.5 C72 48 60 60 62 76 C64 92 82 104 90 118', '#F6D6A6', 1.1, ' opacity=".9"')
+    + [[20, 92], [30, 82], [40, 72], [46, 62], [28, 100]].map(([x, y]) => Ln(`M${x - 6} ${y} Q${x} ${y - 1.6} ${x + 6} ${y + .4}`, '#C48A58', .7, ' opacity=".5"')).join('')
+    + [[86, 60], [96, 76], [82, 90]].map(([x, y]) => Ln(`M${x - 5} ${y} Q${x} ${y - 1.4} ${x + 5} ${y + .4}`, '#9A6046', .7, ' opacity=".4"')).join('') + '</g>', box: [0, 30, 120, 118] };
+  const caravana = [[22, 1], [33, 1], [44, 0], [55, 1]].map(([x, j]) => K.camello({ x, base: yl(x) + .4, s: .52, c: '#8E6E54', jinete: j ? '#5E6A88' : null }));
+  FICHAS['Merzouga'] = {
+    mundo: 'ERG', nombre: 'Merzouga', pais: 'Marruecos', color: '#E2B884', paisaje: 'desierto', hora: 7.4, clima: 'sand', horizonte: 'dune',
+    monumento: [
+      [K.duna({ x0: 0, x1: 80, xc: 46, top: 58, c: '#EDCC9C', seed: 4 }), K.duna({ x0: 64, x1: 120, xc: 104, top: 62, c: '#EDCC9C', seed: 5 })],
+      [erg],
+      [frente],
+      [...caravana, K.jaima({ x0: 84, x1: 104, base: 112, alto: 9, c: '#8A6A56', franja: '#C8A27C' }), K.jaima({ x0: 100, x1: 116, base: 116, alto: 7, c: '#7E6250', franja: '#C29A78' })],
+    ],
+    composicion: { tapar: .14 },
+    adornos: ['palmera', 'duna', 'farolDesierto'],
+  };
+}
+
+// ── Auckland: la Sky Tower sobre el puerto, la «ciudad de las velas». La torre de hormigón con la cápsula de miradores y la antena,
+// los edificios del centro pálidos alrededor, el cono de Rangitoto en el golfo y veleros en el agua de Waitematā ──
+{ const ed = [[22, 31, 86, '#C6CCD4'], [33, 44, 72, '#BCC4CE'], [66, 75, 82, '#C0C8D0'], [78, 88, 66, '#C8CED6'], [91, 99, 80, '#BEC6CE'], [102, 112, 90, '#CAD0D6']]
+    .map(([x0, x1, y0, c]) => K.fachada({ x0, x1, y0, c, pisos: Array.from({ length: Math.round((118 - y0) / 7) }, () => ({ tipo: 'ventanas', n: Math.round((x1 - x0) / 3.6) })), sombra: .22 }));
+  const rangitoto = { f: P('M0 118 L0 88 Q18 78 30 74 Q36 72 42 74 Q56 80 72 92 L74 118Z', '#B4C0C8'), d: P('M36 72.6 Q42 74 56 80 Q66 86 72 92 L74 118 L46 118 Q44 90 36 72.6Z', '#98A6B2', ' opacity=".4"'), box: [0, 72, 74, 118] };
+  FICHAS['Auckland'] = {
+    mundo: 'VELAS', nombre: 'Auckland', pais: 'Nueva Zelanda', color: '#9CBCCC', paisaje: 'costa', suelo: 'ciudad', hora: 14, clima: 'bubbles', horizonte: 'city',
+    monumento: [
+      [rangitoto],
+      [...ed],
+      [K.torreTV({ x: 56, top: 2, w: 8.4, c: '#DEDAD2' })],
+    ],
+    cAgua: '#9CC4CC',
+    composicion: { tapar: .14, aguaAlto: .85, enAgua: ({ y0 }) => {
+      const wl = y0 + 7, vela = (x, s, d = 1) => P(`M${f1(x - 5 * s)} ${f1(wl)} L${f1(x + 6 * s)} ${f1(wl)} L${f1(x + 4 * s)} ${f1(wl + 1.8 * s)} L${f1(x - 3.6 * s)} ${f1(wl + 1.8 * s)}Z`, '#7E7480')
+        + P(`M${f1(x)} ${f1(wl - .5)} L${f1(x)} ${f1(wl - 13 * s)} L${f1(x + 6 * d * s)} ${f1(wl - .8)}Z M${f1(x - .6 * d)} ${f1(wl - 1)} L${f1(x - .6 * d)} ${f1(wl - 10 * s)} L${f1(x - 4.6 * d * s)} ${f1(wl - 1)}Z`, '#F2ECE2');
+      const b = vela(24, 1) + vela(82, .8, -1) + vela(102, .62);
+      return { bajo: `<g opacity=".22" transform="translate(0 ${f1(2 * wl + 4)}) scale(1 -1)">${b}</g>`, f: b, d: Ln(`M14 ${f1(wl + 3)} h10 M64 ${f1(wl + 4)} h12 M92 ${f1(wl + 2.6)} h9`, '#EAF4F2', 1, ' opacity=".9"') }; } },
+    adornos: ['palmera', 'velero', 'farolModerno'],
+  };
+}
+
+// ── Queenstown: el lago Wakatipu bajo The Remarkables, la cordillera de esquisto oscuro con nieve en las cumbres y las canaletas;
+// la orilla con los álamos dorados de otoño y el vapor TSS Earnslaw (1912) con su chimenea roja y el
+// penacho de humo navegando en el lago. Montaña y lago: distinta de Reikiavik. Sin sierra pálida detrás: su borde crema le hacía un
+// halo de hielo alrededor; las montañas del fondo de la escena ya dan la profundidad ──
+{ const oro = '#D6B260', oro2 = '#C9A456';
+  FICHAS['Queenstown'] = {
+    mundo: 'LAGO', nombre: 'Queenstown', pais: 'Nueva Zelanda', color: '#9CB2C8', paisaje: 'costa', suelo: 'montana', hora: 15, clima: 'leaves', horizonte: 'peak',
+    monumento: [
+      [K.cordillera({ x0: 0, x1: 120, top: 30, c: '#9A98AA', nieve: '#E6EAF0', picos: 9, baja: 15, seed: 5, perfil: 1.1 })],
+      [K.macizo({ x0: 0, x1: 120, alto: 18, c: '#94A878', ondas: 6, seed: 4 }), ...[[6, 34], [14, 40], [22, 30], [100, 36], [108, 42], [116, 32]].map(([x, h], i) => K.arbolColumna({ x, h, w: 4.6, c: i % 2 ? oro : oro2, ct: '#7A6250', seed: 20 + i }))],
+    ],
+    cAgua: '#9CBCCC',
+    composicion: { tapar: .12, aguaAlto: .95, enAgua: ({ y0 }) => {
+      const wl = y0 + 9, b = K.vapor({ x: 62, y: wl, s: .62 });
+      return { bajo: `<g opacity=".2" transform="translate(0 ${f1(2 * wl)}) scale(1 -1)">${b.f}</g>`, f: b.f, d: b.d + Ln(`M30 ${f1(wl + 2)} h12 M80 ${f1(wl + 3)} h12 M54 ${f1(wl + 4.4)} h10`, '#EAF2F4', 1, ' opacity=".9"') }; } },
+    adornos: ['arbolOtono', 'arbustoNieve', 'farolMontana'],
+  };
+}
+
+// ── Iguazú: la Garganta del Diablo. Herradura de MUCHOS saltos: al fondo la garganta, una cortina casi continua con el borde
+// hundido al centro; a los lados los brazos de la herradura que se acercan, en dos escalones con su repisa de selva; la bruma que
+// sube del fondo con el arco iris y la pasarela. Selva paranaense arriba. No es un hilo (Salto Ángel) ni una pared (Victoria) ──
+{ const roca = '#A8887C', veg = '#7EA06C', veg2 = '#6E9460', agua = '#ECF2F0';
+  const bruma = K.nube({ x0: 8, x1: 112, y: 118, h: 12, c: '#EEF0EC', seed: 9, jorobas: 9 });
+  bruma.d += Ln('M30 104 Q60 52 90 104', '#D8B4A6', 1.6, ' opacity=".5"') + Ln('M33 104 Q60 56 87 104', '#DAD4A6', 1.6, ' opacity=".5"') + Ln('M36 104 Q60 60 84 104', '#A6C6CC', 1.6, ' opacity=".45"');
+  const pasarela = { f: '', d: `<g stroke="${K.CREAM}" stroke-width="1.4" paint-order="stroke">${P('M0 104 L42 96 L42 97.6 L0 105.8Z', '#8E8478')}</g>`
+    + Ln('M0 101 L42 93.4', '#8E8478', .6) + Array.from({ length: 9 }, (_, i) => Ln(`M${f1(i * 5)} ${f1(104 - i * .95)} v-3`, '#8E8478', .5)).join(''), box: [0, 93, 43, 106] };
+  FICHAS['Iguazú'] = {
+    mundo: 'CATARATAS', nombre: 'Iguazú', pais: 'Argentina', color: '#94B892', paisaje: 'selva', hora: 11, clima: 'leaves', horizonte: 'peak',
+    monumento: [
+      [K.saltos({ x0: 8, x1: 112, top: 48, curva: 8, c: roca, veg, agua, laderas: [.08, .08], cortinas: [[18, 38], [40, 66], [68, 86], [88, 102]], seed: 1 })],
+      [K.saltos({ x0: 0, x1: 46, top: 66, c: K.shade(roca, .04), veg: veg2, agua, laderas: [.5, .08], repisa: 90, cortinas: [[24, 30], [32, 37], [39, 42]], cortinas2: [[23, 32], [34, 42]], seed: 2 }),
+        K.saltos({ x0: 76, x1: 120, top: 70, c: K.shade(roca, .04), veg: veg2, agua, laderas: [.08, .5], repisa: 93, cortinas: [[80, 85], [87, 92], [94, 97]], cortinas2: [[80, 88], [90, 97]], seed: 3 })],
+      [bruma],
+      [pasarela, K.macizo({ x0: 0, x1: 30, alto: 16, c: '#6E9460', ondas: 3, seed: 11 }), K.macizo({ x0: 92, x1: 120, alto: 14, c: '#6E9460', ondas: 3, seed: 12 })],
+    ],
+    composicion: { tapar: .26, tamano: .9, laterales: 1.4 },
+    adornos: ['palmeraTropical', 'helecho', 'farolSelva'],
+  };
+}
+
+// ── Praga: el Puente de Carlos con sus estatuas sobre el Moldava, la torre gótica del puente en la Ciudad Vieja (techo de pizarra
+// empinado con sus agujas) y detrás, en lo alto, el Castillo con la catedral de San Vito: la torre con su cúpula verde y las dos
+// agujas de la fachada. Piedra arenisca ennegrecida apagada ──
+{ const are = '#C4B89E', cast = '#E6DCC6', piz = '#727888', cobre = '#8EAA98';
+  const estatuas = { f: '', d: [12, 26, 40, 54, 68, 82, 96, 110].map(x => `<g stroke="${K.CREAM}" stroke-width="1.2" paint-order="stroke">${R(x - 1.3, 85, 2.6, 3, '#8A8070')}${P(`M${x - 1.2} 85 L${x - .8} 79.6 Q${x} 77.6 ${x + .8} 79.6 L${x + 1.2} 85Z`, '#6E6670')}${K.C(x, 77.4, 1.1, '#6E6670')}</g>`).join(''), box: [10, 76, 112, 88] };
+  FICHAS['Praga'] = {
+    mundo: 'PUENTES', nombre: 'Praga', pais: 'Chequia', color: '#A8B8C4', paisaje: 'costa', suelo: 'ciudad', hora: 16, clima: 'leaves', horizonte: 'city',
+    monumento: [
+      [K.fachada({ x0: 34, x1: 118, y0: 54, base: 74, c: cast, pisos: [{ tipo: 'ventanas', n: 16 }, { tipo: 'ventanas', n: 16 }], sombra: .1 }),
+        K.fachada({ x0: 62, x1: 100, y0: 40, base: 74, c: K.mix(are, cast, .4), pisos: [{ tipo: 'arcos', n: 5 }], sombra: .2 }),
+        K.torreReloj({ x: 66, w: 6, top: 18, c: K.mix(are, cast, .3), techo: 'aguja', cTecho: piz, reloj: false, ventanas: false }), K.torreReloj({ x: 74, w: 6, top: 18, c: K.mix(are, cast, .3), techo: 'aguja', cTecho: piz, reloj: false, ventanas: false }),
+        K.torreReloj({ x: 90, w: 10, top: 26, c: K.mix(are, cast, .3), techo: 'plano', reloj: true, yReloj: 46 }), K.cupula({ x: 90, y: 34, w: 11, tipo: 'bulbo', c: cobre, linterna: true, costillas: 3 })],
+      [K.macizo({ x0: 16, x1: 120, base: 118, alto: 50, c: '#94AA84', ondas: 5, seed: 8 }), ...[[44, 22], [56, 18], [104, 20], [114, 24]].map(([x, h], i) => K.arbolColumna({ x, base: 96, h, w: 3.6, c: '#7E9A70', seed: 40 + i }))],
+      [K.puenteArco({ x0: 2, x1: 118, y: 92, n: 7, c: are, grosor: 5 }), estatuas],
+      [K.torreGotica({ x: 20, w: 20, top: 16, c: K.shade(are, .06), cTecho: piz })],
+    ],
+    cAgua: '#A4BCC4',
+    composicion: { tapar: .12, tamano: .84, aguaAlto: .6, laterales: .8 },
+    adornos: ['castano', 'quiosco', 'farolEuropeo'],
+  };
+}
+
+// ── Viena: la Riesenrad del Prater (1897), la noria gigante con su llanta calada, los rayos finos y los vagones rojos colgando;
+// detrás, pálida, la catedral de San Esteban con su aguja gótica y el techo de tejas en zigzag. Noria, no palacio: distinta de
+// Budapest (Parlamento sobre el río) y Berlín (Puerta de Brandeburgo) ──
+{ const pie = '#D6CEC0', Tp = K.tonos(pie);
+  const techo = { f: P('M18 82 L26 62 L56 62 L62 82Z', '#A8A890'), d: [0, 1, 2, 3].map(r => Array.from({ length: 8 }, (_, i) => { const y = 66 + r * 4, x = 23 + r * 1.4 + i * 4.2; return Ln(`M${f1(x)} ${y + 2} l2 -2 l2 2`, r % 2 ? '#C9B67A' : '#7E9A8A', .9); }).join('')).join('')
+    + P('M44 62 L56 62 L62 82 L48 82Z', '#6E6A64', ' opacity=".25"'), box: [18, 62, 62, 82] };
+  const ciudad = [[0, 20, 80, '#DCD6CC'], [56, 70, 84, '#D8D2C8'], [104, 120, 82, '#DCD6CC']].map(([x0, x1, y0, c]) => K.fachada({ x0, x1, y0, c, pisos: [{ tipo: 'ventanas', n: 4 }, { tipo: 'ventanas', n: 4 }, { tipo: 'ventanas', n: 4 }], sombra: .2 }));
+  FICHAS['Viena'] = {
+    mundo: 'NORIA', nombre: 'Viena', pais: 'Austria', color: '#B4B6C8', paisaje: 'ciudad', hora: 16.5, clima: 'leaves', horizonte: 'city',
+    monumento: [
+      [K.torreReloj({ x: 30, w: 10, top: 34, c: pie, techo: 'aguja', cTecho: '#A09C90', reloj: false }), K.fachada({ x0: 18, x1: 62, y0: 82, c: pie, pisos: [{ tipo: 'arcos', n: 7 }], sombra: .2 }), techo, ...ciudad],
+      [K.noria({ x: 76, y: 50, r: 38, c: '#8C8698', cCabina: '#BC7462' })],
+    ],
+    composicion: { tapar: .2, tamano: .84, edificiosAlto: .7, laterales: 1.2 },
+    adornos: ['castano', 'quiosco', 'farolEuropeo'],
+  };
+}

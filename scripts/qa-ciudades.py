@@ -95,7 +95,7 @@ def capturar(b, base, nombre, out):
     pg.on('pageerror', lambda e: errs[fase[0]].append(str(e)))
     pg.on('console', lambda m: errs[fase[0]].append(m.text) if m.type == 'error' else None)
     pg.goto(base + 'privacidad.html')
-    pg.evaluate("()=>{localStorage.clear();localStorage['pv.trip']=JSON.stringify({v:1,traveler:'nilo',at:0,passports:['as','am','eu','af','oc'],trips:3,visits:{}});localStorage['pv.tuto2']='1'}")
+    pg.evaluate("()=>{localStorage.clear();localStorage['pv.trip']=JSON.stringify({v:1,traveler:'nilo',at:0,passports:['as','am','eu','af','oc'],trips:3,visits:{}});localStorage['pv.tuto2']='1';const k=new Date().getUTCFullYear()+'_'+String(new Date().getUTCMonth()+1).padStart(2,'0'),n=String(Date.now());localStorage['pv.of.season']=JSON.stringify(k);['starter','noads','coins'].forEach(o=>localStorage['pv.of.'+o]=n)}")
     pg.goto(base + 'index.html?debug&preview=' + nombre)
     pg.wait_for_timeout(6000)
     fase[0] = 'partida'

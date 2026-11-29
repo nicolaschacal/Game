@@ -1,5 +1,5 @@
 // BORRADORES de destinos (tanda 2): mismo formato que DESTINOS de destinos.js (con su FORE), pero NO están en el mapa, ni en precios,
-// ni en rutas, ni en el orden de mundos. Sólo se ven con index.html?preview=<Nombre> (p. ej. ?preview=Iguazu, ?preview=Xian), que arranca el
+// ni en rutas, ni en el orden de mundos. Sólo se ven con index.html?preview=<Nombre> (p. ej. ?preview=Xian, ?preview=Banff), que arranca el
 // inicio y la partida con ese destino sin guardar nada. Nombre y país van en español sin i18n (son borradores).
 // Regla de todos: el recorte del monumento NO trae suelo propio (baja hasta el borde y = 110–118, que queda bajo el piso) y el paisaje del
 // destino (colinas en la paleta de las montañas del fondo, agua y árboles como capas recortadas) va delante en FORE, tapando la base, como San Francisco.
@@ -8,7 +8,7 @@ const CREAM = '#FFF4DC';
 const cut = (shapes, details = '') => `<svg viewBox="0 0 120 120"><g stroke="${CREAM}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${shapes}</g>${shapes}${details}</svg>`;
 // recorte de paisaje para FORE (lado s grande): borde crema más fino, para que se vea del mismo grosor que el del monumento
 const cutS = (s, shapes, details = '') => `<svg viewBox="0 0 120 120"><g stroke="${CREAM}" stroke-width="${(5 * 8.5 / s).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round">${shapes}</g>${shapes}${details}</svg>`;
-// los cinco que ya gustaban (y Luxor) vienen de los bocetos: se escalan para que su base (y = 110) baje a y = 118, bajo el piso
+// los que ya gustaban vienen de los bocetos: se escalan para que su base (y = 110) baje a y = 118, bajo el piso
 const FITB = dx => `translate(${60 + dx} 118) scale(.95) translate(-60 -110)`;
 const cutF = (dx, shapes, details = '') => cut(`<g transform="${FITB(dx)}">${shapes}</g>`, `<g transform="${FITB(dx)}">${details}</g>`);
 const win = (x, y, cols, rows, c = '#FFE9A8', dx = 5, dy = 7, w = 2.6, h = 3.6) => { let s = ''; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) s += `<rect x="${x + i * dx}" y="${y + j * dy}" width="${w}" height="${h}" fill="${c}"/>`; return s; };
@@ -46,18 +46,6 @@ const lomas = (h = 2.2, k = 'dune', o = {}) => [
   { t: 'hill', x: -.12, w: 7, h: h * .8, c: 3, dz: .8, kind: k }, { t: 'hill', x: 1.12, w: 6, h: h * .72, c: 3, dz: .8, kind: k }];
 
 const M = {}, F = {};
-
-// ───────── Iguazú: anfiteatro de saltos todos iguales (una sola altura), basalto y selva paranaense arriba ─────────
-{ seed(11); const ey = x => { const t = (x - 8) / 104; return 38 + 24 * t * (1 - t); };
-  const XS = [9, 26, 43, 60, 77, 94], caidas = XS.map(x => `M${x} ${f1(ey(x) + 1)} Q${x + 7} ${f1(ey(x + 7) - 1.6)} ${x + 14} ${f1(ey(x + 14) + 1)} L${x + 15} 118 L${x - 1} 118Z`).join(' ');
-  M.iguazu = cut(
-    Pp(doselL(2, 118, 46, 28, 6, 8), '#5E9A5C') + palma(20, 32, 20, -2, '#7A6A4A', '#4E8A50') + palma(96, 30, 24, 2, '#7A6A4A', '#4E8A50') + Pp('M0 118 Q4 70 6 46 L8 38 Q60 62 112 38 L114 46 Q116 70 120 118Z', '#6E6A58') + Pp(caidas, '#F4FAFA'),
-    Pp('M8 38 Q60 62 112 38 L112 42 Q60 66 8 42Z', '#56523F', ' opacity=".6"')
-    + XS.map(x => Ln(`M${x + 3.5} ${f1(ey(x) + 6)} L${x + 3} 116 M${x + 8} ${f1(ey(x) + 4)} L${x + 8.2} 116 M${x + 11.5} ${f1(ey(x) + 8)} L${x + 12} 116`, '#CFE6EE', 1.2)).join('')
-    );
-  F['Iguazú'] = [{ t: 'cut', at: .5, svg: cutS(9, Pp(doselL(0, 120, 120, 104, 4, 12), '#4A8A50') + palma(22, 110, 22, -2, '#8A6A44', '#3F7A46') + palma(100, 109, 26, 2, '#8A6A44', '#3F7A46'), Pp(doselL(6, 114, 120, 110, 3, 9), '#3E7A46')), x: .5, s: 9, dz: .15 },
-    { t: 'hill', x: .0, w: 6, h: 2.8, c: [2, 3, .5], dz: .5 }, { t: 'hill', x: 1.0, w: 6, h: 2.6, c: [2, 3, .5], dz: .5 },
-    { t: 'hill', x: -.15, w: 7, h: 2, c: 3, dz: .8 }, { t: 'hill', x: 1.15, w: 6, h: 1.8, c: 3, dz: .8 }]; }
 
 // ───────── Xi'an: Gran Pagoda del Ganso Salvaje (Tang, siete pisos de ladrillo) entre los techos del templo Da Ci'en ─────────
 { let y = 104, d = '', det = ''; const H = [14, 12.5, 11.5, 10.5, 9.5, 8.5, 8];
@@ -103,35 +91,6 @@ const M = {}, F = {};
     + Ln('M6 100 L104 40', '#4A4A50', .7) + [[22, 90.3], [46, 75.7], [70, 61], [92, 47.6]].map(([x, y]) => Ln(`M${x} ${y} v3`, '#4A4A50', .6) + Rr(x - 1.2, y + 3, 2.4, 2.2, '#E8452C')).join('') + [[34, 83], [80, 54.5]].map(([x, y]) => Ln(`M${x} ${y} L${x} ${y + 26}`, '#8A8A90', .9)).join(''));
   F['Cairns'] = [{ t: 'cut', at: .5, svg: cutS(7, Pp('M4 120 Q8 113 20 112 Q60 110 100 112 Q112 113 116 120Z', '#F2E3B5') + palma(16, 114, 40, -4, '#9A7A52', '#3E9A5A') + palma(30, 113, 52, 3, '#9A7A52', '#4FA85A') + palma(90, 113, 46, -3, '#9A7A52', '#3E9A5A') + palma(104, 114, 34, 4, '#9A7A52', '#4FA85A')), x: .5, s: 5.5, dz: .15, ro: 45 },
     { t: 'hill', x: .5, w: 7, h: 1.2, c: [2, 3, .6], dz: .35 }, { t: 'hill', x: .0, w: 6, h: 2.6, c: [2, 3, .5], dz: .5 }, { t: 'hill', x: 1.0, w: 6, h: 2.4, c: [2, 3, .5], dz: .5 }, { t: 'hill', x: -.15, w: 7, h: 1.7, c: 3, dz: .8 }, { t: 'hill', x: 1.15, w: 6, h: 1.5, c: 3, dz: .8 }]; }
-
-// ───────── Queenstown: The Remarkables nevados sobre el lago Wakatipu, álamos dorados y el TSS Earnslaw ─────────
-{ const sierra = 'M0 118 Q4 96 10 80 L16 70 L22 72 L30 52 L36 56 L44 34 L50 42 L56 30 L62 40 L70 26 L78 38 L86 32 L94 46 L100 44 L108 60 L114 66 Q118 84 120 118Z';
-  M.queens = cut(Pp(sierra, '#8A94AE'),
-    `<clipPath id="qn"><path d="${sierra}"/></clipPath><g clip-path="url(#qn)">` + Pp('M0 0 L120 0 L120 74 L112 72 L106 64 L100 56 L94 58 L88 46 L82 50 L76 50 L70 40 L64 50 L58 44 L52 52 L44 46 L38 64 L30 62 L22 80 L14 78 L0 86Z', '#FFFFFF')
-    + Pp('M44 34 L50 42 L48 58 L40 52Z M56 30 L62 40 L58 54Z M70 26 L78 38 L74 58 L66 52Z M86 32 L94 46 L90 60 L84 52Z M30 52 L36 56 L34 70 L28 68Z', '#6E7894', ' opacity=".45"')
-    + Pp('M0 118 L0 96 Q30 88 60 94 Q90 88 120 96 L120 118Z', '#9A8E6E') + `</g>`);
-  F['Queenstown'] = [{ t: 'cut', at: .5, svg: cutS(11, Pp(lamina(108, 117, 4, 116), '#6F9CD0'), brillos(107, 115, '#CFE2F4', 5) + Rr(52, 104.2, 8, 1.8, '#F6F2EA') + Rr(55, 101.6, 1.4, 2.8, '#C9503A')), x: .5, s: 11, dz: .12 },
-    { t: 'cut', at: .5, svg: cutS(5, Pp(alamo(10, 118, 34) + alamo(19, 118, 44) + alamo(27, 118, 30), '#E8B84A') + Pp(alamo(96, 118, 38) + alamo(106, 118, 30), '#D99A3A')), x: .5, s: 5, dz: .2, ro: 45 },
-    { t: 'hill', x: .0, w: 6, h: 2.2, c: [2, 3, .5], dz: .45 }, { t: 'hill', x: 1.0, w: 6, h: 2, c: [2, 3, .5], dz: .45 },
-    { t: 'hill', x: -.12, w: 7, h: 1.8, c: [2, 3, .6], dz: .5 }, { t: 'hill', x: 1.12, w: 7, h: 1.6, c: [2, 3, .6], dz: .5 },
-    { t: 'hill', x: -.25, w: 6, h: 1.4, c: 3, dz: .9 }, { t: 'hill', x: 1.25, w: 6, h: 1.3, c: 3, dz: .9 }]; }
-
-// ───────── Fez: medina escalonada en el valle, minarete de la Qarawiyyin con su franja verde y techos de teja verde ─────────
-{ seed(37); const tope = x => 46 + ((x - 46) / 64) ** 2 * 40; let a = '', b = '', det = '';
-  for (let x = 1; x < 118; x += 7 + rnd() * 3) { const w = 7 + rnd() * 3, t = f1(tope(x) + rnd() * 6), c = ['#E8D2A8', '#DCC098', '#D0B088', '#E2C8A0'][Math.floor(rnd() * 4)]; a += Rr(f1(x), t, f1(w), f1(118 - t), c); det += Rr(f1(x + 2), f1(t + 4), 1.8, 2.4, '#7A5A3A'); }
-  for (let x = 4; x < 116; x += 8 + rnd() * 3) { const w = 8 + rnd() * 3, t = f1(tope(x) + 16 + rnd() * 6), c = ['#F0DDB8', '#E4CCA4', '#D8BA90'][Math.floor(rnd() * 3)]; b += Rr(f1(x), t, f1(w), f1(118 - t), c); det += Rr(f1(x + 2.4), f1(t + 4), 1.8, 2.4, '#7A5A3A') + Rr(f1(x + 5.4), f1(t + 4), 1.8, 2.4, '#7A5A3A'); }
-  M.fez = cut(a + Rr(40, 16, 10, 102, '#EBDDBE') + Rr(42.4, 8, 5.2, 8.4, '#EBDDBE') + Pp('M41.6 8.4 L45 3 L48.4 8.4Z', '#3E9A6A') + Pp('M64 52 L67 46 L83 46 L86 52Z', '#3E9A6A') + Rr(65, 52, 20, 10, '#E8D2A8') + b,
-    Rr(40, 22, 10, 3, '#3E9A6A') + Rr(40, 27, 10, 1.4, '#3E9A6A') + archW(43, 32, 4, 7, '#3E9A6A') + archW(43, 46, 4, 6, '#8A6A44') + Rr(44.6, 0, .8, 3.4, '#D9A63A') + det + Ln('M66 48.6 h18', '#2E7A50', .9));
-  F['Fez'] = lomas(2.2, 'dune', { ch: .7 }); }
-
-// ───────── Merzouga: dunas del Erg Chebbi con cresta afilada (cara de sombra) y una caravana minúscula en la cresta ─────────
-{ const D = [['M-10 118 Q20 80 46 44 Q56 30 64 28 Q72 28 80 40 Q100 66 130 118Z', 'M-10 118 Q20 80 46 44 Q56 30 64 28 Q60 44 52 60 Q44 78 46 96 Q48 108 44 118Z', '#F2B666', '#D98C48'],
-    ['M-10 118 Q10 84 26 70 Q32 66 38 68 Q52 80 74 118Z', 'M-10 118 Q10 84 26 70 Q32 66 38 68 Q30 82 26 96 Q24 108 26 118Z', '#F4C277', '#DE9550'],
-    ['M56 118 Q76 90 92 76 Q98 72 104 74 Q118 88 130 118Z', 'M56 118 Q76 90 92 76 Q98 72 104 74 Q96 88 92 100 Q90 110 92 118Z', '#F4C277', '#DE9550']];
-  const camello = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-2.4 0 V-2.6 Q-2.6 -4 -1.4 -4.2 Q-.4 -5.6 .8 -4.4 Q1.6 -4 2 -4.6 L2.8 -6 L3.6 -5.8 L3 -3.6 L2.4 -2.6 V0 H1.8 V-2.4 H-1.6 V0Z" fill="#6A3E22"/><path d="M-.6 -5 L-.2 -7.2 L.6 -7 L.4 -4.8Z" fill="#6A3E22"/></g>`;
-  M.merzouga = cut(D.map(([l, o, a, b]) => Pp(l, a) + Pp(o, b)).join(''),
-    [[90, 78.6], [95.5, 75.6], [101, 74.6], [106.5, 76.2]].map(([x, y]) => camello(x, y)).join('') + Ln('M70 33 Q86 52 96 70', '#FFD9A0', .9, ' opacity=".6"'));
-  F['Merzouga'] = lomas(1.8, 'dune', { ch: .6 }); }
 
 // ───────── Las Vegas: skyline lejano de casinos (Stratosphere, Wynn, Bellagio, París, Luxor); el letrero va chico, delante ─────────
 { M.vegas = cut([[2, 96, 12], [20, 100, 10], [44, 98, 8], [72, 94, 8], [86, 102, 10], [108, 98, 10]].map(([x, t, w]) => Rr(x, t, w, 118 - t, '#7A6A98')).join('') + Rr(13, 30, 3.4, 88, '#C8C0D8') + Pp('M8 30 Q8 22 14.7 21 Q21.4 22 21.4 30Z', '#C8C0D8') + Rr(14.2, 3, 1, 18, '#C8C0D8')
@@ -209,23 +168,6 @@ const M = {}, F = {};
     { t: 'hill', x: -.12, w: 7, h: 1.7, c: [2, 3, .6], dz: .5 }, { t: 'hill', x: 1.12, w: 7, h: 1.5, c: [2, 3, .6], dz: .5 }, { t: 'hill', x: -.26, w: 6, h: 1.3, c: 3, dz: .9 }, { t: 'hill', x: 1.26, w: 6, h: 1.2, c: 3, dz: .9 }]; }
 
 // ───────── Los que ya gustaban (bocetos tanda 2), sin suelo propio: sólo se integran con FORE ─────────
-M.saigon = cutF(0, 
-  Rr(38, 58, 44, 52, '#C25A3C') + Pp('M36 60 L60 42 L84 60Z', '#B04E34') + Rr(14, 54, 24, 56, '#C9623F') + Rr(82, 54, 24, 56, '#C9623F')
-  + Rr(17, 32, 18, 24, '#C9623F') + Rr(85, 32, 18, 24, '#C9623F') + Pp('M15 33 L26 8 L37 33Z', '#4A4350') + Pp('M83 33 L94 8 L105 33Z', '#4A4350')
-  + Rr(25.4, 0, 1.2, 9, '#F2C14E') + Rr(22.5, 2.6, 7, 1.2, '#F2C14E') + Rr(93.4, 0, 1.2, 9, '#F2C14E') + Rr(90.5, 2.6, 7, 1.2, '#F2C14E')
-  + Rr(55, 100, 10, 5, '#E8D6B0') + Rr(58, 88, 4, 12, '#FFFFFF') + Cc(60, 86, 2.6, '#FFFFFF'),
-  Rr(14, 54, 24, 2.4, '#8E3A26') + Rr(82, 54, 24, 2.4, '#8E3A26') + Rr(38, 70, 44, 2, '#A8442A', ' opacity=".6"') + Rr(38, 84, 44, 2, '#A8442A', ' opacity=".6"')
-  + [[19, 38], [27, 38], [87, 38], [95, 38]].map(([x, y]) => archW(x, y, 6, 14, '#3A2A3E')).join('') + win(17, 62, 3, 4, '#F2D8A8', 7, 11, 3.6, 6) + win(85, 62, 3, 4, '#F2D8A8', 7, 11, 3.6, 6)
-  + Cc(60, 68, 6.4, '#F2E6C8') + Cc(60, 68, 3.8, '#8EB7C8') + `<path d="M60 61.6 V74.4 M53.6 68 H66.4" stroke="#C9A868" stroke-width="1"/>`
-  + `<path d="M50 110 V92 Q50 84 60 84 Q70 84 70 92 V110Z" fill="#5A3426"/>` + `<path d="M40 82 V98 M80 82 V98" stroke="#E8D6B0" stroke-width="2.4"/>`
-  + `<path d="M26 8 L26 34 M94 8 L94 34 M20 22 L32 22 M88 22 L100 22" stroke="#6A6070" stroke-width="1"/><path d="M60 42 L84 60 L88 60 L60 46Z" fill="#8E3A26" opacity=".5"/>`
-  + `<path d="M16 110 V60 M104 110 V60" stroke="#8E3A26" stroke-width="2" opacity=".4"/>`);
-const flag = (x, d) => Rr(x, 62, 1.4, 48, '#8A8590') + Rr(d > 0 ? x + 1.4 : x - 12, 62, 12, 3, '#F2A23A') + Rr(d > 0 ? x + 1.4 : x - 12, 65, 12, 3, '#FFFFFF') + Rr(d > 0 ? x + 1.4 : x - 12, 68, 12, 3, '#3E9A5A');
-M.delhi = cutF(0, 
-  Rr(28, 36, 64, 60, '#D9A87A') + Rr(32, 28, 56, 9, '#D9A87A') + Rr(42, 21, 36, 8, '#C99A6E') + Pp('M48 21 Q60 10 72 21Z', '#8A5A44') + Rr(21, 96, 78, 6, '#C99A6E') + Rr(13, 102, 94, 8, '#B8895E') + flag(10, 1) + flag(110, -1),
-  archW(47, 52, 26, 44, '#F6E4D0') + `<path d="M47 96 V74 A13 13 0 0 1 73 74 V96" stroke="#A8764E" stroke-width="1.6" fill="none"/>` + Rr(28, 36, 64, 2.6, '#B8895E') + Rr(32, 28, 56, 2, '#B8895E') + Rr(42, 21, 36, 1.6, '#A8764E')
-  + win(32, 42, 4, 8, '#B8764E', 3.6, 6.6, 2.4, 1.4) + win(78, 42, 4, 8, '#B8764E', 3.6, 6.6, 2.4, 1.4) + `<path d="M28 36 V96 M92 36 V96" stroke="#B8895E" stroke-width="2.4"/><rect x="28" y="36" width="64" height="60" fill="none"/>`
-  + `<path d="M13 106 h94" stroke="#A8764E" stroke-width="1" opacity=".6"/><path d="M60 14 L60 18 M55 16 L65 16" stroke="#F2B937" stroke-width="1.4"/>`);
 // 27 Jaipur: Hawa Mahal rosa, cinco pisos de fachada de panal y cúpulas
 const HW = [[8, 104, 82, 110, '#E48A80'], [14, 92, 66, 82, '#EE9C90'], [24, 72, 52, 66, '#E48A80'], [34, 52, 38, 52, '#EE9C90'], [44, 32, 26, 38, '#E48A80']];
 const hdome = (x, y, r) => Pp(`M${x - r} ${y} Q${x - r * 1.05} ${y - r * 1.3} ${x} ${y - r * 2} Q${x + r * 1.05} ${y - r * 1.3} ${x + r} ${y}Z`, '#F6C8BC');
@@ -244,13 +186,6 @@ M.registan = cutF(0,
   + [[22, 82], [98, 82]].map(([x, y]) => `<path d="M${x - 7} 110 V${y + 8} Q${x - 7} ${y - 2} ${x} ${y - 4} Q${x + 7} ${y - 2} ${x + 7} ${y + 8} V110Z" fill="#2F7F96"/>` + `<path d="M${x - 4} 110 V${y + 12} Q${x - 4} ${y + 2} ${x} ${y} Q${x + 4} ${y + 2} ${x + 4} ${y + 12} V110Z" fill="#E2C48A"/>`).join('')
   + [22, 98].map(x => `<path d="M${x} 68 Q${x - 8} 56 ${x} 40 M${x} 68 Q${x + 8} 56 ${x} 40 M${x - 11} 68 Q${x - 14} 58 ${x - 4} 46 M${x + 11} 68 Q${x + 14} 58 ${x + 4} 46" stroke="#7FD0DC" stroke-width="1.2" fill="none"/>`).join('')
   + [7.5, 112.5].map(x => `<path d="M${x - 4.5} 62 h9 M${x - 4.5} 80 h9 M${x - 4.5} 98 h9" stroke="#3AA5B8" stroke-width="3"/>`).join('') + `<path d="M7 46 Q7.5 40 7.5 36 M112 46 Q112.5 40 112.5 36" stroke="#2F7F96" stroke-width="1" />`);
-M.luxor = cutF(14, 
-  Pp('M5.4 110 L10 34 L38 34 L40.3 110Z', '#D6B070') + Pp('M53.7 110 L56 34 L84 34 L88.6 110Z', '#D6B070') + Rr(38, 44, 18, 66, '#8A6A44')
-  + Rr(7, 30, 32, 5, '#E0BE82') + Rr(55, 30, 32, 5, '#E0BE82') + Pp('M42.8 110 L45 30 L48 20 L51 30 L53.2 110Z', '#C9785A') + Rr(16.4, 12, 1.4, 20, '#6B4A2E') + Rr(70.4, 12, 1.4, 20, '#6B4A2E')
-  + Pp('M17.8 12 L27 15 L17.8 19Z', '#E8452C') + Pp('M71.8 12 L81 15 L71.8 19Z', '#E8452C'),
-  Pp('M45 30 L48 20 L51 30Z', '#F2C14E') + Rr(16, 44, 3, 44, '#9A7A4C') + Rr(27, 44, 3, 44, '#9A7A4C') + Rr(63, 44, 3, 44, '#9A7A4C') + Rr(75, 44, 3, 44, '#9A7A4C')
-  + `<path d="M10 44 h28 M12 94 h26 M58 44 h28 M60 94 h26" stroke="#B8905A" stroke-width="1.4"/><path d="M45.6 40 v6 M45.6 52 v6 M50.4 40 v6 M50.4 52 v6 M45.6 66 v6 M50.4 66 v6" stroke="#8A4A30" stroke-width="1.4"/>`
-  + Pp('M5.4 110 L10 34 L14 34 L11.5 110Z M84 34 L88.6 110 L83.4 110Z', '#9A7A4C', ' opacity=".4"'));
 M.frontenac = cutF(0, 
   Pp('M4 110 L4 88 Q30 82 60 86 Q90 82 116 88 L116 110Z', '#8E8A94') + Rr(14, 56, 92, 32, '#B9694A') + Pp('M10 58 L24 40 L96 40 L110 58Z', '#4FA08A') + Rr(10, 44, 16, 44, '#C9794E') + Rr(94, 44, 16, 44, '#C9794E')
   + Pp('M8 46 L18 16 L28 46Z', '#4FA08A') + Pp('M92 46 L102 16 L112 46Z', '#4FA08A') + Rr(48, 32, 24, 56, '#C9794E') + Pp('M44 34 L60 6 L76 34Z', '#4FA08A') + Rr(59.4, 0, 1.2, 8, '#8A8590')
@@ -258,35 +193,23 @@ M.frontenac = cutF(0,
   win(13, 52, 2, 4, '#F2D8A8', 6, 9, 3, 5) + win(97, 52, 2, 4, '#F2D8A8', 6, 9, 3, 5) + win(52, 42, 3, 6, '#F2D8A8', 6, 8, 3, 4.6) + win(18, 62, 4, 3, '#F2D8A8', 5.6, 8, 3, 4.6) + win(76, 62, 4, 3, '#F2D8A8', 5.6, 8, 3, 4.6)
   + `<path d="M8 46 L18 16 L18 46Z M92 46 L102 16 L102 46Z M44 34 L60 6 L60 34Z" fill="#3F8070" opacity=".5"/><path d="M10 58 L110 58 M18 24 L18 46 M102 24 L102 46" stroke="#3F8070" stroke-width="1" opacity=".7"/>`
   + `<path d="M4 88 h112" stroke="#8A7A6A" stroke-width="1"/>` + win(6, 85, 14, 1, '#8A7A6A', 8, 0, 3.6, 2) + `<path d="M60 4 L66 6 L60 8Z" fill="#3E5BA9"/><circle cx="60" cy="14" r="2.4" fill="#F6F2EA"/>`);
-F['Ho Chi Minh'] = lomas(2, 'dune', { ch: .5 });
-F['Delhi'] = lomas(1.9, 'dune', { ch: .45 });
 F['Jaipur'] = lomas(1.8, 'dune', { ch: .4 });
 F['Samarcanda'] = lomas(1.9, 'dune', { ch: .45 });
 F['Quebec'] = lomas(2.1, 'dune', { ch: .55 });
-F['Luxor'] = [{ t: 'cut', at: .5, svg: cutS(10, Pp(lamina(108, 117, 6, 114), '#5FB5C9'), brillos(107, 115, '#BFEAF2', 4) + Pp('M76 104.6 L90 104.6 Q88 107 84 107 L80 107 Q77 106.4 76 104.6Z', '#8A5A34') + Pp('M78.6 104 L86 86 L88.6 104Z', '#F8F4EA') + Ln('M78.6 104 L86 86', '#8A6A3E', .7)), x: .62, s: 10, dz: .12 },
-  { t: 'cut', at: .5, svg: cutS(9, palma(6, 117, 36, -2, '#9A7A52', '#5E9A4A') + palma(16, 117, 28, 3, '#9A7A52', '#6FAA55') + palma(113, 117, 32, 2, '#9A7A52', '#5E9A4A')), x: .5, s: 9, dz: .3, ro: 45 },
-  { t: 'hill', x: -.1, w: 7, h: 1.6, c: [2, 3, .6], dz: .5 }, { t: 'hill', x: 1.1, w: 7, h: 1.4, c: [2, 3, .6], dz: .5 }, { t: 'hill', x: -.24, w: 6, h: 1.3, c: 3, dz: .9 }, { t: 'hill', x: 1.24, w: 6, h: 1.2, c: 3, dz: .9 }];
 
 // ───────── Tabla (mismo orden de campos que TABLA en destinos.js) ─────────
 const PAV = '#8D919B', VEREDA = '#6F737D';
 const TABLA = [
-  ['CATARATAS', 'Iguazú', 'Argentina', M.iguazu, '#E2F2E4', '#B4DCC0', '#86C098', '#6FA85A', '#8DBF6A', '#5F9447', 'dune', 'leaves', 11, ['palmeraTropical', 'helecho', 'farolSelva']],
   ['PAGODA', "Xi'an", 'China', M.xian, '#F2E6CE', '#DDC7A2', '#B89874', '#C9AE80', '#B59A6E', '#9A8058', 'dune', 'sand', 15, ['pino', 'rocaJardin', 'farolPiedra']],
   ['KARST', 'Guilin', 'China', M.guilin, '#E3EFEA', '#B8D4C6', '#7FA88F', '#8FBF78', '#A8C48A', '#7FA46A', 'dune', 'bamboo', 9, ['bambu', 'bambuAlto', 'farolBosque']],
   ['PUERTO', 'Hong Kong', 'China', M.hk, '#E4DCEF', '#B8A8D6', '#7A6AA8', '#8E94B0', PAV, VEREDA, 'dune', 'lanterns', 18.6, ['arbolUrbano', 'taxi', 'farolModerno']],
   ['SELVA', 'Cairns', 'Australia', M.cairns, '#E0F2EC', '#B4DCC4', '#7FBC98', '#E8DDB8', '#EFE6C6', '#DCCDA0', 'dune', 'leaves', 10.5, ['palmeraTropical', 'sombrilla', 'farolTiki']],
-  ['LAGO', 'Queenstown', 'Nueva Zelanda', M.queens, '#E6EEF8', '#BCCCE4', '#7F98C4', '#C9B25A', '#B8A878', '#968660', 'peak', 'leaves', 15, ['arbolOtono', 'arbustoNieve', 'farolMontana']],
-  ['NILO', 'Luxor', 'Egipto', M.luxor, '#FBE3C4', '#F2C896', '#D69A62', '#D4B98A', '#C9A86A', '#A8884E', 'dune', 'sand', 16.5, ['palmera', 'columna', 'farolDesierto']],
-  ['MEDINA', 'Fez', 'Marruecos', M.fez, '#F0E6D6', '#E0C9A8', '#B8946C', '#C9A97A', '#B89A70', '#9A7E58', 'dune', 'sand', 13, ['olivo', 'puesto', 'farolDesierto']],
-  ['ERG', 'Merzouga', 'Marruecos', M.merzouga, '#FDE9C4', '#F5C987', '#E39A4E', '#E8B86E', '#D9A056', '#B87E3E', 'dune', 'sand', 8, ['palmera', 'duna', 'farolDesierto']],
   ['LUCES', 'Las Vegas', 'EE.UU.', M.vegas, '#E8DCF4', '#C0A0E0', '#8A64B4', '#C9A888', PAV, VEREDA, 'dune', 'sand', 19, ['palmera', 'neon', 'farolModerno']],
   ['CAÑÓN', 'Gran Cañón', 'EE.UU.', M.canon, '#F4E4D4', '#E8C4A8', '#B08A82', '#B98C64', '#C99A6E', '#A07850', 'peak', 'sand', 10, ['cactus', 'rocaArena', 'farolDesierto']],
   ['LAGO', 'Banff', 'Canadá', M.banff, '#E0F0F2', '#B8D8DC', '#7FA8B4', '#7FAE78', '#8DB07A', '#6A9460', 'peak', 'leaves', 9, ['pinoNevado', 'arbustoNieve', 'farolBosque']],
   ['SALAR', 'Salar de Uyuni', 'Bolivia', M.uyuni, '#EEF2FA', '#DCE4F0', '#B6C4DC', '#F0EDE8', '#E6E2DC', '#C9C4BC', 'peak', 'snow', 13, ['cactus', 'llama', 'farolDesierto']],
   ['LAGO', 'Bariloche', 'Argentina', M.bariloche, '#E4EEF6', '#BCD2E6', '#7F9CC0', '#8FB070', '#B0A488', '#8A7A5C', 'peak', 'leaves', 14, ['pino', 'arbusto', 'farolMontana']],
   ['CALDERA', 'Santorini', 'Grecia', M.santorini, '#E8F0FA', '#D8D0C8', '#B09A90', '#E8C9B4', '#E4DCD0', '#C4B8A8', 'dune', 'leaves', 17.5, ['olivo', 'anfora', 'farolMediterraneo']],
-  ['MOTOS', 'Ho Chi Minh', 'Vietnam', M.saigon, '#F8E8D2', '#F0D2B2', '#D8AE90', '#9DBB6A', '#B8AC9C', '#958A7A', 'dune', 'petals', 15, ['palmeraTropical', 'bici', 'farolPapel']],
-  ['PUERTA', 'Delhi', 'India', M.delhi, '#F5E4D2', '#E8C8A8', '#C99A7C', '#7FAF5A', '#C9A27A', '#A8845E', 'dune', 'leaves', 16.8, ['arbolUrbano', 'anfora', 'farolPiedra']],
   ['PALACIO ROSA', 'Jaipur', 'India', M.hawa, '#FBE0DA', '#F2BDB0', '#D98F86', '#E3B896', '#D9A48A', '#B8806C', 'dune', 'petals', 9, ['acacia', 'chhatri', 'farolDesierto']],
   ['REGISTÁN', 'Samarcanda', 'Uzbekistán', M.registan, '#E4F0F2', '#C2DDE0', '#8CBCC4', '#D6C096', '#C9B07C', '#A8925E', 'dune', 'sand', 12.5, ['cipres', 'anfora', 'farolDesierto']],
   ['CASTILLO', 'Quebec', 'Canadá', M.frontenac, '#E6ECF4', '#C4D2E4', '#8CA2C4', '#C9A472', '#9A9AA4', '#7E7E8A', 'dune', 'leaves', 16, ['arbolOtono', 'quiosco', 'farolEuropeo']],
@@ -294,12 +217,12 @@ const TABLA = [
   ['LAGO', 'Hangzhou', 'China', M.hangzhou, '#E4F0EA', '#C4DCCC', '#8CB49C', '#9FBF7A', '#C9C2AE', '#A59D86', 'dune', 'petals', 16, ['cerezo', 'loto', 'farolPapel']],
 ];
 // Escala / desplazamiento opcionales del monumento (como LM_ESCALA / LM_X de destinos.js)
-const LM_ESCALA = { 'Gran Cañón': 1.2, 'Guilin': 1.15, 'Queenstown': 1.15, 'Banff': 1.15, 'Bariloche': 1.15 };
+const LM_ESCALA = { 'Gran Cañón': 1.2, 'Guilin': 1.15, 'Banff': 1.15, 'Bariloche': 1.15 };
 const LM_X = { 'Gran Cañón': -.6 };
 const armar = ([name, place, country, art, fog, c1, c2, around, ground, hillColor, ridge, wx, hour, names]) => ({
   name, place, country, art, ground, hill: 'plaza', hillColor, wx, hour, id: 'look', biome: 'borrador', lmScale: LM_ESCALA[place] || 1, lmX: LM_X[place] || 0, fore: F[place] || null, draft: true,
   look: { fog, ground: around, far: [mix(fog, c1, .55), c1, mix(c1, c2, .5), c2], ridge, props: names.map(k => ADORNOS[k]), lamps: names.map(k => /^farol/.test(k)), lights: names.map(k => LUZ[k] || null) } });
 export const DRAFT = TABLA.map(armar);
-// ?preview=Iguazu / iguazú / Xian / Xi'an / salar-de-uyuni …: sin tildes, mayúsculas ni signos
+// ?preview=Xian / Xi'an / salar-de-uyuni …: sin tildes, mayúsculas ni signos
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 export const draftDe = q => DRAFT.find(d => norm(d.place) === norm(q) || norm(d.place).startsWith(norm(q)) && norm(q).length > 3) || null;

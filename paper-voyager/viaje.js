@@ -38,6 +38,10 @@ const GEO = [
   [-24.73, 15.29, 'af', 1], [-22.68, 14.53, 'af'], [-17.92, 25.86, 'af'], // 67 Sossusvlei (Deadvlei), 68 Swakopmund, 69 Cataratas Victoria
   [31.95, 35.93, 'as'], // 70 Amán (Ciudadela)
   [26.92, 75.79, 'as'], // 71 Jaipur (Hawa Mahal)
+  [28.61, 77.23, 'as'], [25.70, 32.64, 'af'], [10.78, 106.70, 'as'], // 72 Delhi (Puerta de la India), 73 Luxor, 74 Ho Chi Minh
+  [34.06, -4.97, 'af'], [31.10, -4.01, 'af', 1], // 75 Fez (Chouara), 76 Merzouga (Erg Chebbi, remota)
+  [-36.85, 174.76, 'oc'], [-45.03, 168.66, 'oc'], // 77 Auckland, 78 Queenstown
+  [-25.69, -54.44, 'am'], [50.09, 14.41, 'eu'], [48.21, 16.40, 'eu'], // 79 Iguazú (Garganta del Diablo), 80 Praga, 81 Viena
 ];
 if (GEO.length !== NW) console.warn('viaje.js: GEO no coincide con DESTINOS', GEO.length, NW);
 export const regionOf = i => GEO[i]?.[2] || 'eu';

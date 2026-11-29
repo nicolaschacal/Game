@@ -343,6 +343,17 @@ const TABLA = [
   fila(FICHAS['Cataratas Victoria']), // 69 · ficha + kit: Mosi-oa-Tunya
   fila(FICHAS['Amán']), // 70 · ficha + kit: la Ciudadela (Templo de Hércules) y las casas de piedra blanca
   fila(FICHAS['Jaipur']), // 71 · ficha + kit: el Hawa Mahal, el palacio de los vientos
+  // ── Tanda 4 (índices 72–81): activan las rutas india, egipto, vietnam, marruecos y nz; Iguazú, Praga y Viena llenan huecos del mapa ──
+  fila(FICHAS['Delhi']), // 72 · ficha + kit: la Puerta de la India
+  fila(FICHAS['Luxor']), // 73 · ficha + kit: el templo de Luxor (pilono, colosos, obelisco) sobre el Nilo
+  fila(FICHAS['Ho Chi Minh']), // 74 · ficha + kit: la catedral de Notre-Dame de Saigón
+  fila(FICHAS['Fez']), // 75 · ficha + kit: la curtiembre Chouara y la medina
+  fila(FICHAS['Merzouga']), // 76 · ficha + kit: el Erg Chebbi con la caravana y las jaimas
+  fila(FICHAS['Auckland']), // 77 · ficha + kit: la Sky Tower y los veleros
+  fila(FICHAS['Queenstown']), // 78 · ficha + kit: The Remarkables, el lago Wakatipu y el TSS Earnslaw
+  fila(FICHAS['Iguazú']), // 79 · ficha + kit: la Garganta del Diablo
+  fila(FICHAS['Praga']), // 80 · ficha + kit: el Puente de Carlos y el Castillo
+  fila(FICHAS['Viena']), // 81 · ficha + kit: la Riesenrad del Prater
 ];
 // El último campo es el bioma y, opcionalmente, extras: 'europa cabina' (reemplaza el adorno chico), 'oriente farolPiedra' (reemplaza el farol), '!cerezo' (reemplaza el árbol grande)
 // Escala opcional del monumento en el fondo (1 = 8.5 unidades de lado), anclada a la base

@@ -126,6 +126,22 @@ Todas bajan hasta la base (y = 110–118, queda bajo el piso) **sin suelo propio
 | `arenisca` | peña de arenisca de cumbre abombada en lóbulos, con vetas onduladas de colores y chorreaduras; `cara` = lado a plomo, `caida` = cuánto baja la cumbre hacia el lado abierto (paredes del Siq) |
 | `tesoro` | fachada tallada de Al-Khazneh (Petra): dos pisos de columnas, puerta, frontón abajo y tholos con urna entre medios frontones arriba |
 | `nicho` | corte en sombra alrededor de una fachada tallada en la roca (sólo detalles, sin borde crema; va en su propia capa) |
+| `arbolColumna` | árbol columnar en llama con tronquito (ashokas de Delhi, álamos dorados de Queenstown, álamos de Praga); nunca de bolita |
+| `arcoTriunfal` | arco de triunfo (Puerta de la India) con el arco CALADO (`fill-rule="evenodd"`: se ve el cielo y el borde crema rodea el hueco), zócalo rojo, ático escalonado y cuenco |
+| `chhatri` | templete de cuatro columnas con cúpula |
+| `pilono` | pilono egipcio: dos torres en talud con gola, puerta baja, relieves del faraón y ranuras de los mástiles |
+| `obelisco` | obelisco con piramidión y columna de jeroglíficos |
+| `coloso` | coloso sentado de frente (nemes, corona doble, trono); en un tono más oscuro que el pilono, si no se funde |
+| `columnata` | columnas papiriformes con arquitrave (Luxor, Karnak); `abierto` = capitel de campana |
+| `curtiembre` | terraza de piletas de tinte en filas que se alejan (Chouara de Fez) |
+| `camello` | dromedario de perfil con o sin jinete; pieza chica, toda en detalles con borde fino |
+| `jaima` | carpa bereber baja con franjas y puerta |
+| `torreTV` | torre de televisión con cápsula de miradores y antena (Sky Tower) |
+| `cordillera` | cresta dentada con manto de nieve de borde dentado, pie de pasto y la ladera derecha en sombra; `perfil` 1–1.4 (triangular ↔ macizo) |
+| `vapor` | vapor de lago (TSS Earnslaw): casco, superestructura con ventanas, chimenea roja y humo (va en el agua con `enAgua`) |
+| `saltos` | cerro de selva con frente de basalto y MUCHOS saltos, en uno o dos escalones (`repisa`); `curva` hunde el borde (herradura) |
+| `torreGotica` | torre gótica de puente con arco de paso, techo de pizarra empinado y agujas en las esquinas |
+| `noria` | noria gigante con la llanta calada, rayos, caballetes en A y vagones colgando (Riesenrad) |
 | `rama(x1, y1, x2, y2, w1, w2)` | ayuda: cuadrilátero ahusado para troncos y ramas |
 
 Ayudas de color: `tono(c)` (filtro de papel: saturación ≤ .55, luz .34–.84), `tonos(c)` (luz / sombra / oscuro de una pieza), `mix`, `luz`, `shade`.
@@ -187,7 +203,19 @@ Lo que el usuario rechazó. Cada rechazo nuevo se anota acá.
 - No le gustan los arbolitos de bolita ni una luna extra en el cielo.
 - Quiere ver los destinos como se ven dentro del juego, no en maqueta aparte (por eso la galería usa el motor real).
 
+### Lecciones de la tanda 4 (propias, al diseñar; todavía sin el visto bueno del usuario)
+
+- **Un hueco calado es parte del recorte**: el arco de la Puerta de la India y la llanta de la noria van con `fill-rule="evenodd"` en las formas, así el borde crema rodea también el hueco. Pero el QA de base cuenta como "pie expuesto" las columnas del hueco: poner algo detrás que asome por el arco (los ashokas de atrás en Delhi), que además es lo que se ve en la realidad.
+- **La nieve no puede ser del color del borde crema**: en Queenstown la nieve crema y la sierra pálida de atrás (con su propio borde) hacían un halo de hielo alrededor de la montaña, como una geoda. Nieve apenas azulada, sin sierra pálida pegada detrás, y un perfil más triangular (`perfil: 1.1`) para que se lea montaña y no bloque.
+- **Las sombras colgadas de cada pico se leen como cristales**: en `cordillera` la sombra es UNA: toda la ladera a la derecha de la cumbre más alta.
+- **Una duna con cumbre en punta sigue siendo una pirámide** aunque tenga cresta en S: en Merzouga la gran duna va dibujada a mano con la cumbre redondeada y las dos caras curvas (cóncava al sol, convexa en sombra). Distinta de Sossusvlei también por el color (dorado-naranja) y la caravana con las jaimas.
+- **Una terraza sola es una bandeja**: la curtiembre de Fez, sola delante de la medina, se veía como una caja apoyada; encajada entre casas de los dos costados (en una capa de adelante) se lee como el patio de piletas que es.
+- **Las cataratas de muchos saltos se vuelven cajas** si los costados del cerro caen a plomo: en Iguazú los brazos de la herradura llevan laderas de selva anchas (`laderas: [.5, .08]`), la garganta del fondo un poco de ladera y lomas de selva delante en los costados.
+- **Lo que se repite de color se funde**: los colosos de Luxor del mismo tono que el pilono eran manchas; un tono más oscuro y la corona doble los hacen faraones.
+- **Mapa**: el centro de Europa está saturado (los pines viejos ya están a ~43 entre sí). Praga entró al norte (≥ 55), pero Viena quedó a ~29 de Budapest, Venecia y Pisa (y a 42 de Berlín, la ciudad de Nilo). Si molesta, hay que reacomodar los pines de Europa central a mano.
+- **QA**: desde que existen los packs de temporada, la oferta del mes tapaba la captura con `?debug` (y el QA no encontraba el monumento); el QA ahora marca las ofertas como ya vistas antes de abrir la ciudad.
+
 ## Pendiente
 
-Usan ficha: San Francisco, Melbourne, Ha Long, Hoi An, Capadocia, Krabi, Phi Phi, Hanói, Osaka, Pekín, Busan, Gyeongju, Ciudad del Cabo, Madagascar, Kilimanjaro, Nairobi, Zanzíbar, Sossusvlei, Swakopmund, Cataratas Victoria, Estambul, Marrakech, Río de Janeiro, Salto Ángel, Montevideo, Cartagena, Machu Picchu, Busan, Reikiavik, Edimburgo, Lisboa, Amán (nueva, índice 70) y Petra. El resto sigue con su fila escrita a mano en `TABLA`
+Usan ficha: San Francisco, Melbourne, Ha Long, Hoi An, Capadocia, Krabi, Phi Phi, Hanói, Osaka, Pekín, Busan, Gyeongju, Ciudad del Cabo, Madagascar, Kilimanjaro, Nairobi, Zanzíbar, Sossusvlei, Swakopmund, Cataratas Victoria, Estambul, Marrakech, Río de Janeiro, Salto Ángel, Montevideo, Cartagena, Machu Picchu, Reikiavik, Edimburgo, Lisboa, Amán (70), Petra, Jaipur (71) y la tanda 4, nuevas al final: Delhi (72), Luxor (73), Ho Chi Minh (74), Fez (75), Merzouga (76), Auckland (77), Queenstown (78), Iguazú (79), Praga (80) y Viena (81). Con ellas quedan activas las rutas `india`, `egipto`, `vietnam`, `marruecos` y `nz`. El resto sigue con su fila escrita a mano en `TABLA`
 (con `LM_ESCALA`, `LM_X` y `FORE`) y se puede migrar de a una con el mismo procedimiento.

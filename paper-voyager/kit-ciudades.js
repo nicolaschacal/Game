@@ -856,8 +856,308 @@ export function nicho({ x = 60, w = 60, top = 4, base = 118, c = '#C98E76', o = 
   return pieza('', d, [x - hw, top - 1.4, x + hw, base]);
 }
 
+// ───────────── Tanda 4: India, Egipto, Vietnam, Marruecos, Nueva Zelanda, Iguazú, Praga, Viena ─────────────
+
+// Árbol columnar (álamo, ashoka de Delhi, álamos dorados de Queenstown): copa en llama, angosta y alta, con tronquito; sombra a la
+// derecha y hojas marcadas. Nada de "arbolito de bolita": la silueta es una llama
+export function arbolColumna({ x = 60, base = 118, h = 30, w = 5, c = '#7E9A68', ct = '#7A6250', seed = 1 } = {}) {
+  semilla(seed * 19 + 5); const T = tonos(c), yb = base - h * .1;
+  const copa = `M${f1(x)} ${f1(base - h)} Q${f1(x + w * 1.25)} ${f1(base - h * .62)} ${f1(x + w * .6)} ${f1(yb)} Q${f1(x)} ${f1(yb + h * .04)} ${f1(x - w * .6)} ${f1(yb)} Q${f1(x - w * 1.25)} ${f1(base - h * .62)} ${f1(x)} ${f1(base - h)}Z`;
+  const f = R(x - w * .14, yb - 1, w * .28, base - yb + 1, ct) + P(copa, c);
+  let d = P(`M${f1(x)} ${f1(base - h)} Q${f1(x + w * 1.25)} ${f1(base - h * .62)} ${f1(x + w * .6)} ${f1(yb)} Q${f1(x + w * .3)} ${f1(yb + h * .02)} ${f1(x + w * .1)} ${f1(yb)} Q${f1(x + w * .5)} ${f1(base - h * .6)} ${f1(x)} ${f1(base - h)}Z`, T.som, SOMBRA);
+  for (let i = 0; i < 7; i++) { const t = .18 + i * .1, yy = base - h * (1 - t), ww = w * Math.sin(Math.PI * Math.min(1, t * 1.1)) * .8, xx = x - ww * (.2 + rnd() * .5);
+    d += Ln(`M${f1(xx)} ${f1(yy)} q${f1(-w * .18)} ${f1(h * .03)} ${f1(-w * .1)} ${f1(h * .06)}`, i % 2 ? T.luz : T.lin, .7, ' opacity=".7"'); }
+  return pieza(f, d, [x - w * 1.05, base - h, x + w * 1.05, base]);
+}
+
+// Arco de triunfo (Puerta de la India): cuerpo macizo con el gran arco CALADO (se ve el cielo a través, con su borde de papel), piedra
+// de sillares con hiladas, zócalo de arenisca roja, cornisa, ático escalonado con la inscripción y el cuenco poco profundo arriba
+export function arcoTriunfal({ x = 60, w = 56, top = 14, base = 118, c = '#D8BC98', cBase, hueco = .4 } = {}) {
+  const T = tonos(c), cb = cBase ?? mix(c, '#B88470', .45), B = tonos(cb), H = base - top, x0 = x - w / 2, x1 = x + w / 2;
+  const yCu = top + H * .045, yA3 = top + H * .085, yA2 = top + H * .15, yA1 = top + H * .25, yC = top + H * .3; // cuenco, áticos, cornisa
+  const aw = w * hueco, ar = aw / 2, ay = yC + 7; // ay = clave del arco
+  const cuerpo = `M${f1(x0)} ${base} V${f1(yC)} H${f1(x1)} V${base}Z M${f1(x - ar)} ${base} V${f1(ay + ar)} A${f1(ar)} ${f1(ar)} 0 0 1 ${f1(x + ar)} ${f1(ay + ar)} V${base}Z`;
+  const tier = (ww, ya, yb) => `M${f1(x - ww / 2)} ${f1(yb)} V${f1(ya)} H${f1(x + ww / 2)} V${f1(yb)}Z`;
+  let f = P(cuerpo, c, ' fill-rule="evenodd"') + R(x0 - 2.4, yC - 3, w + 4.8, 3.6, T.luz) + P(tier(w * .84, yA1, yC - 2.5), c) + R(x - w * .45, yA1 - 2.2, w * .9, 2.6, T.luz)
+    + P(tier(w * .6, yA2, yA1 - 2), c) + R(x - w * .33, yA2 - 2, w * .66, 2.4, T.luz) + P(tier(w * .38, yA3, yA2 - 1.8), c)
+    + P(`M${f1(x - w * .2)} ${f1(yA3 + .4)} Q${f1(x - w * .19)} ${f1(yCu)} ${f1(x)} ${f1(yCu - 1)} Q${f1(x + w * .19)} ${f1(yCu)} ${f1(x + w * .2)} ${f1(yA3 + .4)}Z`, luz(c, .12));
+  let d = '';
+  // zócalo de arenisca roja y su moldura
+  d += P(`M${f1(x0)} ${base} V${f1(base - H * .13)} H${f1(x - ar)} V${base}Z M${f1(x + ar)} ${base} V${f1(base - H * .13)} H${f1(x1)} V${base}Z`, cb) + R(x0, base - H * .13, w * .5 - ar, 1.2, B.luz) + R(x + ar, base - H * .13, w * .5 - ar, 1.2, B.luz);
+  // hiladas de sillares en los pilares
+  for (let y = yC + 6; y < base - H * .13; y += 5.2) d += Ln(`M${f1(x0 + 1)} ${f1(y)} H${f1(x - ar - 1)} M${f1(x + ar + 1)} ${f1(y)} H${f1(x1 - 1)}`, T.lin, .5, ' opacity=".35"');
+  // nichos verticales en los pilares (rebajes en sombra) y friso bajo la cornisa con medallones
+  [x0 + (w / 2 - ar) * .5, x1 - (w / 2 - ar) * .5].forEach(cx => { d += R(cx - 2.2, yC + 8, 4.4, H * .4, T.som, ' opacity=".4"') + arco(cx - 1.6, yC + 9, 3.2, 8, T.osc, ' opacity=".55"') + Ln(`M${f1(cx - 2.2)} ${f1(yC + 8)} V${f1(yC + 8 + H * .4)}`, T.luz, .6); });
+  d += R(x0, yC + .6, w, 3.2, T.som, ' opacity=".3"'); for (let i = 0; i < 7; i++) d += C(x0 + w * (i + .5) / 7, yC + 2.2, .9, T.osc, ' opacity=".5"');
+  // intradós del arco: dovelas claras, clave y sombra de la bóveda
+  d += Ln(`M${f1(x - ar - 1.4)} ${base} V${f1(ay + ar)} A${f1(ar + 1.4)} ${f1(ar + 1.4)} 0 0 1 ${f1(x + ar + 1.4)} ${f1(ay + ar)} V${base}`, T.luz, 1.4)
+    + Ln(`M${f1(x + ar + .4)} ${base} V${f1(ay + ar)}`, T.osc, 1.2, ' opacity=".5"') + P(`M${f1(x - 2)} ${f1(ay - 2.4)} h4 l-.8 3.4 h-2.4Z`, T.luz);
+  // inscripción del ático (INDIA, en relieve) y bandas
+  d += R(x - w * .3, yA1 + (yC - yA1) * .3, w * .6, (yC - yA1) * .4, T.som, ' opacity=".35"');
+  for (let i = 0; i < 5; i++) d += R(x - w * .2 + i * w * .085, yA1 + (yC - yA1) * .38, w * .05, (yC - yA1) * .24, T.osc, ' opacity=".55"');
+  d += R(x - w * .19, yA2 + 1.2, w * .38, 1, T.lin, ' opacity=".4"') + Ln(`M${f1(x - w * .14)} ${f1(yCu + 1.2)} Q${f1(x - w * .1)} ${f1(yCu - .4)} ${f1(x - w * .02)} ${f1(yCu - .8)}`, T.luz, .8);
+  // sombra del lado derecho (pilar, áticos y cuenco), siguiendo la silueta
+  d += R(x1 - w * .17, yC, w * .17, base - yC, T.som, SOMBRA) + R(x + w * .26, yA1, w * .16, yC - 2.5 - yA1, T.som, SOMBRA) + R(x + w * .18, yA2, w * .12, yA1 - 2 - yA2, T.som, SOMBRA)
+    + R(x + w * .11, yA3, w * .08, yA2 - 1.8 - yA3, T.som, SOMBRA);
+  return pieza(f, d, [x0 - 2.4, yCu - 1, x1 + 2.4, base]);
+}
+
+// Chhatri: templete de cuatro columnas con cúpula (el dosel vacío delante de la Puerta de la India)
+export function chhatri({ x = 60, w = 12, top = 80, base = 118, c = '#DCC4A4' } = {}) {
+  const T = tonos(c), h = base - top, yc = top + w * .55, ye = yc + 2.6, x0 = x - w / 2;
+  let f = P(`M${f1(x0 - .6)} ${f1(yc)} Q${f1(x0)} ${f1(top + w * .1)} ${f1(x)} ${f1(top)} Q${f1(x0 + w)} ${f1(top + w * .1)} ${f1(x0 + w + .6)} ${f1(yc)}Z`, c) + R(x0 - 1.8, yc, w + 3.6, 2.6, T.luz)
+    + R(x0 - 1, base - h * .14, w + 2, h * .14, c);
+  [0, 1, 2].forEach(i => { f += R(x0 + .2 + i * (w - 2) / 2, ye, 1.6, base - h * .14 - ye, c); });
+  const d = Ln(`M${f1(x)} ${f1(top)} v-3`, T.osc, .8) + R(x0 + w * .55, top + 1, w * .4, yc - top - 1, T.som, ' opacity=".3"') + R(x0 - 1.8, yc + 2, w + 3.6, .7, T.osc, ' opacity=".5"')
+    + R(x0 - 1, base - h * .14, w + 2, 1, T.luz) + R(x0 + w * .62, base - h * .14, w * .38 + 1, h * .14, T.som, SOMBRA);
+  return pieza(f, d, [x0 - 1.8, top - 3, x0 + w + 1.8, base]);
+}
+
+// Pilono egipcio (templo de Luxor / Karnak): dos torres en talud con la gola (cornisa cóncava) y el baquetón en las aristas, la puerta
+// más baja entre las dos, relieves del faraón apenas grabados y las ranuras de los mástiles de las banderas
+export function pilono({ x0 = 10, x1 = 110, top = 40, base = 118, c = '#DCC09A', gap = .18, talud = 4 } = {}) {
+  const T = tonos(c), w = x1 - x0, xm = (x0 + x1) / 2, g = w * gap / 2, H = base - top, yp = top + H * .3; // yp = tope de la puerta
+  const torre = (a, b) => `M${f1(a)} ${base} L${f1(a + talud)} ${f1(top + 4)} L${f1(b - talud)} ${f1(top + 4)} L${f1(b)} ${base}Z`;
+  const gola = (a, b) => `M${f1(a + talud - 1)} ${f1(top + 4.6)} L${f1(a + talud - 2.2)} ${f1(top)} Q${f1((a + b) / 2)} ${f1(top + 1.2)} ${f1(b - talud + 2.2)} ${f1(top)} L${f1(b - talud + 1)} ${f1(top + 4.6)}Z`;
+  const L = [x0, xm - g], Rr = [xm + g, x1];
+  let f = P(torre(...L), c) + P(torre(...Rr), c) + P(gola(...L), luz(c, .1)) + P(gola(...Rr), luz(c, .1)) + R(xm - g - 1, yp, 2 * g + 2, base - yp, c)
+    + P(`M${f1(xm - g - 2)} ${f1(yp + 3)} L${f1(xm - g - 3)} ${f1(yp - 1)} L${f1(xm + g + 3)} ${f1(yp - 1)} L${f1(xm + g + 2)} ${f1(yp + 3)}Z`, luz(c, .1));
+  let d = R(xm - g * .55, yp + 8, g * 1.1, base - yp - 8, T.osc, ' opacity=".8"') + R(xm - g * .55, yp + 8, g * 1.1, 1.2, T.luz) + R(xm - g - 1, yp + 3, 2 * g + 2, 1, T.osc, ' opacity=".5"');
+  [L, Rr].forEach(([a, b], k) => {
+    const yy = top + 6; d += Ln(`M${f1(a + talud)} ${f1(top + 4.4)} H${f1(b - talud)}`, T.osc, 1, ' opacity=".55"'); // baquetón bajo la gola
+    for (let i = 1; i < 4; i++) d += Ln(`M${f1(a + talud * .3 + i * 1.5)} ${f1(yy + 4 + (i - 1) * 4)} H${f1(b - talud * .3 - i * 1.5)}`, T.lin, .45, ' opacity=".25"');
+    // relieve: el faraón con el brazo en alto ante las filas de enemigos (siluetas apenas marcadas)
+    const rx = k ? a + (b - a) * .32 : a + (b - a) * .62, ry = top + H * .26;
+    d += P(`M${f1(rx - 2)} ${f1(ry + 22)} L${f1(rx - 1.4)} ${f1(ry + 8)} L${f1(rx - 2.6)} ${f1(ry + 4)} Q${f1(rx)} ${f1(ry)} ${f1(rx + 2)} ${f1(ry + 4)} L${f1(rx + 4.4)} ${f1(ry - 1)} L${f1(rx + 5.2)} ${f1(ry)} L${f1(rx + 2.4)} ${f1(ry + 7)} L${f1(rx + 1.6)} ${f1(ry + 22)}Z`, T.lin, ' opacity=".28"');
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const fx = rx + (k ? 9 : -9) + (k ? i : -i) * 3.2, fy = ry + 5 + j * 6.4; d += R(fx - .8, fy, 1.6, 5, T.lin, ' opacity=".22"') + C(fx, fy - .6, .9, T.lin, ' opacity=".22"'); }
+    d += R(a + (b - a) * .14, top + H * .62, (b - a) * .72, .7, T.lin, ' opacity=".3"');
+    for (let i = 0; i < 4; i++) d += Ln(`M${f1(a + (b - a) * .2 + i * (b - a) * .17)} ${f1(top + H * .66)} v${f1(H * .14)}`, T.lin, .6, ' opacity=".25"');
+    // ranuras de los mástiles (del lado de la puerta)
+    const xs = k ? a + talud * .6 + 3 : b - talud * .6 - 5.4; [0, 2.6].forEach(o => { d += R(xs + o, top + 10, 1.4, H * .75, T.osc, ' opacity=".35"'); });
+    d += P(`M${f1(b - (b - a) * .26)} ${f1(top + 4)} L${f1(b - talud)} ${f1(top + 4)} L${f1(b)} ${base} L${f1(b - (b - a) * .26 + talud * .3)} ${base}Z`, T.som, SOMBRA)
+      + P(`M${f1(b - (b - a) * .26)} ${f1(top + 2)} L${f1(b - talud + 2)} ${f1(top + .6)} L${f1(b - talud + 1)} ${f1(top + 4.6)} L${f1(b - (b - a) * .26)} ${f1(top + 4.6)}Z`, T.som, ' opacity=".3"')
+      + Ln(`M${f1(a + talud)} ${f1(top + 5)} L${f1(a + .6)} ${f1(base)}`, T.luz, 1.1, ' opacity=".8"'); });
+  return pieza(f, d, [x0, top, x1, base]);
+}
+
+// Obelisco de granito rosado: fuste que se afina, piramidión y la columna de jeroglíficos al centro
+export function obelisco({ x = 60, w = 8, top = 10, base = 118, c = '#D4B4A0' } = {}) {
+  const T = tonos(c), h = base - top, yp = top + w * .9, wa = w * .66;
+  const f = P(`M${f1(x - w / 2)} ${base} L${f1(x - wa / 2)} ${f1(yp)} L${f1(x)} ${f1(top)} L${f1(x + wa / 2)} ${f1(yp)} L${f1(x + w / 2)} ${base}Z`, c);
+  let d = P(`M${f1(x)} ${f1(top)} L${f1(x + wa / 2)} ${f1(yp)} L${f1(x + w / 2)} ${base} L${f1(x + w * .12)} ${base} L${f1(x + wa * .1)} ${f1(yp)}Z`, T.som, SOMBRA)
+    + Ln(`M${f1(x - wa / 2)} ${f1(yp)} H${f1(x + wa / 2)}`, T.osc, .6, ' opacity=".5"') + Ln(`M${f1(x - wa / 2 + .6)} ${f1(yp + 1)} L${f1(x - w / 2 + .6)} ${base}`, T.luz, .8);
+  for (let y = yp + 4; y < base - 6; y += 3.2) { const k = (y - yp) % 9.6 < 3.2 ? 0 : (y - yp) % 9.6 < 6.4 ? 1 : 2; d += k === 0 ? C(x - .3, y, .6, T.lin, ' opacity=".55"') : k === 1 ? R(x - 1.1, y - .4, 1.6, .8, T.lin, ' opacity=".55"') : Ln(`M${f1(x - .9)} ${f1(y + .5)} l.7 -1.2 l.7 1.2`, T.lin, .45, ' opacity=".55"'); }
+  return pieza(f, d, [x - w / 2, top, x + w / 2, base]);
+}
+
+// Coloso sentado (Ramsés ante el pilono): de frente, con el nemes de franjas, el pecho, los brazos sobre las rodillas y el trono
+export function coloso({ x = 60, base = 118, h = 40, c = '#D2B48E' } = {}) {
+  const T = tonos(c), k = h / 40, X = v => f1(x + v * k), Y = v => f1(base - h + v * k);
+  // un solo contorno: nemes, hombros, torso, rodillas y trono (simétrico)
+  const s = `M${X(-4.5)} ${Y(8)} L${X(-3.6)} ${Y(1.6)} Q${X(0)} ${Y(-1)} ${X(3.6)} ${Y(1.6)} L${X(4.5)} ${Y(8)} L${X(5.2)} ${Y(12)} L${X(8.6)} ${Y(13.4)} L${X(8.8)} ${Y(22)} L${X(10.6)} ${Y(22.4)} L${X(10.6)} ${Y(40)} L${X(-10.6)} ${Y(40)} L${X(-10.6)} ${Y(22.4)} L${X(-8.8)} ${Y(22)} L${X(-8.6)} ${Y(13.4)} L${X(-5.2)} ${Y(12)}Z`;
+  let d = P(`M${X(-2.2)} ${Y(3)} h${f1(4.4 * k)} v${f1(6 * k)} q${f1(-2.2 * k)} ${f1(1.6 * k)} ${f1(-4.4 * k)} 0Z`, luz(c, .25)) // rostro
+    + Ln(`M${X(-4.2)} ${Y(4)} L${X(-3.6)} ${Y(11)} M${X(4.2)} ${Y(4)} L${X(3.6)} ${Y(11)} M${X(-3.4)} ${Y(5)} L${X(-3)} ${Y(10)} M${X(3.4)} ${Y(5)} L${X(3)} ${Y(10)}`, T.osc, .5, ' opacity=".6"') // franjas del nemes
+    + R(x - .6 * k, base - h + 9.2 * k, 1.2 * k, 3 * k, T.lin, ' opacity=".5"') // barba
+    + Ln(`M${X(-7.6)} ${Y(14)} L${X(-7.8)} ${Y(23)} M${X(7.6)} ${Y(14)} L${X(7.8)} ${Y(23)} M${X(-5)} ${Y(21)} H${X(5)}`, T.lin, .6, ' opacity=".5"') // brazos y cinturón
+    + R(x - 9 * k, base - h + 23.2 * k, 18 * k, 1.4 * k, T.luz) + Ln(`M${X(-.2)} ${Y(25)} V${Y(40)} M${X(-6)} ${Y(25)} V${Y(40)} M${X(6)} ${Y(25)} V${Y(40)}`, T.lin, .6, ' opacity=".45"') // rodillas y piernas
+    + P(`M${X(1)} ${Y(1)} Q${X(3.6)} ${Y(1.6)} ${X(4.5)} ${Y(8)} L${X(5.2)} ${Y(12)} L${X(8.6)} ${Y(13.4)} L${X(8.8)} ${Y(22)} L${X(10.6)} ${Y(22.4)} L${X(10.6)} ${Y(40)} L${X(5)} ${Y(40)} L${X(5)} ${Y(14)} L${X(2.4)} ${Y(10)}Z`, T.som, SOMBRA);
+  // corona doble (pschent): el gorro rojo bajo y la mitra blanca encima; así el faraón se lee de lejos
+  const corona = P(`M${X(-3.4)} ${Y(2)} L${X(-3.2)} ${Y(-3)} L${X(3.2)} ${Y(-3)} L${X(3.4)} ${Y(2)}Z`, mix(c, '#B07A66', .35)) + P(`M${X(-2.3)} ${Y(-2.6)} Q${X(-2.8)} ${Y(-9)} ${X(0)} ${Y(-11.4)} Q${X(2.8)} ${Y(-9)} ${X(2.3)} ${Y(-2.6)}Z`, luz(c, .22));
+  d += P(`M${X(.6)} ${Y(-11)} Q${X(2.8)} ${Y(-9)} ${X(2.3)} ${Y(-2.6)} L${X(.8)} ${Y(-2.6)}Z`, T.som, ' opacity=".35"');
+  return pieza(P(s, c) + corona, d, [x - 10.6 * k, base - h - 11.6 * k, x + 10.6 * k, base]);
+}
+
+// Columnata de columnas papiriformes (la de Amenhotep III en Luxor, la sala hipóstila de Karnak): arquitrabe, capiteles de papiro
+// abierto (campana) y fustes con bandas; entre las columnas se ve el cielo
+export function columnata({ x0 = 10, x1 = 110, y = 40, base = 118, n = 6, c = '#D8C0A0', abierto = true } = {}) {
+  const T = tonos(c), w = x1 - x0, cw = w / n, fw = cw * .5, ya = y + 5.4, hc = cw * (abierto ? .5 : .42);
+  let f = R(x0 - 1, y, w + 2, 5.4, c), d = R(x0 - 1, y, w + 2, 1.2, T.luz) + R(x0 - 1, y + 4.2, w + 2, 1.2, T.som, ' opacity=".5"');
+  for (let i = 0; i < n; i++) { const cx = x0 + cw * (i + .5), xa = cx - fw / 2, xb = cx + fw / 2;
+    f += R(xa, ya + hc - .5, fw, base - ya - hc + .5, c) + (abierto ? P(`M${f1(xa)} ${f1(ya + hc)} Q${f1(xa - cw * .02)} ${f1(ya + hc * .4)} ${f1(cx - cw * .44)} ${f1(ya)} L${f1(cx + cw * .44)} ${f1(ya)} Q${f1(xb + cw * .02)} ${f1(ya + hc * .4)} ${f1(xb)} ${f1(ya + hc)}Z`, c)
+      : P(`M${f1(xa)} ${f1(ya + hc)} Q${f1(xa - cw * .1)} ${f1(ya + hc * .5)} ${f1(cx - fw * .3)} ${f1(ya)} L${f1(cx + fw * .3)} ${f1(ya)} Q${f1(xb + cw * .1)} ${f1(ya + hc * .5)} ${f1(xb)} ${f1(ya + hc)}Z`, c));
+    d += R(cx + fw * .1, ya, fw * .4, base - ya, T.som, SOMBRA) + Ln(`M${f1(xa + .8)} ${f1(ya + hc + 2)} V${base}`, T.luz, .7, ' opacity=".8"');
+    for (let k = 0; k < 4; k++) d += R(xa, ya + hc + 1 + k * 1.4, fw, .5, T.lin, ' opacity=".5"');
+    for (let k = 1; k < 4; k++) d += Ln(`M${f1(cx + (k - 2) * fw * .3)} ${f1(ya + hc)} Q${f1(cx + (k - 2) * cw * .3)} ${f1(ya + hc * .5)} ${f1(cx + (k - 2) * cw * .38)} ${f1(ya + .5)}`, T.lin, .45, ' opacity=".45"'); }
+  return pieza(f, d, [x0 - 1, y, x1 + 1, base]);
+}
+
+// Curtiembre de Fez (Chouara): terraza de piletas de colores vista desde arriba, filas en perspectiva (las de atrás más chicas),
+// cada pileta con su borde de cal, el tinte y un reflejo; tabiques claros entre ellas y la luz rasante
+export function curtiembre({ x0 = 6, x1 = 114, y0 = 80, base = 118, filas = 4, c = '#E2D2B6', colores = ['#D2A44E', '#B86A52', '#E6DFD0', '#94704E', '#C9B058', '#A85A4C', '#9CA06C'], seed = 1 } = {}) {
+  semilla(seed * 23 + 11); const T = tonos(c), w = x1 - x0, h = base - y0;
+  const terraza = `M${f1(x0 + w * .06)} ${f1(y0)} L${f1(x1 - w * .06)} ${f1(y0)} L${f1(x1)} ${base} L${f1(x0)} ${base}Z`;
+  let d = '', y = y0 + 2.2;
+  for (let fi = 0; fi < filas; fi++) { const t = (fi + .5) / filas, ry = h / filas * (.24 + t * .2), rx = ry * 1.9, yy = y + ry + 1, ma = x0 + w * .06 * (1 - (yy - y0) / h) + rx + 1, mb = x1 - w * .06 * (1 - (yy - y0) / h) - rx - 1;
+    const n = Math.max(2, Math.floor((mb - ma) / (rx * 2.3)) + 1), st = (mb - ma) / (n - 1);
+    for (let i = 0; i < n; i++) { const cx = ma + i * st + (fi % 2 ? st * .2 : 0) * (i < n - 1 ? 1 : 0), col = tono(colores[Math.floor(rnd() * colores.length)], .5);
+      d += `<ellipse cx="${f1(cx)}" cy="${f1(yy)}" rx="${f1(rx + .9)}" ry="${f1(ry + .7)}" fill="${luz(c, .3)}"/>` + `<ellipse cx="${f1(cx)}" cy="${f1(yy + .3)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${shade(col, .3)}"/>`
+        + `<ellipse cx="${f1(cx + .2)}" cy="${f1(yy + .6)}" rx="${f1(rx * .86)}" ry="${f1(ry * .78)}" fill="${col}"/>` + Ln(`M${f1(cx - rx * .5)} ${f1(yy + ry * .1)} q${f1(rx * .3)} ${f1(-ry * .3)} ${f1(rx * .6)} 0`, luz(col, .5), .6, ' opacity=".7"'); }
+    y = yy + ry + 1.2; }
+  d += P(`M${f1(x1 - w * .2)} ${f1(y0)} L${f1(x1 - w * .06)} ${f1(y0)} L${f1(x1)} ${base} L${f1(x1 - w * .16)} ${base}Z`, T.som, ' opacity=".25"') + R(x0 + w * .06, y0, w * .88, 1, T.luz);
+  return pieza(P(terraza, c), d, [x0, y0, x1, base]);
+}
+
+// Dromedario de perfil (caravana del Erg Chebbi), con o sin jinete de turbante. Pieza chica: va entera en los detalles con borde fino
+// (con el borde grueso de recorte las patas se fundirían en una mancha)
+export function camello({ x = 60, base = 118, s = 1, dir = 1, c = '#9A7A5C', jinete = '#6E7A96' } = {}) {
+  const T = tonos(c), k = v => f1(v * s), g = inner => `<g transform="translate(${f1(x)} ${f1(base)}) scale(${dir} 1)">${inner}</g>`;
+  const cuerpo = `M${k(-9)} ${k(-12)} Q${k(-10.4)} ${k(-16.4)} ${k(-6)} ${k(-17)} Q${k(-1.6)} ${k(-23.4)} ${k(3)} ${k(-17.4)} Q${k(6.4)} ${k(-16.4)} ${k(7.4)} ${k(-15)} Q${k(10.6)} ${k(-15.4)} ${k(11.4)} ${k(-20.4)} L${k(12.6)} ${k(-22.6)} L${k(15.6)} ${k(-22)} L${k(16.2)} ${k(-20.2)} L${k(13.4)} ${k(-19.6)} Q${k(12.4)} ${k(-13)} ${k(7.6)} ${k(-11)} Q${k(0)} ${k(-9.2)} ${k(-8.4)} ${k(-10.4)}Z`;
+  const pata = (xa, dx) => P(`M${k(xa - .9)} ${k(-11)} L${k(xa + .9)} ${k(-11)} L${k(xa + dx + .6)} 0 L${k(xa + dx - .6)} 0Z`, c);
+  let s0 = P(cuerpo, c) + pata(-7, -.6) + pata(-4.6, .8) + pata(4.4, .6) + pata(6.6, -.6) + Ln(`M${k(-9.2)} ${k(-13.5)} q${k(-1.6)} ${k(2)} ${k(-1)} ${k(5)}`, c, Math.max(.4, .6 * s));
+  if (jinete) s0 += P(`M${k(-3.2)} ${k(-19.4)} L${k(2.4)} ${k(-19.4)} L${k(1.6)} ${k(-25)} L${k(-2.4)} ${k(-25)}Z`, jinete) + `<circle cx="${k(-.4)}" cy="${k(-27)}" r="${k(1.9)}" fill="${jinete}"/>`
+    + P(`M${k(-4.6)} ${k(-19.6)} L${k(3.6)} ${k(-19.6)} L${k(3)} ${k(-17.6)} L${k(-4)} ${k(-17.6)}Z`, '#B86A52');
+  const det = P(`M${k(-1.6)} ${k(-21.4)} Q${k(2.4)} ${k(-20)} ${k(3)} ${k(-17.4)} Q${k(6.4)} ${k(-16.4)} ${k(7.4)} ${k(-15)} L${k(7.6)} ${k(-11)} Q${k(0)} ${k(-9.2)} ${k(-2)} ${k(-9.6)}Z`, T.som, ' opacity=".4"');
+  return pieza('', `<g stroke="${CREAM}" stroke-width="1.4" stroke-linejoin="round" paint-order="stroke">${g(s0)}</g>` + g(det), [x - 17 * s, base - (jinete ? 29.5 : 23.5) * s, x + 17 * s, base]);
+}
+
+// Jaima bereber: carpa baja de pelo de cabra con el lomo en punta, franjas tejidas, puerta en sombra y los vientos clavados
+export function jaima({ x0 = 40, x1 = 80, base = 118, alto = 12, c = '#8E6E58', franja = '#C9A07A' } = {}) {
+  const T = tonos(c), w = x1 - x0, xm = (x0 + x1) / 2, top = base - alto;
+  const s = `M${f1(x0)} ${base} L${f1(x0 + w * .08)} ${f1(top + alto * .45)} Q${f1(xm - w * .2)} ${f1(top + alto * .1)} ${f1(xm)} ${f1(top)} Q${f1(xm + w * .2)} ${f1(top + alto * .1)} ${f1(x1 - w * .08)} ${f1(top + alto * .45)} L${f1(x1)} ${base}Z`;
+  let d = '';
+  [.38, .62].forEach(t => { const yy = top + alto * t; d += Ln(`M${f1(x0 + w * .06 * (1 + t))} ${f1(yy + alto * .1)} Q${f1(xm)} ${f1(yy - alto * .1)} ${f1(x1 - w * .06 * (1 + t))} ${f1(yy + alto * .1)}`, franja, 1.1, ' opacity=".85"'); });
+  d += P(`M${f1(xm - w * .09)} ${base} L${f1(xm - w * .06)} ${f1(base - alto * .5)} L${f1(xm + w * .06)} ${f1(base - alto * .5)} L${f1(xm + w * .09)} ${base}Z`, T.osc) + R(xm - .4, top - 2.6, .8, 3, T.osc)
+    + P(`M${f1(xm)} ${f1(top)} Q${f1(xm + w * .2)} ${f1(top + alto * .1)} ${f1(x1 - w * .08)} ${f1(top + alto * .45)} L${f1(x1)} ${base} L${f1(xm + w * .14)} ${base}Z`, T.som, SOMBRA);
+  return pieza(P(s, c), d, [x0, top - 2.6, x1, base]);
+}
+
+// Torre de televisión (Sky Tower de Auckland): fuste de hormigón con la falda de patas al pie, la cápsula de miradores (discos
+// apilados con vidrio oscuro), el cuerpo del mástil y la antena fina arriba
+export function torreTV({ x = 60, top = 2, base = 118, c = '#D8D6D0', vidrio = '#7E8C9C', w = 7 } = {}) {
+  const T = tonos(c), H = base - top, yp = top + H * .38, ym = top + H * .14; // yp = base de la cápsula, ym = base del mástil
+  let f = P(`M${f1(x - w * .9)} ${base} Q${f1(x - w * .55)} ${f1(base - 8)} ${f1(x - w * .5)} ${f1(base - 16)} L${f1(x - w * .44)} ${f1(yp)} L${f1(x + w * .44)} ${f1(yp)} L${f1(x + w * .5)} ${f1(base - 16)} Q${f1(x + w * .55)} ${f1(base - 8)} ${f1(x + w * .9)} ${base}Z`, c);
+  const disco = (y, ww, hh, col) => P(`M${f1(x - ww / 2)} ${f1(y)} Q${f1(x - ww / 2 - .6)} ${f1(y - hh / 2)} ${f1(x - ww / 2 + .6)} ${f1(y - hh)} L${f1(x + ww / 2 - .6)} ${f1(y - hh)} Q${f1(x + ww / 2 + .6)} ${f1(y - hh / 2)} ${f1(x + ww / 2)} ${f1(y)}Z`, col);
+  const P1 = [[yp, w * 2.6, 3.2], [yp - 3, w * 3, 5.4], [yp - 8.2, w * 2.7, 4.4], [yp - 12.4, w * 2.2, 3.4], [yp - 15.6, w * 1.6, 3]];
+  P1.forEach(([y, ww, hh]) => { f += disco(y, ww, hh, c); });
+  f += R(x - w * .38, ym, w * .76, yp - 18.4 - ym, c) + P(`M${f1(x - w * .2)} ${f1(ym + .5)} L${f1(x - .5)} ${f1(top)} L${f1(x + .5)} ${f1(top)} L${f1(x + w * .2)} ${f1(ym + .5)}Z`, c);
+  let d = R(x - w * 1.45, yp - 7.6, w * 2.9, 3.4, vidrio, ' opacity=".75"') + R(x - w * 1.25, yp - 11.8, w * 2.5, 2.6, vidrio, ' opacity=".6"') + R(x - w * .95, yp - 15.2, w * 1.9, 1.8, vidrio, ' opacity=".55"')
+    + R(x - w * 1.45, yp - 7.6, w * 2.9, .6, luz(vidrio, .5), ' opacity=".7"');
+  for (let i = 0; i < 9; i++) d += R(x - w * 1.4 + i * w * .33, yp - 7.6, .4, 3.4, T.luz, ' opacity=".5"');
+  d += R(x + w * .05, yp, w * .4, base - yp - 6, T.som, SOMBRA) + Ln(`M${f1(x - w * .3)} ${f1(yp + 2)} V${f1(base - 14)}`, T.luz, .8) + R(x + w * .02, ym, w * .36, yp - 18.4 - ym, T.som, SOMBRA)
+    + P1.map(([y, ww, hh]) => R(x + ww * .18, y - hh, ww * .3, hh, T.som, ' opacity=".35"')).join('') + R(x - w * .38, ym + 4, w * .76, .7, T.lin, ' opacity=".5"') + R(x - w * .38, ym + 9, w * .76, .7, T.lin, ' opacity=".5"')
+    + Ln(`M${f1(x)} ${f1(top)} v-3`, T.osc, .6);
+  return pieza(f, d, [x - w * 1.6, top - 3, x + w * 1.6, base]);
+}
+
+// Cordillera de cumbres dentadas con nieve (The Remarkables): cresta de picos irregulares, un manto de nieve grande de borde
+// inferior dentado que baja por las canaletas, roca debajo y el pie de pasto amarillo (tussock); la luz viene de la izquierda: toda la
+// ladera a la derecha de la cumbre más alta va en sombra. Los costados bajan en pendiente hasta el suelo
+export function cordillera({ x0 = 0, x1 = 120, base = 118, top = 30, c = '#9A9CAE', nieve = '#F2F2F0', pie = '#B8AC84', picos = 7, baja = 14, seed = 1, id, perfil = 1.4 } = {}) {
+  semilla(seed * 29 + 3); const T = tonos(c), w = x1 - x0, h = base - top, cid = id ?? 'co' + seed;
+  const pts = [[x0, base], [x0 + w * .03, base - h * .2]];
+  // perfil: 1.4 = macizo de hombros altos; 1 = más triangular (las puntas bajan hacia los costados)
+  for (let i = 0; i < picos; i++) { const t = (i + .5) / picos, env = 1 - Math.pow(Math.abs(t - .5) * 2, perfil) * (perfil < 1.2 ? .8 : .62); pts.push([x0 + w * (.08 + t * .84) + (rnd() - .5) * w * .03, top + h * (1 - env) * .7 + rnd() * h * .1]);
+    if (i < picos - 1) pts.push([x0 + w * (.08 + (i + 1) / picos * .84) + (rnd() - .5) * 2, top + h * (1 - env) * .7 + h * (.12 + rnd() * .08)]); }
+  pts.push([x1 - w * .03, base - h * .22], [x1, base]);
+  const sil = 'M' + pts.map(([a, b]) => `${f1(a)} ${f1(b)}`).join(' L') + 'Z';
+  const cr = pts.slice(1, -1), alto = cr.reduce((m, p) => p[1] < m[1] ? p : m, cr[0]);
+  let d = `<clipPath id="${cid}"><path d="${sil}"/></clipPath><g clip-path="url(#${cid})">`;
+  // pie de pasto amarillo con borde ondulado
+  let ps = `M${f1(x0)} ${base} L${f1(x0)} ${f1(base - h * .24)} `; for (let i = 1; i <= 8; i++) { const xx = x0 + w * i / 8; ps += `Q${f1(xx - w / 16)} ${f1(base - h * (.3 + rnd() * .08))} ${f1(xx)} ${f1(base - h * (.2 + rnd() * .06))} `; } ps += `L${f1(x1)} ${base}Z`;
+  d += P(ps, pie, ' opacity=".9"');
+  // nieve: manto bajo la cresta con el borde inferior dentado (lenguas que bajan por las canaletas)
+  let nv = 'M' + cr.map(([a, b]) => `${f1(a)} ${f1(b - 1)}`).join(' L');
+  for (let i = cr.length - 1; i >= 0; i--) { const [a, b] = cr[i], lengua = i % 2 ? 1.25 : .55; nv += ` L${f1(a + (rnd() - .5) * 3)} ${f1(b + baja * lengua * (.8 + rnd() * .4))}`; } nv += 'Z';
+  d += P(nv, nieve);
+  // sombra: la ladera a la derecha de la cumbre más alta y una franja en cada collado
+  d += P(`M${f1(alto[0])} ${f1(alto[1])} ` + cr.filter(p => p[0] > alto[0]).map(([a, b]) => `L${f1(a)} ${f1(b)}`).join(' ') + ` L${f1(x1)} ${base} L${f1(alto[0] + w * .06)} ${base} Q${f1(alto[0] - w * .02)} ${f1(alto[1] + h * .5)} ${f1(alto[0])} ${f1(alto[1])}Z`, T.osc, ' opacity=".26"');
+  for (let i = 2; i < cr.length - 1; i += 2) { const [a, b] = cr[i]; d += Ln(`M${f1(a)} ${f1(b + 2)} q${f1((rnd() - .5) * 3)} ${f1(h * .2)} ${f1((rnd() - .5) * 5)} ${f1(h * .4)}`, T.osc, .8, ' opacity=".35"'); }
+  d += Ln('M' + cr.filter(p => p[0] <= alto[0]).map(([a, b]) => `${f1(a + .6)} ${f1(b + 1.2)}`).join(' L'), luz(nieve, .5), .9, ' opacity=".8"');
+  return pieza(P(sil, c), d + '</g>', [x0, Math.min(...pts.map(p => p[1])) - 1, x1, base]);
+}
+
+// Vapor de lago (TSS Earnslaw, 1912): casco largo y bajo, superestructura blanca con su fila de ventanas, la chimenea roja de
+// remate negro con su penacho de humo y dos palos. y = línea de flotación
+export function vapor({ x = 60, y = 100, s = 1, c = '#EDE6DA', casco = '#6E7480', chimenea = '#BE6A58', dir = 1 } = {}) {
+  const T = tonos(c), k = v => f1(v * s), g = inner => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${dir} 1)">${inner}</g>`;
+  const h = `M${k(-24)} ${k(-5)} L${k(26)} ${k(-5)} L${k(22)} ${k(1.4)} L${k(-21)} ${k(1.4)}Z`;
+  const f = P(h, casco) + R(-17 * s, -10 * s, 34 * s, 5.2 * s, c) + R(-12 * s, -13.4 * s, 20 * s, 3.6 * s, c)
+    + P(`M${k(-1.6)} ${k(-13)} L${k(-2.4)} ${k(-23)} L${k(2.2)} ${k(-23)} L${k(2.6)} ${k(-13)}Z`, chimenea);
+  const d = R(-2.4 * s, -23 * s, 4.6 * s, 2.2 * s, '#4E4652') + Ln(`M${k(-15)} ${k(-10)} L${k(-16)} ${k(-24)} M${k(14)} ${k(-10)} L${k(15)} ${k(-21)}`, '#6E6264', Math.max(.4, .6 * s))
+    + Array.from({ length: 10 }, (_, i) => R((-15.4 + i * 3.2) * s, -8.6 * s, 1.6 * s, 1.8 * s, '#6E7480', ' opacity=".8"')).join('')
+    + R(-17 * s, -5.4 * s, 34 * s, .7 * s, T.osc, ' opacity=".5"') + R(-24 * s, -5 * s, 50 * s, .8 * s, luz(casco, .5)) + R(-21 * s, .2 * s, 43 * s, 1.2 * s, '#A8584A', ' opacity=".7"')
+    + P(`M${k(0)} ${k(-24)} Q${k(-6)} ${k(-28)} ${k(-12)} ${k(-27)} Q${k(-18)} ${k(-30)} ${k(-22)} ${k(-27.6)} Q${k(-16)} ${k(-25.4)} ${k(-10)} ${k(-25.4)} Q${k(-4)} ${k(-24.4)} ${k(0)} ${k(-22.6)}Z`, '#E8E6E2', ' opacity=".8"')
+    + R(4 * s, -10 * s, 13 * s, 5.2 * s, T.som, ' opacity=".35"');
+  return pieza(g(f), g(d), [x - 26 * s, y - 30 * s, x + 27 * s, y + 1.6 * s]);
+}
+
+// Saltos de agua escalonados (Iguazú): cerro de selva cuyo frente de basalto rojizo cae en MUCHOS saltos separados, en uno o dos
+// escalones (repisa = y del escalón intermedio, con su franja de selva). curva > 0 hunde el borde al centro (la herradura vista de
+// frente). laderas = [izq, der]: fracción del ancho por la que la selva baja hasta el suelo (0 = corte, lo tapa otra capa)
+export function saltos({ x0 = 0, x1 = 120, top = 50, base = 118, curva = 0, c = '#A88A7C', veg = '#7E9E6C', agua = '#EAF0EE', cortinas = [], repisa, cortinas2, laderas = [.15, .15], seed = 1 } = {}) {
+  semilla(seed * 31 + 13); const T = tonos(c), V = tonos(veg), A = tonos(agua), w = x1 - x0, ra = x0 + w * laderas[0], rb = x1 - w * laderas[1], xm = (ra + rb) / 2;
+  const yr = xx => top + curva * (1 - Math.pow((xx - xm) / ((rb - ra) / 2 || 1), 2)); // borde del salto
+  let sil = laderas[0] ? `M${f1(x0)} ${base} C${f1(x0 + (ra - x0) * .45)} ${f1(top + (base - top) * .7)} ${f1(ra - (ra - x0) * .35)} ${f1(yr(ra) + 4)} ${f1(ra)} ${f1(yr(ra) - 3)} ` : `M${f1(ra)} ${base} L${f1(ra)} ${f1(yr(ra) - 3)} `;
+  const nc = Math.round((rb - ra) / 6); for (let i = 1; i <= nc; i++) { const xx = ra + (rb - ra) * i / nc; sil += `Q${f1(xx - (rb - ra) / nc / 2)} ${f1(yr(xx) - 6 - rnd() * 3)} ${f1(xx)} ${f1(yr(xx) - 2.4 - rnd() * 1.4)} `; }
+  sil += laderas[1] ? `C${f1(rb + (x1 - rb) * .35)} ${f1(yr(rb) + 4)} ${f1(x1 - (x1 - rb) * .45)} ${f1(top + (base - top) * .7)} ${f1(x1)} ${base}Z` : `L${f1(rb)} ${base}Z`;
+  let pared = `M${f1(ra + 1)} ${f1(yr(ra) + 1)} `; for (let i = 1; i <= 12; i++) { const xx = ra + 1 + (rb - ra - 2) * i / 12; pared += `L${f1(xx)} ${f1(yr(xx) + 1)} `; } pared += `L${f1(rb - 1)} ${base} L${f1(ra + 1)} ${base}Z`;
+  let d = `<clipPath id="sa${seed}"><path d="${sil}"/></clipPath><g clip-path="url(#sa${seed})">` + P(pared, c);
+  for (let i = 0; i < 9; i++) { const xx = ra + (rb - ra) * (.05 + i * .11); d += Ln(`M${f1(xx)} ${f1(yr(xx) + 4)} L${f1(xx + (rnd() - .5) * 2)} ${base}`, T.lin, .7, ' opacity=".4"'); }
+  const tramo = (lst, ya, yb, dy) => lst.forEach(([a, b]) => { const y0 = typeof ya === 'function' ? Math.max(ya(a), ya(b)) : ya, ab = (b - a) * .05;
+    let lb = `M${f1(a)} ${f1(y0 + .3)} Q${f1((a + b) / 2)} ${f1(y0 - 1)} ${f1(b)} ${f1(y0 + .3)} `;
+    for (let k = 1; k <= 5; k++) lb += `L${f1(b + ab * k / 5 * 2 + (rnd() - .5) * 1.6)} ${f1(y0 + (yb - y0) * k / 5)} `; lb += `L${f1(a - ab * 2)} ${f1(yb)} `;
+    for (let k = 4; k >= 1; k--) lb += `L${f1(a - ab * k / 5 * 2 + (rnd() - .5) * 1.6)} ${f1(y0 + (yb - y0) * k / 5)} `;
+    d += P(lb + 'Z', agua);
+    for (let xx = a + 1.2; xx < b - .8; xx += 1.8 + rnd() * 1.4) d += Ln(`M${f1(xx)} ${f1(y0 + 1.5 + rnd() * 3)} L${f1(xx)} ${f1(yb - dy)}`, rnd() < .5 ? A.som : luz(agua, .5), .6 + rnd() * .4, ' opacity=".75"');
+    d += P(`M${f1(a - .4)} ${f1(y0 + .8)} Q${f1((a + b) / 2)} ${f1(y0 - .6)} ${f1(b + .4)} ${f1(y0 + .8)} L${f1(b + .4)} ${f1(y0 + 2.4)} Q${f1((a + b) / 2)} ${f1(y0 + 1.4)} ${f1(a - .4)} ${f1(y0 + 2.4)}Z`, '#F6F6F2', ' opacity=".9"');
+    // espuma al pie de cada salto
+    let es = `M${f1(a - ab * 2 - 1)} ${f1(yb)} `; for (let k = 0; k <= 4; k++) es += `Q${f1(a - ab * 2 + (b - a + ab * 4) * (k + .5) / 5)} ${f1(yb - 3 - rnd() * 2)} ${f1(a - ab * 2 + (b - a + ab * 4) * (k + 1) / 5)} ${f1(yb)} `;
+    d += P(es + 'Z', '#F4F6F4', ' opacity=".85"'); });
+  if (repisa) { tramo(cortinas, yr, repisa, 0);
+    let rp = `M${f1(ra)} ${f1(repisa + 3)} `; for (let i = 0; i <= 14; i++) { const xx = ra + (rb - ra) * i / 14; rp += `Q${f1(xx - (rb - ra) / 28)} ${f1(repisa - 2.6 - rnd() * 2)} ${f1(xx)} ${f1(repisa - .4)} `; } rp += `L${f1(rb)} ${f1(repisa + 4)} L${f1(ra)} ${f1(repisa + 4)}Z`;
+    d += P(rp, veg) + Ln(`M${f1(ra)} ${f1(repisa + 3.6)} H${f1(rb)}`, V.som, 1.2, ' opacity=".6"');
+    tramo(cortinas2 ?? cortinas, repisa + 3.4, base, 0); }
+  else tramo(cortinas, yr, base, 0);
+  // selva: copas con luz y sombra y las laderas
+  for (let i = 0; i < 12; i++) { const xx = ra + (rb - ra) * (i + .5) / 12, yy = yr(xx) - 3.5; d += P(`M${f1(xx - 2.4)} ${f1(yy + 1.6)} Q${f1(xx)} ${f1(yy - 2.4)} ${f1(xx + 2.4)} ${f1(yy + 1.6)}Z`, i % 2 ? V.luz : V.som, ' opacity=".55"'); }
+  if (laderas[1]) d += P(`M${f1(rb - 2)} ${f1(yr(rb) - 2)} C${f1(rb + (x1 - rb) * .35)} ${f1(yr(rb) + 4)} ${f1(x1 - (x1 - rb) * .45)} ${f1(top + (base - top) * .7)} ${f1(x1)} ${base} L${f1(rb)} ${base}Z`, V.som, SOMBRA);
+  d += R(rb - (rb - ra) * .12, top - 8, (rb - ra) * .12 + 2, base - top + 8, T.osc, ' opacity=".14"');
+  return pieza(P(sil, veg), d + '</g>', [x0, top - 10, x1, base]);
+}
+
+// Torre gótica de puente (la del Puente de Carlos en la Ciudad Vieja de Praga): cuerpo de piedra con el arco de paso, ventanas
+// ojivales, escudos, techo de pizarra muy empinado con galería y cuatro agujas en las esquinas
+export function torreGotica({ x = 60, w = 20, top = 10, base = 118, c = '#CFC2AA', cTecho = '#6E7282' } = {}) {
+  const T = tonos(c), TT = tonos(cTecho), x0 = x - w / 2, yt = top + w * 1.25, H = base - yt; // yt = alero (base del techo)
+  let f = R(x0, yt, w, H, c) + R(x0 - 1.4, yt - 2.2, w + 2.8, 2.6, T.luz)
+    + P(`M${f1(x0 + 1)} ${f1(yt - 2)} L${f1(x)} ${f1(top)} L${f1(x0 + w - 1)} ${f1(yt - 2)}Z`, cTecho);
+  [[x0 - .6, 1], [x0 + w + .6, -1]].forEach(([ax]) => { f += R(ax - 1.4, yt - 7, 2.8, 5.4, c) + P(`M${f1(ax - 1.8)} ${f1(yt - 6.6)} L${f1(ax)} ${f1(yt - 6.6 - w * .55)} L${f1(ax + 1.8)} ${f1(yt - 6.6)}Z`, cTecho); });
+  let d = P(`M${f1(x)} ${f1(top)} L${f1(x0 + w - 1)} ${f1(yt - 2)} L${f1(x)} ${f1(yt - 2)}Z`, TT.som, SOMBRA) + Ln(`M${f1(x)} ${f1(top)} v-3.4`, TT.osc, .7)
+    + Ln(`M${f1(x - w * .2)} ${f1(yt - 6)} L${f1(x + w * .2)} ${f1(yt - 6)} M${f1(x - w * .12)} ${f1(top + w * .55)} L${f1(x + w * .12)} ${f1(top + w * .55)}`, TT.luz, .6, ' opacity=".6"');
+  for (let k = 0; k < 6; k++) { const yy = top + (yt - top) * (.2 + k * .13), half = (yy - top) / (yt - top) * (w / 2 - 1); d += Ln(`M${f1(x - half)} ${f1(yy)} H${f1(x + half)}`, TT.lin, .4, ' opacity=".35"'); }
+  // arco de paso, ventanas ojivales en dos pisos, escudos y cornisas
+  const ojiva = (cx, y, ww, hh, col) => P(`M${f1(cx - ww / 2)} ${f1(y + hh)} V${f1(y + ww * .6)} Q${f1(cx - ww / 2)} ${f1(y)} ${f1(cx)} ${f1(y - ww * .3)} Q${f1(cx + ww / 2)} ${f1(y)} ${f1(cx + ww / 2)} ${f1(y + ww * .6)} V${f1(y + hh)}Z`, col);
+  d += ojiva(x, base - H * .3, w * .5, H * .3, T.osc) + Ln(`M${f1(x - w * .29)} ${base} V${f1(base - H * .3 + w * .3)} Q${f1(x - w * .28)} ${f1(base - H * .3 - w * .05)} ${f1(x)} ${f1(base - H * .3 - w * .2)} Q${f1(x + w * .28)} ${f1(base - H * .3 - w * .05)} ${f1(x + w * .29)} ${f1(base - H * .3 + w * .3)} V${base}`, T.luz, 1);
+  d += ojiva(x - w * .2, yt + H * .1, w * .17, H * .15, T.osc) + ojiva(x + w * .2, yt + H * .1, w * .17, H * .15, T.osc) + ojiva(x, yt + H * .36, w * .22, H * .14, T.osc);
+  d += R(x0, yt + H * .3, w, 1.1, T.luz) + R(x0, yt + H * .58, w, 1.1, T.luz) + [-.28, 0, .28].map(t => C(x + w * t, yt + H * .5, 1.3, t ? '#A8946E' : '#B8A070', ' opacity=".9"')).join('')
+    + R(x0 + w * .72, yt, w * .28, H, T.som, SOMBRA) + R(x0, yt, 1, H, T.luz, ' opacity=".6"');
+  return pieza(f, d, [x0 - 2.4, top - 3.4, x0 + w + 2.4, base]);
+}
+
+// Noria gigante (Riesenrad del Prater): llanta doble CALADA (se ve el cielo entre los rayos), rayos y tensores finos, el eje sobre
+// los caballetes en A y las góndolas-vagón colgando de la llanta. y = altura del eje
+export function noria({ x = 60, y = 50, r = 40, base = 118, c = '#8A8496', cCabina = '#B8705E', cabinas = 15 } = {}) {
+  const T = tonos(c), ri = r - 2.6, circ = (rr) => `M${f1(x - rr)} ${f1(y)} A${f1(rr)} ${f1(rr)} 0 1 0 ${f1(x + rr)} ${f1(y)} A${f1(rr)} ${f1(rr)} 0 1 0 ${f1(x - rr)} ${f1(y)}Z`;
+  let f = P(circ(r) + ' ' + circ(ri), c, ' fill-rule="evenodd"');
+  // caballetes en A a cada lado del eje
+  [-1, 1].forEach(sg => { f += P(rama(x + sg * r * .62, base, x + sg * 1.4, y, 3.6, 2), c) + P(rama(x + sg * r * .2, base, x + sg * 1.2, y + 2, 2.6, 1.8), c); });
+  f += `<circle cx="${f1(x)}" cy="${f1(y)}" r="3.4" fill="${shade(c, .1)}"/>`;
+  let d = Ln(circ(r * .9), T.lin, .7, ' opacity=".8"');
+  for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, a2 = a + Math.PI / 20; d += Ln(`M${f1(x + Math.cos(a) * 2.6)} ${f1(y + Math.sin(a) * 2.6)} L${f1(x + Math.cos(a2) * ri)} ${f1(y + Math.sin(a2) * ri)}`, T.lin, .45, ' opacity=".85"'); }
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; d += Ln(`M${f1(x + Math.cos(a) * r * .9)} ${f1(y + Math.sin(a) * r * .9)} L${f1(x + Math.cos(a + Math.PI / 10) * ri)} ${f1(y + Math.sin(a + Math.PI / 10) * ri)}`, T.lin, .4, ' opacity=".7"'); }
+  [-1, 1].forEach(sg => { d += Ln(`M${f1(x + sg * r * .5)} ${f1(base - (base - y) * .2)} L${f1(x + sg * r * .16)} ${f1(base - (base - y) * .2)} M${f1(x + sg * r * .38)} ${f1(base - (base - y) * .5)} L${f1(x + sg * r * .1)} ${f1(base - (base - y) * .5)}`, T.lin, .7); });
+  d += Ln(`M${f1(x - r + 1)} ${f1(y - 3)} A${f1(r - 1.2)} ${f1(r - 1.2)} 0 0 1 ${f1(x - 5)} ${f1(y - r + 1.6)}`, T.luz, .9, ' opacity=".8"') + `<circle cx="${f1(x)}" cy="${f1(y)}" r="1.4" fill="${T.osc}"/>`;
+  // góndolas: vagoncitos colgados de la llanta (techo, ventanas), siempre derechos
+  const C2 = tonos(cCabina);
+  for (let i = 0; i < cabinas; i++) { const a = i / cabinas * Math.PI * 2 - Math.PI / 2, cx = x + Math.cos(a) * r, cy = y + Math.sin(a) * r;
+    d += Ln(`M${f1(cx)} ${f1(cy)} v1.6`, T.osc, .6) + `<g stroke="${CREAM}" stroke-width="1.2" paint-order="stroke">${R(cx - 3.4, cy + 1.4, 6.8, 4.4, cCabina)}</g>` + R(cx - 3.8, cy + 1, 7.6, 1.1, C2.osc)
+      + R(cx - 2.6, cy + 2.8, 1.6, 1.5, '#F2EADF', ' opacity=".8"') + R(cx - .8, cy + 2.8, 1.6, 1.5, '#F2EADF', ' opacity=".8"') + R(cx + 1, cy + 2.8, 1.6, 1.5, '#F2EADF', ' opacity=".8"') + R(cx + 1.6, cy + 1.4, 1.8, 4.4, C2.som, ' opacity=".5"'); }
+  return pieza(f, d, [x - r - 4, y - r - 1, x + r + 4, base]);
+}
+
 export const PIEZAS = { puenteColgante, puenteArco, torreReloj, cupula, techoTeja, fachada, casas, farolitos, karst, chimenea, macizo, junco, globo, palmera, agua,
-  muro, pabellon, tenshu, hastial, escalinata, puenteCurvo, acantilado, colaLarga, baobab, acacia, jirafa, volcan, nube, duna, arbolSeco, cascada, faro, veranda, dhow, mesa, morro, teleferico, chorro, tepui, andenes, ruinas, arenisca, tesoro, nicho };
+  muro, pabellon, tenshu, hastial, escalinata, puenteCurvo, acantilado, colaLarga, baobab, acacia, jirafa, volcan, nube, duna, arbolSeco, cascada, faro, veranda, dhow, mesa, morro, teleferico, chorro, tepui, andenes, ruinas, arenisca, tesoro, nicho,
+  arbolColumna, arcoTriunfal, chhatri, pilono, obelisco, coloso, columnata, curtiembre, camello, jaima, torreTV, cordillera, vapor, saltos, torreGotica, noria };
 
 // ═════════════════════════ PALETA ═════════════════════════
 // Una semilla de color (el tono de las colinas del destino) → paleta completa. Reglas sacadas de las 65 filas de destinos.js:
