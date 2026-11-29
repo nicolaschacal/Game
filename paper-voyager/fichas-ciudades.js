@@ -475,7 +475,7 @@ FICHAS['Salto Ángel'] = {
         K.hastial({ x: 60, y: 74, w: 14, h: 5, c: luz(piedra, .1), marco: '#B4A88E', oro: '#C9A65A' })],
     ],
     cAgua: '#C2B392',
-    composicion: { tapar: .18, aguaAlto: .9, lomas: 'city' }, // es ciudad: delante, perfiles de edificios (no montañas)
+    composicion: { solo: true }, // sólo la silueta del Palacio Salvo: nada delante (ni lomas ni edificios)
     adornos: ['castano', 'quiosco', 'farolEuropeo'],
   };
 }
