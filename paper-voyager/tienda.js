@@ -405,7 +405,7 @@ async function livesBuy(c, kind, el) {
   redraw();
 }
 async function proFlow(c, kind, id) {
-  const I = c.Iap, ok = () => { document.getElementById('vNoLives')?.remove(); if (document.getElementById('vOffer')) closeOffer(true); if (noLivesCb && Vidas.puede()) { const f = noLivesCb; noLivesCb = null; setTimeout(f, 600); } c.pop(tt(id === 'starter' ? 'toast.starter' : id === 'temporada' ? 'toast.season' : /^monedas/.test(id) ? 'toast.coinsBought' : 'toast.pro'), 'big'); c.SFX.buy(); document.body.classList.remove('ads'); c.refresh(); render(); };
+  const I = c.Iap, ok = () => { document.getElementById('vNoLives')?.remove(); if (document.getElementById('vOffer')) closeOffer(true); if (noLivesCb && Vidas.puede()) { const f = noLivesCb; noLivesCb = null; setTimeout(f, 600); } c.pop(tt(id === 'starter' ? 'toast.starter' : id === 'season' ? 'toast.season' : /^coins/.test(id) ? 'toast.coinsBought' : 'toast.pro'), 'big'); c.SFX.buy(); document.body.classList.remove('ads'); c.refresh(); render(); };
   c.SFX.tap();
   if (kind === 'pk') {
     if (I.tiene(id)) return c.toast(tt('toast.alreadyPro'));
