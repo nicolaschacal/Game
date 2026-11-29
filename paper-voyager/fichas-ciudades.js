@@ -467,15 +467,15 @@ FICHAS['Salto Ángel'] = {
   FICHAS['Montevideo'] = {
     mundo: 'RAMBLA', nombre: 'Montevideo', pais: 'Uruguay', color: '#A9C0D2', paisaje: 'costa', suelo: 'ciudad', hora: 17, clima: 'leaves', horizonte: 'city',
     monumento: [
-      [K.torreReloj({ x: 60, w: 15, top: 0, c: luz(piedra, .04), cTecho: '#A89C86', techo: 'cupula', reloj: false })],
-      [K.fachada({ x0: 46, x1: 74, y0: 26, c: piedra2, pisos: Array.from({ length: 9 }, () => ({ tipo: 'ventanas', n: 4 })), sombra: .26 }),
-        K.torreReloj({ x: 46, w: 7, top: 18, c: piedra2, cTecho: '#A89C86', techo: 'cupula', reloj: false, ventanas: false }),
-        K.torreReloj({ x: 74, w: 7, top: 18, c: piedra2, cTecho: '#A89C86', techo: 'cupula', reloj: false, ventanas: false })],
-      [K.fachada({ x0: 28, x1: 92, y0: 66, c: piedra, pisos: [{ tipo: 'ventanas', n: 8 }, { tipo: 'ventanas', n: 8 }, { tipo: 'ventanas', n: 8 }, { tipo: 'arcos', n: 8 }], sombra: .2 }),
-        K.hastial({ x: 60, y: 64, w: 14, h: 5, c: luz(piedra, .1), marco: '#B4A88E', oro: '#C9A65A' })],
+      [K.torreReloj({ x: 60, w: 15, top: 19, c: luz(piedra, .04), cTecho: '#A89C86', techo: 'cupula', reloj: false })], // top ≥ 19: la cúpula y su remate entran en la lámina (con 0 se cortaban)
+      [K.fachada({ x0: 46, x1: 74, y0: 48, c: piedra2, pisos: Array.from({ length: 5 }, () => ({ tipo: 'ventanas', n: 4 })), sombra: .26 }),
+        K.torreReloj({ x: 46, w: 7, top: 40, c: piedra2, cTecho: '#A89C86', techo: 'cupula', reloj: false, ventanas: false }),
+        K.torreReloj({ x: 74, w: 7, top: 40, c: piedra2, cTecho: '#A89C86', techo: 'cupula', reloj: false, ventanas: false })],
+      [K.fachada({ x0: 28, x1: 92, y0: 76, c: piedra, pisos: [{ tipo: 'ventanas', n: 8 }, { tipo: 'ventanas', n: 8 }, { tipo: 'ventanas', n: 8 }, { tipo: 'arcos', n: 8 }], sombra: .2 }),
+        K.hastial({ x: 60, y: 74, w: 14, h: 5, c: luz(piedra, .1), marco: '#B4A88E', oro: '#C9A65A' })],
     ],
     cAgua: '#C2B392',
-    composicion: { tapar: .18, aguaAlto: .9 },
+    composicion: { tapar: .18, aguaAlto: .9, lomas: 'city' }, // es ciudad: delante, perfiles de edificios (no montañas)
     adornos: ['castano', 'quiosco', 'farolEuropeo'],
   };
 }
