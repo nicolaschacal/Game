@@ -80,7 +80,7 @@ body.home #hud{opacity:0}
 .pw{width:48px;height:48px;border-radius:50%;background:var(--gold);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);position:relative}
 .pw span{position:absolute;inset:4px;border-radius:50%;background:var(--cream);color:var(--ink);font:400 18px/34px 'Lilita One',sans-serif;text-align:center}
 #hint{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 18px);text-align:center;font:900 10px Nunito;letter-spacing:1.2px;color:#fff4dcd9;text-shadow:0 1px 5px var(--ink)}
-/* boleto de papel del HUD (vuelo demorado / ruta especial): hueco fijo a la izquierda de la pausa, nunca toca puntaje, monedas ni la barra superior */
+/* boleto de papel del HUD (vuelo demorado / ruta especial): en partida va a la izquierda del contador de monedas (placeRouteBar lo ubica con las posiciones reales); si no entra sin tocar el puntaje, vuelve a su hueco junto a la pausa */
 #routeBar{--top:#34437F;--bot:#1C2352;position:fixed;z-index:6;right:max(66px,calc(50vw - 174px));top:calc(var(--st) + 103px);height:32px;box-sizing:border-box;display:none;align-items:center;gap:6px;padding:0 12px 3px 11px;pointer-events:none;white-space:nowrap;isolation:isolate;filter:drop-shadow(0 1px 1px rgba(40,24,10,.28)) drop-shadow(0 3px 4px rgba(27,23,48,.30));color:#F6EBD0}#routeBar.on{display:flex}
 #routeBar:before{content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--tk);background-color:var(--bot);background-image:var(--nz),linear-gradient(var(--top),var(--top));background-size:160px,100% calc(100% - 3px);background-repeat:repeat,no-repeat;background-blend-mode:multiply,normal}
 #routeBar>svg{width:17px;height:17px;flex:none;fill:#F6EBD0}#routeBar .pf{align-self:stretch;margin:7px 0 4px;border-left:2px dotted #F6EBD066}
@@ -780,7 +780,7 @@ document.querySelectorAll('feImage.pvNz').forEach(e=>{e.setAttribute('href',u);e
  <button class="link" id="howTo" style="margin-top:8px">? <span data-i18n="pause.how">CÓMO SE JUEGA</span></button>
  <div class="row2"><button class="btn sm plain" id="mute2">♪ SONIDO</button><button class="btn sm plain" id="quit" style="flex:1">⌂ <span data-i18n="pause.quit">SALIR</span></button></div><div class="pnote" data-i18n="pause.note">Si salís, perdés las monedas de esta ronda</div></div></div>
 <script type="module">
-import { mountScene, runnerLaneAtScreen, updateRunnerTile, runnerPulse, runnerStats, runnerHideItems, moverLane, driftSwoosh, driftOff, markDecoys, setGroundColor, setHour, freezeMovers, renderPolicy, setWeather, qualityInfo } from './paper-voyager/scene3d.js';
+import { mountScene, runnerLaneAtScreen, updateRunnerTile, runnerPulse, runnerStats, drawBreakdown, runnerHideItems, moverLane, driftSwoosh, driftOff, markDecoys, setGroundColor, setHour, freezeMovers, renderPolicy, setWeather, qualityInfo } from './paper-voyager/scene3d.js';
 import { lluviaAhora, climaEstado, alternarClima, refrescarSiHaceFalta, horaFija } from './paper-voyager/clima.js';
 import { BOAT, BALLOON, TRAIN, ROCK, STUMP, REEF, FIN, BARREL, COIN, PEARL, AIRPORT, JET, PLANE, PEAK, CLOUD, STORM, STAR, BARRIER, CRATE, GEM, CART, SKINS, thumbOf, LEGACY_PRICES, LANDMARKS, artFor, DOUBLE, SHIELD, CHEST, ANCHOR, BALLAST, NEEDLEKEY, COMPASS } from './paper-voyager/runner-art.js';
 import { Ads, Iap } from './paper-voyager/monetizacion.js';
@@ -1083,7 +1083,15 @@ const TK_PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a7 7 0
 function drawRouteBar(){const b=$('routeBar');if(!b)return;
  if(route){b.className='on rt';b.setAttribute('aria-label',t('route.bar',{name:t(RT.name),i:route.i+1,n:route.seq.length,place:theme.place}));b.innerHTML=TK_PIN+'<b>'+t(RT.name).toUpperCase()+'</b><i class="pf"></i><span>'+route.seq.map((c,k)=>'<i class="'+(k<route.i?'dn':k===route.i?'cu':'')+'">'+(k<route.i?'✓':k+1)+'</i>').join('')+'</span>';}
  else if(DELAYED){b.className='on dl';b.setAttribute('aria-label',t('delay.bar',{m:V.DELAY_MULT}));b.innerHTML=TK_PLANE+'<i class="pf"></i><u>'+COIN.replace('<svg','<svg class="ico"')+'x'+V.DELAY_MULT+'</u>';}
- else b.className='';}
+ else b.className='';placeRouteBar();}
+// Cinta de ruta / vuelo demorado: en partida, a la izquierda del contador de monedas, centrada con él y a 8px.
+// Si no entra sin acercarse a menos de 8px del puntaje, usa su lugar de siempre (junto a la pausa). En el inicio la ubica el CSS.
+function placeRouteBar(){const b=$('routeBar');if(!b)return;b.style.top=b.style.right='';
+ if(!b.classList.contains('on')||document.body.classList.contains('home'))return;
+ const c=$('coinPill').getBoundingClientRect(),sc=$('score').getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;
+ if(!c.width||c.left-8-w<sc.right+8)return;
+ b.style.top=Math.round(c.top+(c.height-h)/2)+'px';b.style.right=Math.round(innerWidth-c.left+8)+'px';}
+addEventListener('resize',placeRouteBar);try{const ro=new ResizeObserver(placeRouteBar);ro.observe($('coinPill'));ro.observe($('score'));}catch(e){}
 drawRouteBar();
 
 // ── Sonido: cada tile es una nota, así la carrera suena como una cajita de música que se acelera ──
@@ -1485,7 +1493,7 @@ function openHow(){SFX.tap();$('howList')?.remove();const items=[['basics',t('ho
  document.body.appendChild(d);}
 $('howTo').addEventListener('click',openHow);
 $('howHome').addEventListener('click',openHow);
-function begin(){if(!runner.started&&!paused){runner.started=true;audio();Music.start();Music.mode='run';document.body.classList.remove('home');}}
+function begin(){if(!runner.started&&!paused){runner.started=true;audio();Music.start();Music.mode='run';document.body.classList.remove('home');placeRouteBar();}}
 host.addEventListener('pointerdown',e=>{if(runner.gameOver||menuOpen||paused)return;begin();buildHeld=true;lateralClock=0;laneFromPointer(e);buildToward(runner.buildLane);try{host.setPointerCapture(e.pointerId);}catch{}e.preventDefault();e.stopPropagation();},true);
 host.addEventListener('pointermove',e=>{if(!buildHeld)return;laneFromPointer(e);e.preventDefault();e.stopPropagation();},true);
 host.addEventListener('pointerup',e=>{buildHeld=false;e.preventDefault();e.stopPropagation();},true);
@@ -1944,13 +1952,13 @@ $('livesChip').addEventListener('click',()=>{if(Vidas.infinito||Vidas.n>=Vidas.M
  else if(!hh)setTimeout(homeOffer,2200);} // oferta de pack al volver al inicio (si no hay escena de historia ni aviso)
 Ads.init();Iap.init();
 if(menuOpen){drawHome();drawShop();$('menu').style.display='block';heroLayout();heroFrame();}
-else{document.body.classList.remove('home');takeLife();if(!carry)useItems();else drawBoosts();setTimeout(()=>banner(theme.place.toUpperCase()),300);{const m=mechDue();if(m.length&&!carry)showMech(m,null);}}
+else{document.body.classList.remove('home');placeRouteBar();takeLife();if(!carry)useItems();else drawBoosts();setTimeout(()=>banner(theme.place.toUpperCase()),300);{const m=mechDue();if(m.length&&!carry)showMech(m,null);}}
 // Pantalla de bienvenida: la primera vez (con la elección del viajero) y en cada apertura en frío de la app (no en las recargas después de cada viaje)
 {let launched=false;try{launched=sessionStorage.getItem('pv.launched')==='1';sessionStorage.setItem('pv.launched','1');}catch(e){}
 if(V.needsPick()&&menuOpen)firstRunIntro();else if(menuOpen&&!launched&&!Q.has('debug'))firstRunIntro(true);}
 if(REFUND)setTimeout(()=>showToast(t('toast.refund',{n:REFUND})),1800); // reembolso único por los viajeros que salieron del elenco
 else if(menuOpen){let m=null;try{m=sessionStorage.getItem('pv.map');sessionStorage.removeItem('pv.map');}catch{}if(m)setTimeout(openMap,900);}
 (document.fonts?.ready||Promise.resolve()).then(()=>setTimeout(()=>{if(introOn)return;const sp=$('splash');sp.style.opacity=0;setTimeout(()=>sp.remove(),520);},700));
-if(DEBUG)window.__dbg={ctx,showOffer,nextWorld,endGame,heroWave,setWeather,qualityInfo,pop,cust,custClosed,custItems,spans,EQ,DELAYED,route,rollDelay,goRoute,blockSet,movers,prevExit,refreshHints,driftTramos,decoyIds,boost,stock,useItems,driftLand,Music,nextWorld,openMap,V,ctx,runner,zone,rides,blockers,coins,driftRows,stats:runnerStats,get score(){return score},get wallet(){return wallet},get chests(){return chests},get streak(){return streak},boostUntil,boost,prog,onGameOver,GOAL,RUNWAY,START,stage,buildToward,isRockCell,targetRow,railT,drift};
+if(DEBUG)window.__dbg={drawBreakdown,runnerStats,ctx,showOffer,nextWorld,endGame,heroWave,setWeather,qualityInfo,pop,cust,custClosed,custItems,spans,EQ,DELAYED,route,rollDelay,goRoute,blockSet,movers,prevExit,refreshHints,driftTramos,decoyIds,boost,stock,useItems,driftLand,Music,nextWorld,openMap,V,ctx,runner,zone,rides,blockers,coins,driftRows,stats:runnerStats,get score(){return score},get wallet(){return wallet},get chests(){return chests},get streak(){return streak},boostUntil,boost,prog,onGameOver,GOAL,RUNWAY,START,stage,buildToward,isRockCell,targetRow,railT,drift};
 </script>
 </body></html>

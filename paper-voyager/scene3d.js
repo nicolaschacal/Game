@@ -336,7 +336,7 @@ function engine() {
   renderer.info.autoReset = false; // la pasada del clima añade otro render(); se reinicia a mano una vez por cuadro
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.domElement.className = 'stage-canvas';
-  E = { renderer, ray: new THREE.Raycaster(), raf: 0, worlds: {}, active: null, t0: performance.now(), dprCap: 2, qi: 0, qSum: 0, qN: 0, qT: 0, qGood: 0, qBad: 0, qHold: 0, next: 0 };
+  E = { renderer, ray: (() => { const r = new THREE.Raycaster(); r.layers.enableAll(); return r; })(), raf: 0, worlds: {}, active: null, t0: performance.now(), dprCap: 2, qi: 0, qSum: 0, qN: 0, qT: 0, qGood: 0, qBad: 0, qHold: 0, next: 0 };
   applyDpr();
   const el = renderer.domElement; let down = null; const pts = new Map(); let pinch0 = 0;
   const rayAt = e => { const r = el.getBoundingClientRect(); E.ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), E.W.camera); return E.ray; };
@@ -417,9 +417,11 @@ function loop() {
     const foot = 'foot' in el.dataset, p = screenOf(el.dataset.anchor, E.W, foot); if (!p) return el.style.display = 'none';
     el.style.display = ''; el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, ${foot ? '4px' : '-100%'})`;
   });
+  if (E.W.tb) tileBatchFlush(E.W);
   const r0 = E.renderer; r0.info.reset();
   if (E.W.bg) { const r = E.renderer; r.autoClear = false; r.clear(); r.render(E.W.bg.scene, E.W.bg.cam); r.clearDepth(); r.render(E.W.scene, E.W.camera); r.autoClear = true; }
   else E.renderer.render(E.W.scene, E.W.camera);
+  if (E.W.opts?.runner) spriteBatchFlush(E.W); // para el próximo cuadro (usa las posiciones recién calculadas)
   renderWeather(t);
 }
 // Calidad adaptativa: promedio del tiempo entre cuadros dibujados en ventanas de ~2 s (sólo a 60 fps, no en menú/pausa).
@@ -1245,8 +1247,70 @@ function runnerIndex(W) {
     put(B, Math.round(o.position.z + oz), o); o.visible = false;
   });
   W.ov.children.forEach(o => { if (o.userData.row != null) { put(B, o.userData.row, o); o.visible = false; } });
+  // Bordes de las casillas con altura/rampa: antes una línea por pieza; ahora una sola por fila (misma geometría, unida)
+  B.forEach((list, row) => {
+    const ls = list.filter(o => o.isLineSegments && o.material === edgeMat); if (ls.length < 2) return;
+    const pos = []; const v = new THREE.Vector3();
+    ls.forEach(o => { o.updateMatrix(); const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrix); pos.push(v.x, v.y, v.z); } W.island.remove(o); o.geometry.dispose(); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const m = new THREE.LineSegments(g, edgeMat); m.visible = false; W.island.add(m);
+    B.set(row, list.filter(o => !ls.includes(o)).concat(m));
+  });
+  tileBatchInit(W);
   W.items.forEach((o, id) => { if (id === W.opts.runner.playerId) return; put(I, Math.round(o.group.position.z + oz), id); o.group.visible = false; });
   W.showLo = W.rows; W.cullHi = W.rows;
+}
+// ── Lotes de casillas del runner ──
+// Antes cada casilla era una malla con su propia orden de dibujo (~200 por cuadro, lo que más calentaba el teléfono).
+// Las casillas siguen existiendo (para los toques y la lógica del juego), pero en la capa 1, que la cámara no dibuja;
+// se pintan en lotes: una InstancedMesh por combinación de forma + material (pasto, agua, arena, cielo…) → ~5–10 órdenes.
+const TILE_LAYER = 1;
+function tileBatchInit(W) {
+  W.tb = { on: new Set(), meshes: new Map(), dirty: true };
+  W.tops.forEach(o => tileBatchAdd(W, o));
+}
+function tileBatchAdd(W, o) { if (!W.tb || !o?.isMesh) return; o.layers.set(TILE_LAYER); W.tb.on.add(o); W.tb.dirty = true; }
+const shown = o => { for (let p = o; p; p = p.parent) { if (!p.visible) return false; if (p.isScene) return true; } return !!o.parent; };
+function tileBatchFlush(W) {
+  const B = W.tb; if (!B?.dirty) return; B.dirty = false;
+  const groups = new Map();
+  for (const o of B.on) {
+    if (!o.parent) { B.on.delete(o); continue; } if (!shown(o)) continue;
+    const k = o.geometry.uuid + '|' + o.material.uuid; let g = groups.get(k); if (!g) groups.set(k, g = []); g.push(o);
+  }
+  B.meshes.forEach((im, k) => { if (!groups.has(k)) im.count = 0; });
+  groups.forEach((list, k) => {
+    let im = B.meshes.get(k);
+    if (!im || im.instanceMatrix.count < list.length) {
+      if (im) { im.parent?.remove(im); im.dispose(); }
+      im = new THREE.InstancedMesh(list[0].geometry, list[0].material, Math.max(48, list.length * 2));
+      im.frustumCulled = false; im.userData.keepGeo = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.raycast = () => {}; // los toques van a las casillas, no al lote
+      W.island.add(im); B.meshes.set(k, im);
+    }
+    list.forEach((o, i) => { o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+    im.count = list.length; im.instanceMatrix.needsUpdate = true;
+  });
+}
+// ── Lotes de láminas repetidas (monedas y otras iguales) ──
+// Las láminas que comparten dibujo (≥ 6 en pista, como las monedas) se pintan en una sola orden. La lámina original sigue
+// existiendo (animación, toques, recogida) en la capa 1; el lote copia su posición del cuadro anterior (imperceptible).
+const SB_MIN = 6;
+function spriteBatchFlush(W) {
+  const groups = W.sbG || (W.sbG = new Map()), by = new Map();
+  W.items.forEach(o => { const sp = o.sprite; if (!o.mon || o.frames || !sp?.isMesh || !sp.material?.map) return; const k = sp.material.map.uuid; let a = by.get(k); if (!a) by.set(k, a = []); a.push(o); });
+  by.forEach((list, k) => {
+    if (list.length < SB_MIN) { list.forEach(o => o.sprite.layers.set(0)); const g = groups.get(k); if (g) g.im.count = 0; return; }
+    let g = groups.get(k);
+    if (!g || g.im.instanceMatrix.count < list.length) {
+      if (g) { g.im.parent?.remove(g.im); g.im.dispose(); }
+      const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, .5, 0);
+      const im = new THREE.InstancedMesh(geo, list[0].sprite.material.clone(), Math.max(64, list.length * 2));
+      im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.raycast = () => {}; W.scene.add(im); groups.set(k, g = { im });
+    }
+    let n = 0; for (const o of list) { o.sprite.layers.set(TILE_LAYER); if (shown(o.sprite)) g.im.setMatrixAt(n++, o.sprite.matrixWorld); }
+    g.im.count = n; g.im.instanceMatrix.needsUpdate = true;
+  });
+  groups.forEach((g, k) => { if (!by.has(k)) g.im.count = 0; });
 }
 function runnerWindow(W, cur) {
   if (!W.rowB) return;
@@ -1255,15 +1319,30 @@ function runnerWindow(W, cur) {
     const r = --W.showLo;
     W.rowB.get(r)?.forEach(o => { o.visible = true; });
     W.rowItems.get(r)?.forEach(id => { const o = W.items.get(id); if (o) o.group.visible = true; });
+    if (W.tb) W.tb.dirty = true;
   }
   while (W.cullHi > hi + 1) {
     const r = --W.cullHi;
-    W.rowB.get(r)?.forEach(o => o.parent?.remove(o)); W.rowB.delete(r);
+    W.rowB.get(r)?.forEach(o => { o.parent?.remove(o); W.tb?.on.delete(o); }); W.rowB.delete(r); if (W.tb) W.tb.dirty = true;
     for (let x = 0; x < W.cols; x++) { W.tops.delete(x + ',' + r); W.floats?.delete(x + ',' + r); }
     W.rowItems.get(r)?.forEach(id => { const o = W.items.get(id); if (o && !o.d.frames) { W.world.remove(o.group); W.items.delete(id); } }); W.rowItems.delete(r);
   }
 }
 export function runnerHideItems(ids) { const W = E?.worlds.sanct; ids.forEach(id => { const o = W?.items.get(id); if (o) o.group.visible = false; }); }
+// Diagnóstico (?debug): qué se dibuja en cada cuadro, agrupado por tipo de objeto (las mallas visibles dentro de la cámara)
+export function drawBreakdown() {
+  const W = E?.worlds.sanct; if (!W) return null; const out = {}, fr = new THREE.Frustum(), m = new THREE.Matrix4();
+  m.multiplyMatrices(W.camera.projectionMatrix, W.camera.matrixWorldInverse); fr.setFromProjectionMatrix(m);
+  const vis = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  W.scene.traverse(o => { if (!(o.isMesh || o.isSprite || o.isLineSegments || o.isPoints) || !vis(o)) return;
+    if (!o.layers.test(W.camera.layers)) return;
+    if (o.frustumCulled !== false && o.geometry && !fr.intersectsObject(o)) return;
+    let k = o.isInstancedMesh ? 'instanced' : o.isSprite ? 'sprite' : 'mesh'; let p = o; while (p && !p.userData.id && !p.userData.kind) p = p.parent;
+    k += ':' + (p?.userData.kind || (p?.userData.id ? String(p.userData.id).replace(/[0-9_.-]+$/, '').replace(/[0-9]+/g, '#') : o.name || o.material?.type || '?'));
+    out[k] = (out[k] || 0) + 1; });
+  if (W.bg) W.bg.scene.traverse(o => { if (!(o.isMesh || o.isSprite) || !vis(o)) return; const k = 'fondo:' + (o.name || o.material?.type || '?') + (o.material?.map ? '+tex' : ''); out[k] = (out[k] || 0) + 1; });
+  return Object.entries(out).sort((a, b) => b[1] - a[1]);
+}
 export function runnerStats() { const W = E?.worlds.sanct; return { calls: E.renderer.info.render.calls, tris: E.renderer.info.render.triangles, tiles: W.tops.size, items: W.items.size }; }
 export function runnerPulse(kind = 'squash') {
   const W = E?.worlds.sanct, R = W?.opts?.runner; if (!R) return;
@@ -1469,8 +1548,8 @@ export function driftSwoosh(x, y, dir) {
   const fin = kind === 'sky' ? W.floats?.get(key) : kind === 'rail' ? top?.userData.rail : top;
   if (fin) {
     const g = new THREE.Mesh(fin.geometry, fin.material); g.renderOrder = 6; g.rotation.copy(fin.rotation); g.scale.copy(fin.scale); W.fx.add(g);
-    const sx = fin.position.x - dir, t1 = performance.now(); fin.visible = false;
-    const sl = () => { const k = Math.min(1, (performance.now() - t1) / 200); g.position.set(sx + dir * (1 - Math.pow(1 - k, 2)), fin.position.y + .02, fin.position.z); if (k >= 1) { fin.visible = true; W.fx.remove(g); return; } requestAnimationFrame(sl); };
+    const sx = fin.position.x - dir, t1 = performance.now(); fin.visible = false; if (W.tb) W.tb.dirty = true;
+    const sl = () => { const k = Math.min(1, (performance.now() - t1) / 200); g.position.set(sx + dir * (1 - Math.pow(1 - k, 2)), fin.position.y + .02, fin.position.z); if (k >= 1) { fin.visible = true; if (W.tb) W.tb.dirty = true; W.fx.remove(g); return; } requestAnimationFrame(sl); };
     sl();
   }
   const ox = (W.cols - 1) / 2, z = y - (W.rows - 1) / 2, yy = (kind === 'sky' ? DRIFT_SKY_Y : W.tY(x + dir, y)) + .09, t0 = performance.now();
@@ -1484,7 +1563,7 @@ export function updateRunnerTile(x, y, tile) {
     W.floats ||= new Map(); if (W.floats.has(x + ',' + y)) return;
     const m = new THREE.Mesh(runnerGeo.float ||= new THREE.BoxGeometry(.97, .1, .97), gMat(GROUND_C[tile.g] || GROUND_C.sky));
     m.position.set(top.position.x, tile.h * LV - .05, top.position.z); m.castShadow = m.receiveShadow = true; m.userData.keepGeo = true;
-    W.island.add(m); W.floats.set(x + ',' + y, m); W.rowB?.get(y)?.push(m); return;
+    W.island.add(m); W.floats.set(x + ',' + y, m); W.rowB?.get(y)?.push(m); tileBatchAdd(W, m); return;
   }
   if (tile.g === 'rail') { // vía pintada: el dibujo sigue la entrada y la salida del tile (recta, curva o diagonal)
     const mat = railMaterial(tile.in || 'S', tile.out === null ? null : tile.out || 'N', tile.br);
@@ -1496,7 +1575,7 @@ export function updateRunnerTile(x, y, tile) {
   const tm = W.driftM?.get(x + ',' + y); if (tm && tile.g === 'water') tm.position.y = W.tY(x, y) + .03;
   top.material = tile.g === 'water' ? waterMat() : gMat(GROUND_C[tile.g] || GROUND_C.grass);
   top.position.y = W.tY(x, y) - SLAB / 2;
-  top.material.needsUpdate = true;
+  top.material.needsUpdate = true; if (W.tb) W.tb.dirty = true;
   if (tile.g === 'water') W.waters.push([top.position.x, W.tY(x, y), top.position.z]);
 }
 export function mountScene(host, opts) {
@@ -1525,11 +1604,13 @@ function drawEditor(W) {
   const ox = (W.cols - 1) / 2, oz = (W.rows - 1) / 2, sq = new THREE.BufferGeometry().setFromPoints([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5], [-.5, -.5]].map(([a, b]) => new THREE.Vector3(a, 0, b)));
   if (W.opts.runner) { // runner: unión sutil entre casillas (como en Paper Voyager), un solo objeto por fila
     const lmR = new THREE.LineBasicMaterial({ color: '#3B2F26', transparent: true, opacity: .16 });
-    for (let y = 0; y < W.rows; y++) {
-      const pts = [];
-      for (let x = 0; x < W.cols; x++) { const h = W.tY(x, y) + .03, a = x - ox - .5, b = x - ox + .5, c = y - oz - .5, d = y - oz + .5; pts.push(a, h, c, b, h, c, b, h, c, b, h, d, b, h, d, a, h, d, a, h, d, a, h, c); }
+    // Grilla sutil: una línea por bloque de 4 filas (antes una por fila = ~40 órdenes de dibujo); el bloque entra con su fila más cercana
+    const GR = 4;
+    for (let y0 = 0; y0 < W.rows; y0 += GR) {
+      const pts = [], y1 = Math.min(W.rows, y0 + GR);
+      for (let y = y0; y < y1; y++) for (let x = 0; x < W.cols; x++) { const h = W.tY(x, y) + .03, a = x - ox - .5, b = x - ox + .5, c = y - oz - .5, d = y - oz + .5; pts.push(a, h, c, b, h, c, b, h, c, b, h, d, b, h, d, a, h, d, a, h, d, a, h, c); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-      const l = new THREE.LineSegments(g, lmR); l.userData.row = y; W.ov.add(l);
+      const l = new THREE.LineSegments(g, lmR); l.userData.row = y1 - 1; W.ov.add(l);
     }
     return;
   }
