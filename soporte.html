@@ -1,27 +1,48 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Paper Voyager · Soporte</title>
+<title>Paper Voyager · Support</title>
+<link rel="canonical" href="https://papervoyager.chaccal.com/soporte.html">
 <style>
 body{margin:0;background:#1B1730;color:#FFF4DC;font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:40px 22px 60px}
 h1{font-size:30px;margin:0 0 4px}h2{font-size:19px;margin:30px 0 8px;color:#F2B937}
 small{color:#9A93B8}a{color:#86D66F}
+.lang{display:flex;gap:8px;margin:0 0 24px}.lang button{background:none;border:1px solid #9A93B8;color:#FFF4DC;border-radius:999px;padding:4px 14px;font:inherit;font-size:14px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#F2B937;border-color:#F2B937;color:#1B1730}
+[data-lang]{display:none}[data-lang].on{display:block}
 </style>
 </head>
 <body>
 <main>
+<div class="lang"><button data-set="en">English</button><button data-set="es">Español</button></div>
+
+<section data-lang="en">
+<h1>Support · Paper Voyager</h1>
+<small>Developer: <strong>Nicolás Chaccal (Chacal Games)</strong>, Montevideo, Uruguay</small>
+<h2>Need help?</h2>
+<p>Write to <a href="mailto:support@chaccal.com?subject=Paper%20Voyager"><strong>support@chaccal.com</strong></a> and we will reply within 2 business days. Tell us which phone you use and what happened.</p>
+<h2>Purchases</h2>
+<p>If you bought something and don't see it, open the <strong>Shop › Restore purchases</strong> using the same App Store or Google Play account.</p>
+<p>There are no subscriptions: every purchase is paid only once. Refunds are handled by the store (App Store or Google Play).</p>
+<h2>More information</h2>
+<p><a href="privacidad.html">Privacy Policy</a> · <a href="terminos.html">Terms of Use</a></p>
+</section>
+
+<section data-lang="es">
 <h1>Soporte · Paper Voyager</h1>
-<small>Responsable: <strong>[tu nombre o empresa]</strong></small>
-<h2>¿Necesitás ayuda?</h2>
-<p>Escribinos a <strong><a href="mailto:[tu correo]">[tu correo]</a></strong> y te respondemos en menos de 48 horas hábiles. Contanos qué teléfono usás y qué pasó.</p>
+<small>Desarrollador: <strong>Nicolás Chaccal (Chacal Games)</strong>, Montevideo, Uruguay</small>
+<h2>¿Necesitas ayuda?</h2>
+<p>Escríbenos a <a href="mailto:support@chaccal.com?subject=Paper%20Voyager"><strong>support@chaccal.com</strong></a> y te respondemos en menos de 2 días hábiles. Cuéntanos qué teléfono usas y qué pasó.</p>
 <h2>Compras</h2>
-<p>Si compraste algo y no lo ves, abrí la <strong>Tienda › PRO › Restaurar compras</strong> con la misma cuenta de App Store o Google Play.</p>
+<p>Si compraste algo y no lo ves, abre la <strong>Tienda › Restaurar compras</strong> con la misma cuenta de App Store o Google Play.</p>
 <p>No hay suscripciones: todas las compras se pagan una sola vez. Los reembolsos los gestiona la tienda (App Store o Google Play).</p>
 <h2>Más información</h2>
-<p><a href="privacidad.html">Política de privacidad</a> · <a href="terminos.html">Términos de uso</a></p>
+<p><a href="privacidad.html?lang=es">Política de privacidad</a> · <a href="terminos.html?lang=es">Términos de uso</a></p>
+</section>
 </main>
+<script src="legal-lang.js"></script>
 </body>
 </html>

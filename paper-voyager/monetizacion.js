@@ -44,11 +44,11 @@ export const CONFIG = {
     ],
   },
   intersticialCada: 3, intersticialMinSeg: 90,
-  // Páginas legales (términos, privacidad y soporte). Cambiar al dominio propio al publicar.
+  // Páginas legales (términos, privacidad y soporte) en el dominio propio.
   legal: {
-    privacidad: 'https://game-orcin-ten-70.vercel.app/privacidad.html',
-    terminos: 'https://game-orcin-ten-70.vercel.app/terminos.html',
-    soporte: 'https://game-orcin-ten-70.vercel.app/soporte.html',
+    privacidad: 'https://papervoyager.chaccal.com/privacidad.html',
+    terminos: 'https://papervoyager.chaccal.com/terminos.html',
+    soporte: 'https://papervoyager.chaccal.com/soporte.html',
     eulaApple: 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
   },
 };

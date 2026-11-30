@@ -20,7 +20,7 @@ Leyenda: **BLOQUEA** = rechazo seguro si no se arregla · **RIESGO** = puede tra
 | 1 | Ambas | IDs reales de AdMob ya cargados (apps y bloques). Falta `CONFIG.admob.testing = false` al publicar | Pendiente |
 | 2 | Ambas | RevenueCat con clave de prueba (`usarClaveDePrueba: true`) | **BLOQUEA** → claves `appl_…` / `goog_…` |
 | 3 | Ambas | Productos creados y con los mismos IDs que en PUBLICAR.md §3.1: `pv_starter_pack` (`starter`), `pv_season_YYYY_MM` (`season`), `pv_no_ads` (`$rc_lifetime`) y monedas `pv_coins_1200/4000/10000` (consumibles). | Pendiente |
-| 4 | Ambas | `privacidad.html` y `terminos.html` con nombre y correo reales, publicadas en un dominio propio, y `CONFIG.legal` apuntando ahí | **BLOQUEA** |
+| 4 | Ambas | `privacidad.html`, `terminos.html` y `soporte.html` con nombre y correo reales (support@chaccal.com), en inglés y español, publicadas en papervoyager.chaccal.com y `CONFIG.legal` apuntando ahí | **OK** |
 | 5 | Apple | URL de **Soporte** obligatoria en App Store Connect (página con forma de contacto o correo) | **BLOQUEA** → hace falta el sitio |
 | 6 | Ambas | ~~Clima real con Open-Meteo~~ → reemplazado por un interruptor día/noche, sin ubicación ni servicios externos | **OK** |
 | 7 | Apple | Build con Xcode 26 y SDK de iOS 26 o superior (exigido desde abr. 2026). Capacitor 7 compila, pero conviene probar el archivo final | **A MANO** |
