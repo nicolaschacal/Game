@@ -132,7 +132,7 @@ Todas bajan hasta la base (y = 110–118, queda bajo el piso) **sin suelo propio
 | `arcoTriunfal` | arco de triunfo (Puerta de la India) con el arco CALADO (`fill-rule="evenodd"`: se ve el cielo y el borde crema rodea el hueco), zócalo rojo, ático escalonado y cuenco |
 | `chhatri` | templete de cuatro columnas con cúpula |
 | `pilono` | pilono egipcio: dos torres en talud con gola, puerta baja, relieves del faraón y ranuras de los mástiles |
-| `obelisco` | obelisco con piramidión y columna de jeroglíficos |
+| `obelisco` | obelisco con piramidión y columna de jeroglíficos; `liso` sin jeroglíficos y `cambio` = altura del cambio de tono del mármol (Washington) |
 | `coloso` | coloso sentado de frente (nemes, corona doble, trono); en un tono más oscuro que el pilono, si no se funde |
 | `columnata` | columnas papiriformes con arquitrave (Luxor, Karnak); `abierto` = capitel de campana |
 | `curtiembre` | terraza de piletas de tinte en filas que se alejan (Chouara de Fez) |
@@ -144,6 +144,15 @@ Todas bajan hasta la base (y = 110–118, queda bajo el piso) **sin suelo propio
 | `saltos` | cerro de selva con frente de basalto y MUCHOS saltos, en uno o dos escalones (`repisa`); `curva` hunde el borde (herradura) |
 | `torreGotica` | torre gótica de puente con arco de paso, techo de pizarra empinado y agujas en las esquinas |
 | `noria` | noria gigante con la llanta calada, rayos, caballetes en A y vagones colgando (Riesenrad) |
+| `pino` | conífera de pisos en punta (cipreses de la cordillera), nunca de bolita |
+| `balconLimeno` | balcón cerrado de madera con celosías, antepecho, cornisa y ménsula (Lima) |
+| `muroInca` | muro de piedras poligonales almohadilladas con talud y puerta trapezoidal opcional (Cusco) |
+| `glaciar` | pared de hielo de seracs con caras en sombra irregulares y la lengua que sube, más pálida, hasta la cordillera (Perito Moreno) |
+| `herradura` | catarata de UNA cortina continua en herradura con el borde verde esmeralda, el río arriba y acantilados con árboles (Niágara) |
+| `barcoMist` | barco de dos cubiertas con la gente de poncho azul (Maid of the Mist; va en el agua con `enAgua`) |
+| `templeteMaya` | El Castillo de Tulum: basamento de dos cuerpos, escalinata, templo de tres vanos con columnas-serpiente y santuario arriba |
+| `guerrero` | guerrero de terracota de pie, de frente (moño, armadura de placas, faldón); en filas que se achican y aclaran hacia atrás |
+| `balsa` | balsa de bambú del río Li con el pescador de sombrero cónico, la pértiga, dos cormoranes y el farol |
 | `rama(x1, y1, x2, y2, w1, w2)` | ayuda: cuadrilátero ahusado para troncos y ramas |
 
 Ayudas de color: `tono(c)` (filtro de papel: saturación ≤ .55, luz .34–.84), `tonos(c)` (luz / sombra / oscuro de una pieza), `mix`, `luz`, `shade`.
@@ -220,7 +229,38 @@ Lo que el usuario rechazó. Cada rechazo nuevo se anota acá.
 - **Mapa**: el centro de Europa estaba saturado (Viena a ~29 de Budapest, Venecia y Pisa). Resuelto: todos los pines se recalcularon con `scripts/pines-mapa.py --reacomodar` (ver Lecciones del usuario).
 - **QA**: desde que existen los packs de temporada, la oferta del mes tapaba la captura con `?debug` (y el QA no encontraba el monumento); el QA ahora marca las ofertas como ya vistas antes de abrir la ciudad.
 
+### Lecciones de la tanda 5 (propias, al diseñar; todavía sin el visto bueno del usuario)
+
+- **Un glaciar no es una cúpula**: la lengua de hielo con borde curvo detrás de la pared se leía como un invernadero de vidrio. Va como una
+  meseta casi a nivel (trapecio ancho, cumbre plana) MÁS PÁLIDA que la pared, para que los seracs del frente se recorten contra ella; las
+  grietas, como caras de bloques irregulares en sombra y no rayas parejas (eran un órgano de tubos). Cerros laterales chicos: si son
+  grandes tapan la pared, que es el monumento. Y poca agua delante (`aguaAlto` bajo): el lago tapaba la pared.
+- **Picos kársticos de Guilin ≠ Ha Long/Krabi**: con la pieza `karst` (estratos horizontales, caliza desnuda) muchas torres juntas se
+  leían como dedos o cúpulas de vidrio. Guilin va con un pan de azúcar de pie ancho y cumbre redonda, todo verde, con surcos verticales
+  (`conoGuilin` en la ficha), niebla entre las hileras y el río con la balsa.
+- **Una catarata en herradura vista de frente parece una hamaca** si el borde se hunde en curva: el fondo de la herradura va casi recto
+  (`hondo` chico, curva de exponente alto), los brazos más claros y el centro en sombra; la bruma grande tapa el pie.
+- **Casitas que trepan un cerro**: si cada casa baja hasta la base del dibujo son columnas (se leía un edificio de departamentos); van
+  bajitas (≈10), en pocas hileras con huecos que dejan ver el cerro verde.
+- **Un obelisco solo es un palito**: el QA de tamaño falla (área 0.55×). Lo que lo hace Washington es el estanque con el reflejo entero
+  (`enAgua` con `bajo`), los olmos a los lados (`arbolColumna`, nunca bolitas) y el Capitolio visible, no tapado por los árboles.
+- **Ciudades vecinas** (tanda 5): Lima (balcones de madera del Palacio Arzobispal, cielo gris, ciudad `solo`) y Cusco (iglesia de andesita
+  con cupulitas, caserío de tejas en los cerros y muro inca) no pueden ser las dos «catedral de la plaza de armas»; Bariloche es el
+  Centro Cívico con la cordillera DETRÁS (en Queenstown la cordillera es la protagonista); El Calafate es hielo (Ushuaia es el faro).
+- **Nombres con apóstrofo**: `FICHAS["Xi'an"]` va con comillas dobles; `scripts/qa-ciudades.py` y `scripts/pines-mapa.py` ya las leen.
+- **Nombres de ruta cortos**: en la ficha del mapa el botón de ruta deja ~109 px para el nombre con 5 sellos (menos con más sellos);
+  medido en el juego en los 8 idiomas. `route.china` se acortó (es «Ruta China», fr «Chine», it «Via Cina», pt «Rota China», ja «中国ルート»):
+  «Rotta della Cina», «Rota da China» y «Route de Chine» se cortaban. Siguen cortándose dos viejas: «Del Cabo a las…» y «Ruta de Vietn…».
+- **Mapa: ningún pin en el mar** (el usuario vio Swakopmund en el Atlántico): `scripts/pines-mapa.py --mar` lista los pines cuyo centro
+  cae fuera del polígono `land` y la tierra más cercana del MISMO pedazo de tierra que la ciudad real (si no, Hoi An caía en Filipinas y
+  Edimburgo en Islandia). Se pasaron a tierra 33 (con el mínimo movimiento; en Europa occidental, Indochina y Japón–Corea el dibujo es
+  chico y quedan a 24–26 entre sí, o como estaban de cerca antes). Quedan en el mar a propósito las islas que no están en el dibujo:
+  Isla de Pascua, Phi Phi y Zanzíbar. Al agregar un pin nuevo, correr `--mar` además de `--min 30`.
+- **Mapa, Asia oriental**: los pines viejos de Vietnam y Corea estaban corridos al este de su lugar real (en el mar). Con todo pasado a
+  tierra, Hong Kong queda en la costa al sur de Shanghái y al este de Ha Long; Guilin queda apenas al norte de Shanghái y al este de Ha Long
+  (2 órdenes al revés, inevitables a ≥ 30 de Pekín, Shanghái, Xi'an y Hanói). América, sin ninguno.
+
 ## Pendiente
 
-Usan ficha: San Francisco, Melbourne, Ha Long, Hoi An, Capadocia, Krabi, Phi Phi, Hanói, Osaka, Pekín, Busan, Gyeongju, Ciudad del Cabo, Madagascar, Kilimanjaro, Nairobi, Zanzíbar, Sossusvlei, Swakopmund, Cataratas Victoria, Estambul, Marrakech, Río de Janeiro, Salto Ángel, Montevideo, Cartagena, Machu Picchu, Reikiavik, Edimburgo, Lisboa, Amán (70), Petra, Jaipur (71) y la tanda 4, nuevas al final: Delhi (72), Luxor (73), Ho Chi Minh (74), Fez (75), Merzouga (76), Auckland (77), Queenstown (78), Iguazú (79), Praga (80) y Viena (81). Con ellas quedan activas las rutas `india`, `egipto`, `vietnam`, `marruecos` y `nz`, y se agregaron `centroeuropa` (Berlín → Praga → Viena → Budapest) y `sudamerica` (Río → Iguazú → Buenos Aires). El resto sigue con su fila escrita a mano en `TABLA`
+Usan ficha: San Francisco, Melbourne, Ha Long, Hoi An, Capadocia, Krabi, Phi Phi, Hanói, Osaka, Pekín, Busan, Gyeongju, Ciudad del Cabo, Madagascar, Kilimanjaro, Nairobi, Zanzíbar, Sossusvlei, Swakopmund, Cataratas Victoria, Estambul, Marrakech, Río de Janeiro, Salto Ángel, Montevideo, Cartagena, Machu Picchu, Reikiavik, Edimburgo, Lisboa, Amán (70), Petra, Jaipur (71) y la tanda 4, nuevas al final: Delhi (72), Luxor (73), Ho Chi Minh (74), Fez (75), Merzouga (76), Auckland (77), Queenstown (78), Iguazú (79), Praga (80) y Viena (81), y la tanda 5: Lima (82), Cusco (83), Bariloche (84), El Calafate (85), Washington (86), Niágara (87), Tulum (88), Xi'an (89), Guilin (90) y Hong Kong (91), con las rutas `inca`, `patagonia`, `este`, `maya` y `china`. Con las de la tanda 4 quedan activas las rutas `india`, `egipto`, `vietnam`, `marruecos` y `nz`, y se agregaron `centroeuropa` (Berlín → Praga → Viena → Budapest) y `sudamerica` (Río → Iguazú → Buenos Aires). El resto sigue con su fila escrita a mano en `TABLA`
 (con `LM_ESCALA`, `LM_X` y `FORE`) y se puede migrar de a una con el mismo procedimiento.

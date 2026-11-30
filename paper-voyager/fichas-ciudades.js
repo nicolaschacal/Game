@@ -12,6 +12,7 @@
 //   paleta                  (opcional) sobrescribe colores sueltos: { fog, c1, c2, around, ground, hill }
 import * as K from './kit-ciudades.js';
 const { P, R, Ln, f1, luz, shade, farol } = K;
+let sdl = 1; const semillaLocal = n => { sdl = n; }, rl = () => (sdl = (Math.imul(sdl, 1664525) + 1013904223) >>> 0) / 4294967296; // azar repetible para las fichas
 
 export const FICHAS = {};
 
@@ -886,5 +887,230 @@ FICHAS['Machu Picchu'] = {
     ],
     composicion: { tapar: .2, tamano: .84, solo: true }, // ciudad: nada delante (ni la hilera ni las lomas de perfiles de edificios)
     adornos: ['castano', 'quiosco', 'farolEuropeo'],
+  };
+}
+
+// ═════════════════════════ Tanda 5: rutas inca, patagonia, este, maya y china (América y Asia) ═════════════════════════
+
+// ── Lima: la Plaza Mayor bajo el cielo gris «panza de burro». A la izquierda la Catedral de piedra clara con sus dos torres de
+// campanario y chapitel; a la derecha el Palacio Arzobispal amarillo con los dos grandes balcones cerrados de madera tallada.
+// Ciudad: nada delante (solo). Distinta de Cartagena (torre del reloj y casas de colores) y de Cusco (iglesia andina y muros incas) ──
+{ const pie = '#D4C6A6', ama = '#DCBE84', mad = '#8A6A54';
+  const torre = x => K.torreReloj({ x, w: 13, top: 18, c: pie, techo: 'pira', cTecho: '#9A968E', reloj: false });
+  FICHAS['Lima'] = {
+    mundo: 'BALCONES', nombre: 'Lima', pais: 'Perú', color: '#B6BCBE', paisaje: 'ciudad', hora: 15, clima: 'leaves', horizonte: 'city',
+    monumento: [
+      [torre(12), torre(48), K.fachada({ x0: 4, x1: 56, y0: 54, c: pie, pisos: [{ tipo: 'ventanas', n: 5 }, { tipo: 'arcos', n: 3 }], sombra: .14 })],
+      [K.fachada({ x0: 19, x1: 41, y0: 50, c: luz(pie, .08), pisos: [{ tipo: 'arcos', n: 2 }, { tipo: 'puertas', n: 1 }], sombra: .2 }), K.hastial({ x: 30, y: 48, w: 22, h: 7, c: luz(pie, .12), marco: '#B4A486', oro: '#B49A6A', curvo: true })],
+      [K.fachada({ x0: 58, x1: 118, y0: 50, c: ama, pisos: [{ tipo: 'ventanas', n: 6 }, { tipo: 'puertas', n: 3 }], sombra: .16 })],
+      [K.balconLimeno({ x: 73, y: 56, w: 22, h: 16, c: mad }), K.balconLimeno({ x: 103, y: 56, w: 22, h: 16, c: mad })],
+    ],
+    composicion: { tapar: .2, solo: true },
+    adornos: ['palmeraTropical', 'buzon', 'farolEuropeo'],
+  };
+}
+
+// ── Cusco: la Iglesia de la Compañía sobre la Plaza de Armas, de piedra andesita con sus dos torres de cupulita y el retablo de la
+// portada; detrás los cerros con el caserío de paredes blancas y tejas rojas, y delante el muro inca de piedras almohadilladas
+// (la Compañía se levanta sobre el Amarucancha). Distinta de Machu Picchu (pico y andenes) y de Lima (balcones) ──
+{ const and = '#B4AA98', teja = '#B07A62';
+  const caserio = (() => { let f = '', d = ''; semillaLocal(5);
+    // casitas de adobe encaladas con techo de teja que trepan los cerros a los dos lados (hileras de atrás para adelante, cada una tapa el pie de la anterior)
+    [[50, 6, 30], [60, 2, 38], [72, 0, 42], [54, 88, 114], [64, 80, 118], [75, 78, 120]].forEach(([y, x0, x1]) => {
+      for (let x = x0 + rl() * 3; x < x1 - 4; ) { const w = 5 + Math.floor(rl() * 4), top = y + rl() * 2.4, c = K.mix('#ECE4D6', '#DCCFB8', rl()), hh = 8 + rl() * 3;
+        f += R(x, top, w - .4, hh, c) + P(`M${f1(x - .8)} ${f1(top + .4)} L${f1(x + w * .5)} ${f1(top - 2.6)} L${f1(x + w + .4)} ${f1(top + .4)}Z`, teja);
+        d += R(x + w * .3, top + 3, 1.2, 1.8, '#7A6656') + R(x + w - 1.8, top, 1.4, hh, '#8E8270', ' opacity=".25"'); x += w + 1.5 + rl() * 4; } });
+    return { f, d, box: [2, 54, 118, 118] }; })();
+  FICHAS['Cusco'] = {
+    mundo: 'IMPERIO', nombre: 'Cusco', pais: 'Perú', color: '#B2B48E', paisaje: 'montana', suelo: 'pueblo', hora: 10.5, clima: 'leaves', horizonte: 'peak',
+    monumento: [
+      [K.macizo({ x0: 0, x1: 120, alto: 92, c: '#B8B48C', ondas: 4, seed: 9 })],
+      [caserio],
+      [K.torreReloj({ x: 36, w: 13, top: 22, c: and, techo: 'cupula', cTecho: '#A09482', reloj: false }), K.torreReloj({ x: 84, w: 13, top: 22, c: and, techo: 'cupula', cTecho: '#A09482', reloj: false }),
+        K.fachada({ x0: 42, x1: 78, y0: 52, c: and, pisos: [{ tipo: 'arcos', n: 3 }, { tipo: 'arcos', n: 3 }, { tipo: 'puertas', n: 1 }], sombra: .16 }), K.hastial({ x: 60, y: 51, w: 26, h: 9, c: luz(and, .1), marco: '#9A8E7A', oro: '#B49A6A', curvo: true })],
+      [K.muroInca({ x0: 2, x1: 42, y: 86, c: '#A6A294', talud: 4, puerta: 24, seed: 3 }), K.muroInca({ x0: 80, x1: 118, y: 89, c: '#A29E90', talud: 4, seed: 4 })],
+    ],
+    composicion: { tapar: .17, laterales: 1.1, lomas: 'dune', tamano: .86 },
+    adornos: ['arbusto', 'llama', 'farolMontana'],
+  };
+}
+
+// ── Bariloche: el Centro Cívico de piedra verde y madera de ciprés, con la torre del reloj y techos de pizarra empinados, sobre el
+// lago Nahuel Huapi; del otro lado del lago las agujas nevadas del cerro Catedral, y cipreses de la cordillera a los costados.
+// Edificio protagonista, montañas atrás: distinta de Queenstown (la cordillera es la protagonista) ──
+{ const pie = '#B2AE9E', piz = '#7E8A86', mad = '#8E6E58';
+  const techos = { f: P('M18 80 L24 70 L50 70 L56 80Z M64 80 L70 70 L96 70 L102 80Z', piz), d: Ln('M24 73 H50 M70 73 H96 M22 76.6 H52 M68 76.6 H98', K.shade(piz, .25), .5, ' opacity=".6"') + P('M40 70 L50 70 L56 80 L46 80Z M86 70 L96 70 L102 80 L92 80Z', '#5E6668', ' opacity=".3"'), box: [18, 70, 102, 80] };
+  const galeria = { f: '', d: [24, 30, 36, 42, 48, 70, 76, 82, 88, 94].map(x => R(x, 98, 1.2, 16, mad)).join('') + Ln('M20 98 H54 M66 98 H100', mad, 1.2), box: [20, 97, 100, 114] };
+  FICHAS['Bariloche'] = {
+    mundo: 'LAGO', nombre: 'Bariloche', pais: 'Argentina', color: '#9CB2C2', paisaje: 'montana', hora: 13.5, clima: 'leaves', horizonte: 'peak',
+    monumento: [
+      [K.cordillera({ x0: 0, x1: 120, top: 26, c: '#A2A6B6', nieve: '#E6EBF0', pie: '#9EAA90', picos: 11, baja: 12, seed: 8, perfil: 1 })],
+      [K.agua({ x0: 0, x1: 120, y0: 74, y1: 118, c: '#93AEC4', brillos: 5, seed: 4 })],
+      [K.fachada({ x0: 20, x1: 54, y0: 80, c: pie, pisos: [{ tipo: 'ventanas', n: 5 }, { tipo: 'arcos', n: 5 }], sombra: .2 }), K.fachada({ x0: 66, x1: 100, y0: 80, c: pie, pisos: [{ tipo: 'ventanas', n: 5 }, { tipo: 'arcos', n: 5 }], sombra: .2 }), techos,
+        K.torreReloj({ x: 60, w: 14, top: 34, c: luz(pie, .06), techo: 'pira', cTecho: piz }), galeria],
+      [...[[6, 40], [13, 32], [107, 36], [114, 44]].map(([x, h], i) => K.pino({ x, h, w: 10, c: i % 2 ? '#6E8A72' : '#76927A', seed: 30 + i }))],
+    ],
+    composicion: { tapar: .14, lomas: 'dune', laterales: .9 },
+    adornos: ['pinoNevado', 'arbusto', 'farolMontana'],
+  };
+}
+
+// ── El Calafate: el glaciar Perito Moreno. La pared de hielo celeste de seracs con sus grietas, la lengua que sube entre los cerros
+// hasta la cordillera, el bosque de lengas a los costados y los témpanos flotando en el lago Argentino, lechoso y turquesa.
+// Hielo, no faro: distinta de Ushuaia ──
+{ const bosque = '#7E9A80';
+  FICHAS['El Calafate'] = {
+    mundo: 'GLACIAR', nombre: 'El Calafate', pais: 'Argentina', color: '#A2BCC8', paisaje: 'costa', suelo: 'montana', hora: 11, clima: 'snow', horizonte: 'peak',
+    monumento: [
+      [K.cordillera({ x0: 4, x1: 116, top: 24, c: '#9896A6', nieve: '#E6ECF2', pie: '#A8B4A8', picos: 7, baja: 16, seed: 4, perfil: 1.2 })],
+      [K.glaciar({ x0: 4, x1: 116, xa: 24, xb: 96, top: 64, frente: 78, c: '#D4E2E8', grieta: '#94B6C8', seed: 2 })],
+      [K.cordillera({ x0: 0, x1: 26, top: 50, c: '#9C98A4', nieve: '#E2E8EE', pie: bosque, picos: 2, baja: 10, seed: 11, perfil: 1, id: 'calI' }),
+        K.cordillera({ x0: 96, x1: 120, top: 54, c: '#98949E', nieve: '#E2E8EE', pie: bosque, picos: 2, baja: 9, seed: 12, perfil: 1, id: 'calD' })],
+      [K.macizo({ x0: 0, x1: 22, alto: 32, c: bosque, ondas: 3, seed: 5 }), K.macizo({ x0: 100, x1: 120, alto: 26, c: K.shade(bosque, .05), ondas: 3, seed: 6 })],
+    ],
+    cAgua: '#9CC2C8',
+    composicion: { tapar: .1, aguaAlto: .6, enAgua: ({ y0 }) => {
+      const wl = y0 + 7, tem = [[30, 4.6, 2.6], [52, 2.6, 1.6], [86, 6, 3.2], [100, 2.4, 1.4]];
+      const f = tem.map(([x, w, h]) => P(`M${f1(x - w)} ${f1(wl)} L${f1(x - w * .6)} ${f1(wl - h)} L${f1(x)} ${f1(wl - h * 1.3)} L${f1(x + w * .7)} ${f1(wl - h * .8)} L${f1(x + w)} ${f1(wl)}Z`, '#E4EEF2')).join('');
+      const d = tem.map(([x, w, h]) => P(`M${f1(x)} ${f1(wl - h * 1.3)} L${f1(x + w * .7)} ${f1(wl - h * .8)} L${f1(x + w)} ${f1(wl)} L${f1(x + w * .1)} ${f1(wl)}Z`, '#A8C6D4', ' opacity=".6"')).join('');
+      return { bajo: `<g opacity=".2" transform="translate(0 ${f1(2 * wl)}) scale(1 -1)">${f}</g>`, f, d: d + Ln(`M20 ${f1(wl + 2.4)} h12 M64 ${f1(wl + 3.6)} h12 M92 ${f1(wl + 2)} h8`, '#EAF4F4', 1, ' opacity=".9"') }; } },
+    adornos: ['pinoNevado', 'arbustoNieve', 'farolNieve'],
+  };
+}
+
+// ── Washington: el Monumento a Washington, el obelisco de mármol liso (con el cambio de tono de la piedra a un tercio de altura), sobre
+// el estanque reflectante del National Mall que lo refleja entero; las hileras de olmos a los lados y, lejos y pálido, el Capitolio.
+// Obelisco con su reflejo y el Capitolio: distinto del obelisco de Buenos Aires y del Capitolio de La Habana ──
+{ const marmol = '#E2DCD0', olmo = '#8EA07E';
+  const capitolio = [K.fachada({ x0: 72, x1: 108, y0: 88, c: '#DCDAD4', pisos: [{ tipo: 'ventanas', n: 7 }, { tipo: 'ventanas', n: 7 }], sombra: .1 }),
+    K.cupula({ x: 90, y: 74, w: 17, tipo: 'semi', c: '#DCDAD4', tambor: 10, cTambor: '#E2E0DA', costillas: 6 })];
+  FICHAS['Washington'] = {
+    mundo: 'MALL', nombre: 'Washington', pais: 'EE.UU.', color: '#A6B8BC', paisaje: 'costa', suelo: 'ciudad', hora: 16, clima: 'leaves', horizonte: 'city',
+    monumento: [
+      [...capitolio],
+      [K.obelisco({ x: 56, w: 10, top: 4, c: marmol, liso: true, cambio: 88 })],
+      [...[[12, 24], [19, 30], [26, 26], [33, 22], [40, 18], [104, 22], [111, 26], [117, 20]].map(([x, h], i) => K.arbolColumna({ x, h, w: 5.4, c: i % 2 ? olmo : K.shade(olmo, .06), seed: 80 + i }))],
+    ],
+    cAgua: '#A4BEC4',
+    composicion: { tapar: .12, aguaAlto: .7, enAgua: ({ y0 }) => {
+      const wl = y0 + 1.2, o = K.obelisco({ x: 56, w: 10, top: wl - 40, base: wl, c: marmol, liso: true });
+      return { bajo: `<g opacity=".3" transform="translate(0 ${f1(2 * wl)}) scale(1 -1)">${o.f}</g>`, f: '', d: Ln(`M30 ${f1(wl + 3)} h12 M70 ${f1(wl + 4.4)} h14 M48 ${f1(wl + 7)} h8`, '#EEF4F4', 1, ' opacity=".9"') }; } },
+    adornos: ['arbolUrbano', 'hidrante', 'farolModerno'],
+  };
+}
+
+// ── Niágara: las cataratas Horseshoe vistas desde el río. Una sola cortina en herradura con el borde verde esmeralda, la bruma que
+// sube del fondo y el Maid of the Mist con la gente de poncho azul; detrás, del lado canadiense, la torre Skylon y dos hoteles pálidos.
+// Cortina continua sin selva: distinta de Iguazú (muchos saltos en la selva) y de Cataratas Victoria (pared de basalto) ──
+{ const hotel = (x0, x1, y0, c) => K.fachada({ x0, x1, y0, c, pisos: Array.from({ length: Math.round((118 - y0) / 7) }, () => ({ tipo: 'ventanas', n: Math.round((x1 - x0) / 3.4) })), sombra: .22 });
+  FICHAS['Niágara'] = {
+    mundo: 'CATARATAS', nombre: 'Niágara', pais: 'EE.UU. / Canadá', color: '#A2B8B2', paisaje: 'costa', suelo: 'montana', hora: 13, clima: 'bubbles', horizonte: 'city',
+    monumento: [
+      [hotel(74, 84, 46, '#D8D8D4'), hotel(104, 116, 42, '#D6D6D2'), K.torreTV({ x: 94, top: 18, w: 4.4, c: '#DAD8D4', vidrio: '#A8B0B6' })],
+      [K.herradura({ x0: 0, x1: 120, top: 60, hondo: 5, agua: '#E8EEEC', verde: '#94BCAE', roca: '#ACA69E', veg: '#A8AE84', laderas: .1, seed: 2 })],
+      [K.nube({ x0: 14, x1: 106, y: 118, h: 20, c: '#EEF0EE', seed: 7, jorobas: 8 })],
+    ],
+    cAgua: '#9CBCB4',
+    composicion: { tapar: .14, aguaAlto: .8, laterales: 1.15, enAgua: ({ y0 }) => {
+      const wl = y0 + 8, b = K.barcoMist({ x: 62, y: wl, s: .58 });
+      return { bajo: `<g opacity=".2" transform="translate(0 ${f1(2 * wl)}) scale(1 -1)">${b.f}</g>`, f: b.f, d: b.d + Ln(`M26 ${f1(wl + 2.4)} h12 M84 ${f1(wl + 3.4)} h12 M50 ${f1(wl + 4.6)} h8`, '#EEF4F2', 1, ' opacity=".9"') }; } },
+    adornos: ['arbolOtono', 'arbusto', 'farolModerno'],
+  };
+}
+
+// ── Tulum: El Castillo, el templo maya chico sobre su basamento, en lo alto del acantilado de caliza con la selva baja, las palmeras
+// y el mar Caribe turquesa (apagado) al pie. Templo junto al mar: distinto de Chichén Itzá (la gran pirámide escalonada en la selva) ──
+FICHAS['Tulum'] = {
+  mundo: 'CARIBE', nombre: 'Tulum', pais: 'México', color: '#A6C4AC', paisaje: 'costa', hora: 10, clima: 'bubbles', horizonte: 'dune',
+  monumento: [
+    [K.acantilado({ x0: 6, x1: 114, h: 50, c: '#CFC5AE', veg: '#8EA67C', cara: 'der', seed: 3 })],
+    [K.templeteMaya({ x: 56, w: 46, base: 76, top: 24, c: '#DCD4C0' })],
+    [K.palmera({ x: 16, base: 78, h: 30, lean: 4, ct: '#9A8068', cf: '#7E9E76' }), K.palmera({ x: 24, base: 80, h: 22, lean: -3, ct: '#9A8068', cf: '#86A47C' }), K.palmera({ x: 98, base: 80, h: 26, lean: -5, ct: '#9A8068', cf: '#7E9E76' })],
+  ],
+  cAgua: '#92C4C0',
+  composicion: { tapar: .16, aguaAlto: .9, laterales: 1.1 },
+  adornos: ['palmeraTropical', 'sombrilla', 'farolTiki'],
+};
+
+// ── Xi'an: los Guerreros de terracota en la fosa 1. Tres guerreros grandes adelante y las filas que se alejan entre los tabiques de
+// tierra, cada vez más chicas y pálidas; al fondo, lejos, la muralla de Xi'an con la torre de flechas de doble techo.
+// Ejército de barro, no puerta roja: distinta de Pekín (Ciudad Prohibida) ──
+{ const barro = '#B6A694', tierra = '#C8B08E';
+  const fila = (base, h, c, n, x0, x1, s) => Array.from({ length: n }, (_, i) => K.guerrero({ x: x0 + (x1 - x0) * i / (n - 1), base, h: h * (1 + ((i * 7) % 3 - 1) * .03), c, seed: s + i, dir: i % 2 ? -1 : 1 }));
+  const tabique = (y, alto, c, s) => K.macizo({ x0: 0, x1: 120, base: y + alto, alto, c, ondas: 9, seed: s });
+  FICHAS["Xi'an"] = {
+    mundo: 'TERRACOTA', nombre: "Xi'an", pais: 'China', color: '#C4B092', paisaje: 'desierto', suelo: 'pueblo', hora: 14, clima: 'sand', horizonte: 'city',
+    monumento: [
+      [K.muro({ x0: 10, x1: 110, y: 62, c: '#D4CAB6', piedra: true, seed: 2 }), K.fachada({ x0: 42, x1: 78, y0: 40, base: 64, c: '#D2C6B0', pisos: [{ tipo: 'ventanas', n: 8 }, { tipo: 'ventanas', n: 8 }, { tipo: 'ventanas', n: 8 }], sombra: .16 }),
+        K.techoTeja({ x0: 40, x1: 80, y: 40, alto: 8, c: '#A8A296', vuelo: 4 }), K.techoTeja({ x0: 46, x1: 74, y: 30, alto: 7, c: '#A8A296', vuelo: 3 })],
+      [...fila(84, 16, luz(barro, .22), 11, 6, 114, 1)],
+      [tabique(80, 8, luz(tierra, .14), 3)],
+      [...fila(98, 24, luz(barro, .1), 7, 10, 110, 20)],
+      [tabique(94, 10, tierra, 4)],
+      [...fila(118, 46, barro, 3, 26, 94, 40)],
+    ],
+    composicion: { tapar: .16, laterales: 1.2 },
+    adornos: ['pino', 'rocaJardin', 'farolPiedra'],
+  };
+}
+
+// ── Guilin: el río Li entre los picos kársticos. Muchas hileras de pináculos redondeados que se aclaran y se azulan hacia atrás, con
+// franjas de niebla entre medio, y en el río calmo la balsa de bambú del pescador con sus cormoranes y el farol. Verde-azulado, con
+// niebla y río: distinta de Ha Long (bahía con junco) y de Krabi (una torre de caliza naranja) ──
+// pico kárstico de Guilin: pan de azúcar de pie ancho (laderas cóncavas que se abren abajo) y cumbre redondeada, todo cubierto de
+// monte; surcos VERTICALES (no estratos: eso es la caliza desnuda de Ha Long y Krabi) y la ladera derecha en sombra
+const conoGuilin = (x, h, w, c, seed, base = 118) => { semillaLocal(seed); const T = K.tonos(c), top = base - h, id = 'gu' + seed;
+  const s = `M${f1(x - w)} ${base} C${f1(x - w * .55)} ${f1(base - h * .12)} ${f1(x - w * .42)} ${f1(top + h * .4)} ${f1(x - w * .26)} ${f1(top + h * .12)} Q${f1(x - w * .12)} ${f1(top - 1)} ${f1(x + w * .04)} ${f1(top)} Q${f1(x + w * .24)} ${f1(top + 1)} ${f1(x + w * .32)} ${f1(top + h * .16)} C${f1(x + w * .44)} ${f1(top + h * .42)} ${f1(x + w * .6)} ${f1(base - h * .14)} ${f1(x + w)} ${base}Z`;
+  let d = P(`M${f1(x + w * .08)} ${f1(top + .4)} Q${f1(x + w * .24)} ${f1(top + 1)} ${f1(x + w * .32)} ${f1(top + h * .16)} C${f1(x + w * .44)} ${f1(top + h * .42)} ${f1(x + w * .6)} ${f1(base - h * .14)} ${f1(x + w)} ${base} L${f1(x + w * .2)} ${base} C${f1(x + w * .2)} ${f1(base - h * .4)} ${f1(x + w * .18)} ${f1(top + h * .3)} ${f1(x + w * .08)} ${f1(top + .4)}Z`, T.som, ' opacity=".45"');
+  for (let i = 0; i < 5; i++) { const xx = x + w * (-.3 + i * .14), y0 = top + h * (.12 + rl() * .12); d += Ln(`M${f1(xx)} ${f1(y0)} q${f1((xx - x) * .3)} ${f1(h * .3)} ${f1((xx - x) * .7)} ${f1(h * (.5 + rl() * .3))}`, i < 2 ? T.luz : T.lin, .7, ' opacity=".5"'); }
+  for (let i = 0; i < 6; i++) { const xx = x - w * .3 + rl() * w * .6, yy = top + h * (.08 + rl() * .5); d += P(`M${f1(xx - 1.6)} ${f1(yy + 1.2)} Q${f1(xx)} ${f1(yy - 1.8)} ${f1(xx + 1.6)} ${f1(yy + 1.2)}Z`, i % 2 ? T.luz : T.som, ' opacity=".45"'); }
+  return { f: P(s, c), d: `<clipPath id="${id}"><path d="${s}"/></clipPath><g clip-path="url(#${id})">${d}</g>`, box: [x - w, top - 1, x + w, base] }; };
+FICHAS['Guilin'] = {
+  mundo: 'RÍO LI', nombre: 'Guilin', pais: 'China', color: '#8EB2B8', paisaje: 'costa', suelo: 'selva', hora: 8.5, clima: 'leaves', horizonte: 'peak',
+  monumento: [
+    [...[[12, 40, 18], [38, 52, 18], [64, 44, 17], [90, 58, 19], [112, 40, 15]].map(([x, h, w], i) => conoGuilin(x, h, w, '#BCCCCA', 50 + i, 108))],
+    [K.nube({ x0: 4, x1: 116, y: 108, h: 7, c: '#ECF0EE', seed: 3, jorobas: 8 })],
+    [...[[24, 64, 22], [56, 80, 22], [84, 56, 20]].map(([x, h, w], i) => conoGuilin(x, h, w, '#9CB8A8', 60 + i))],
+    [conoGuilin(108, 68, 20, '#8CAA98', 70), conoGuilin(6, 48, 18, '#88A694', 71)],
+  ],
+  cAgua: '#A6C6C8',
+  composicion: { tapar: .14, aguaAlto: .9, enAgua: ({ y0 }) => {
+    const wl = y0 + 8, b = K.balsa({ x: 60, y: wl, s: .7 });
+    return { bajo: `<g opacity=".22" transform="translate(0 ${f1(2 * wl)}) scale(1 -1)">${b.f}</g>`, f: b.f, d: b.d + Ln(`M24 ${f1(wl + 2.6)} h12 M80 ${f1(wl + 3.6)} h12 M52 ${f1(wl + 5)} h10`, '#EEF4F4', 1, ' opacity=".9"') }; } },
+  adornos: ['bambu', 'bambuAlto', 'farolPapel'],
+};
+
+// ── Hong Kong: el skyline de Victoria Harbour bajo el verde del Victoria Peak. El IFC con su corona escalonada, la torre del Bank of
+// China de prismas triangulares con las cruces y sus dos mástiles, el Central Plaza con la punta piramidal dorada y, en el agua, el
+// junco de velas rojas (apagadas). Distinta de Shanghái y de Auckland (torre sola y veleros) ──
+{ const ifc = (() => { const c = '#BCC4CE', T = K.tonos(c), x = 30;
+    const s = `M${x - 7} 118 L${x - 7} 26 L${x - 5.6} 26 L${x - 5.6} 18 L${x - 4} 18 L${x - 4} 12 Q${x} 6 ${x + 4} 12 L${x + 4} 18 L${x + 5.6} 18 L${x + 5.6} 26 L${x + 7} 26 L${x + 7} 118Z`;
+    let d = R(x + 2, 12, 5, 106, T.som, ' opacity=".4"'); for (let xx = x - 5.5; xx < x + 6; xx += 2.2) d += Ln(`M${f1(xx)} 28 V116`, T.luz, .5, ' opacity=".7"');
+    d += Ln(`M${x - 4} 13 Q${x} 8 ${x + 4} 13 M${x - 5.6} 19 H${x + 5.6} M${x - 7} 27 H${x + 7}`, T.lin, .6, ' opacity=".7"');
+    return { f: P(s, c), d, box: [x - 7, 6, x + 7, 118] }; })();
+  const boc = (() => { const c = '#A8B2C4', T = K.tonos(c), x = 64; // Bank of China: prismas que terminan en planos inclinados, cruces de acero
+    const s = `M${x - 8} 118 L${x - 8} 58 L${x + 8} 42 L${x + 8} 118Z M${x - 8} 58 L${x - 8} 40 L${x + 3} 26 L${x + 8} 32 L${x + 8} 42Z M${x - 2} 33 L${x + 3} 20 L${x + 6} 28Z`;
+    let d = P(`M${x} 50 L${x + 8} 42 L${x + 8} 118 L${x} 118Z M${x + 3} 26 L${x + 8} 32 L${x + 8} 42 L${x + 3} 44Z`, T.som, ' opacity=".4"');
+    [[58, 80], [80, 102], [102, 118]].forEach(([a, b]) => { d += Ln(`M${x - 8} ${a} L${x + 8} ${b} M${x + 8} ${a} L${x - 8} ${b} M${x - 8} ${b} H${x + 8}`, T.luz, .7, ' opacity=".85"'); });
+    d += Ln(`M${x - 8} 40 L${x + 3} 52 M${x - 2} 33 L${x - 8} 58`, T.luz, .6, ' opacity=".7"') + Ln(`M${x + 1} 22 V8 M${x + 4.6} 26 V14`, T.lin, .6);
+    return { f: P(s, c), d, box: [x - 8, 8, x + 8, 118] }; })();
+  const cplaza = (() => { const c = '#CEC4A4', T = K.tonos(c), x = 92;
+    const s = `M${x - 6} 118 L${x - 6} 36 L${x} 26 L${x + 6} 36 L${x + 6} 118Z`;
+    let d = R(x + 1.6, 36, 4.4, 82, T.som, ' opacity=".4"') + P(`M${x - 6} 36 L${x} 26 L${x + 6} 36Z`, '#C2AA6E', ' opacity=".7"') + Ln(`M${x} 26 V14`, T.lin, .6);
+    for (let y = 40; y < 116; y += 3) d += Ln(`M${x - 5.6} ${y} H${x + 5.6}`, T.lin, .4, ' opacity=".45"');
+    return { f: P(s, c), d, box: [x - 6, 14, x + 6, 118] }; })();
+  const fondo = [[4, 14, 60], [14, 22, 50], [38, 50, 54], [46, 56, 66], [74, 84, 48], [100, 110, 56], [108, 118, 64]].map(([x0, x1, y0], i) => K.fachada({ x0, x1, y0, c: ['#CED2DA', '#C6CCD6', '#D2D4DA'][i % 3], pisos: Array.from({ length: Math.round((118 - y0) / 6) }, () => ({ tipo: 'ventanas', n: Math.round((x1 - x0) / 3) })), sombra: .2, cornisa: false }));
+  FICHAS['Hong Kong'] = {
+    mundo: 'PUERTO', nombre: 'Hong Kong', pais: 'China', color: '#A2B0C4', paisaje: 'costa', suelo: 'ciudad', hora: 16.5, clima: 'bubbles', horizonte: 'city',
+    monumento: [
+      [K.macizo({ x0: 0, x1: 120, alto: 108, c: '#A2B4A2', ondas: 3, seed: 12 })],
+      [...fondo],
+      [ifc, boc, cplaza],
+    ],
+    cAgua: '#9EB6C4',
+    composicion: { tapar: .14, aguaAlto: .85, enAgua: ({ y0 }) => {
+      const wl = y0 + 9, j = K.junco({ x: 52, y: wl, s: .6, c: '#7A5E52', vela: '#BC7A68' });
+      return { bajo: `<g opacity=".22" transform="translate(0 ${f1(2 * wl)}) scale(1 -1)">${j.f}</g>`, f: j.f, d: j.d + Ln(`M18 ${f1(wl + 2.4)} h12 M78 ${f1(wl + 3.4)} h12 M92 ${f1(wl + 1.6)} h8`, '#EAF2F4', 1, ' opacity=".9"') }; } },
+    adornos: ['arbolUrbano', 'taxi', 'farolModerno'],
   };
 }

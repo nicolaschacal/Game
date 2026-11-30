@@ -53,14 +53,14 @@ def puerto_libre(p):
 
 def ciudades_por_defecto():
     src = open(os.path.join(RAIZ, 'paper-voyager/fichas-ciudades.js'), encoding='utf8').read()
-    return list(dict.fromkeys(['San Francisco'] + re.findall(r"FICHAS\['([^']+)'\]\s*=", src)))
+    return list(dict.fromkeys(['San Francisco'] + [a or b for a, b in re.findall(r"FICHAS\[(?:'([^']+)'|\"([^\"]+)\")\]\s*=", src)]))
 
 
 def todas():
     src = open(os.path.join(RAIZ, 'paper-voyager/destinos.js'), encoding='utf8').read()
     tabla = src[src.index('const TABLA = ['):]
     tabla = tabla[:tabla.index('\n];')]
-    return [m.group(1) or m.group(2) for m in re.finditer(r"^\s*(?:\['[^']*', '([^']+)'|fila\(FICHAS\['([^']+)'\]\))", tabla, re.M)]
+    return [m.group(1) or m.group(2) or m.group(3) for m in re.finditer(r"^\s*(?:\['[^']*', '([^']+)'|fila\(FICHAS\['([^']+)'\]\)|fila\(FICHAS\[\"([^\"]+)\"\]\))", tabla, re.M)]
 
 
 # ── en la página: pinta el monumento / las lomas de un color plano (misma silueta, mismo alfa) o los esconde ──

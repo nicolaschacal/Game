@@ -42,6 +42,10 @@ const GEO = [
   [34.06, -4.97, 'af'], [31.10, -4.01, 'af', 1], // 75 Fez (Chouara), 76 Merzouga (Erg Chebbi, remota)
   [-36.85, 174.76, 'oc'], [-45.03, 168.66, 'oc'], // 77 Auckland, 78 Queenstown
   [-25.69, -54.44, 'am'], [50.09, 14.41, 'eu'], [48.21, 16.40, 'eu'], // 79 Iguazú (Garganta del Diablo), 80 Praga, 81 Viena
+  [-12.05, -77.03, 'am'], [-13.52, -71.98, 'am'], // 82 Lima, 83 Cusco
+  [-41.13, -71.31, 'am'], [-50.34, -72.27, 'am', 1], // 84 Bariloche, 85 El Calafate (Perito Moreno, remota como Ushuaia)
+  [38.89, -77.04, 'am'], [43.08, -79.07, 'am'], [20.21, -87.43, 'am'], // 86 Washington, 87 Niágara, 88 Tulum
+  [34.34, 108.94, 'as'], [25.27, 110.29, 'as'], [22.29, 114.16, 'as'], // 89 Xi'an, 90 Guilin, 91 Hong Kong
 ];
 if (GEO.length !== NW) console.warn('viaje.js: GEO no coincide con DESTINOS', GEO.length, NW);
 export const regionOf = i => GEO[i]?.[2] || 'eu';
@@ -174,6 +178,10 @@ export const ROUTES = [
   // El clásico en tren por Europa central: Berlín → Praga → Viena → Budapest
   { id: 'centroeuropa', name: 'route.centroeuropa', cities: ['Berlín', 'Praga', 'Viena', 'Budapest'] },
   { id: 'sudamerica', name: 'route.sudamerica', cities: ['Río de Janeiro', 'Iguazú', 'Buenos Aires'] },
+  // Tanda 5: el camino inca desde la costa, la Patagonia de norte a sur y el mundo maya de la meseta al Caribe
+  { id: 'inca', name: 'route.inca', cities: ['Lima', 'Cusco', 'Machu Picchu'] },
+  { id: 'patagonia', name: 'route.patagonia', cities: ['Buenos Aires', 'Bariloche', 'El Calafate', 'Ushuaia'] },
+  { id: 'maya', name: 'route.maya', cities: ['Ciudad de México', 'Chichén Itzá', 'Tulum'] },
 ].map(r => ({ ...r, cities: r.cities.map(n => IDX[n]) })).filter(r => r.cities.every(c => c != null));
 // PROVISORIO: el premio de cada ruta son monedas: 150 por ciudad. El dueño definirá trajes/souvenirs exclusivos después (agregar acá, p. ej. { coins, suit, souvenir }).
 export const ROUTE_REWARDS = Object.fromEntries(ROUTES.map(r => [r.id, { coins: 150 * r.cities.length }]));

@@ -4,6 +4,8 @@
 Uso:
   python3 scripts/pines-mapa.py                 # chequeo: pares de pines a menos de --min unidades y vecinos con el orden N/S/E/O al revés
   python3 scripts/pines-mapa.py --min 50        # (por defecto 50; ver abajo)
+  python3 scripts/pines-mapa.py --mar          # además lista los pines cuyo centro cae en el mar (fuera de `land`) y la tierra más cercana
+                                                # de su mismo pedazo de tierra (las islas chicas que no están en el dibujo se dejan)
   python3 scripts/pines-mapa.py --reacomodar    # recalcula TODOS los pines y los escribe en world-map.json (necesita scipy)
 
 Escala: en el teléfono (390×844) el mapa se dibuja a ~0.8 px por unidad y el pin mide 28 px × 1.2 = ~34 px (los pines no crecen
@@ -37,7 +39,7 @@ def datos():
     src = open(os.path.join(RAIZ, 'paper-voyager/destinos.js'), encoding='utf8').read()
     t = src[src.index('const TABLA = ['):]
     t = t[:t.index('\n];')]
-    nombres = [m.group(1) or m.group(2) for m in re.finditer(r"^\s*(?:\['[^']*', '([^']+)'|fila\(FICHAS\['([^']+)'\]\))", t, re.M)]
+    nombres = [m.group(1) or m.group(2) or m.group(3) for m in re.finditer(r"^\s*(?:\['[^']*', '([^']+)'|fila\(FICHAS\['([^']+)'\]\)|fila\(FICHAS\[\"([^\"]+)\"\]\))", t, re.M)]
     v = open(os.path.join(RAIZ, 'paper-voyager/viaje.js'), encoding='utf8').read()
     g = v[v.index('const GEO = ['):]
     g = g[:g.index('\n];')]
@@ -94,6 +96,53 @@ def mar(land, W, H):
             ImageDraw.Draw(capa).polygon(xy, fill=1)
             m = ImageChops.logical_xor(m, capa)
     return distance_transform_edt(~np.asarray(m, bool))
+
+
+def tierra(land, W, H):
+    """Máscara booleana (H×W) de la tierra del dibujo (par-impar: los lagos quedan como agua)."""
+    import numpy as np
+    from PIL import Image, ImageChops, ImageDraw
+    m = Image.new('1', (W, H), 0)
+    for anillo in re.findall(r'M([^MZ]+)Z?', land):
+        xy = [tuple(map(float, q.split(','))) for q in re.split(r'L', anillo.strip()) if q.strip()]
+        if len(xy) > 2:
+            capa = Image.new('1', (W, H), 0)
+            ImageDraw.Draw(capa).polygon(xy, fill=1)
+            m = ImageChops.logical_xor(m, capa)
+    return np.asarray(m, bool)
+
+
+def en_el_mar(nombres, pts, mapa, T=None, adentro=3):
+    """Lista los pines cuyo centro cae en el mar (fuera del polígono `land`) y, para cada uno, el punto de tierra más cercano metido
+    `adentro` unidades: el movimiento mínimo para que el centro quede sobre tierra. Con T (ubicaciones reales), la tierra buscada es la
+    del MISMO pedazo de tierra donde está la ciudad de verdad (si no, Hoi An terminaría en Filipinas). Las islas chicas que no están en
+    el dibujo (Isla de Pascua, Phi Phi, Zanzíbar…) también aparecen: esas se dejan donde están."""
+    import numpy as np
+    from scipy.ndimage import distance_transform_edt, label
+    W, H = mapa['W'], mapa['H']
+    m = tierra(mapa['land'], W, H)
+    d_mar, (iy, ix) = distance_transform_edt(~m, return_indices=True)  # en el mar: distancia e índice de la tierra más cercana
+    d_tie = distance_transform_edt(m)                                    # en tierra: cuánto adentro está cada punto
+    comp, _ = label(m)
+    ys, xs = np.nonzero(d_tie >= adentro)
+    fuera = []
+    for i, (x, y) in enumerate(pts):
+        xi, yi = int(round(x)) % W, min(H - 1, max(0, int(round(y))))
+        if m[yi, xi]:
+            continue
+        if T is not None:  # pedazo de tierra de la ciudad real
+            rx, ry = int(round(T[i][0])) % W, min(H - 1, max(0, int(round(T[i][1]))))
+            c = comp[ry, rx] if m[ry, rx] else comp[iy[ry, rx], ix[ry, rx]]
+        else:
+            c = comp[iy[yi, xi], ix[yi, xi]]
+        sel = comp[ys, xs] == c
+        if sel.any():
+            k = np.argmin((xs[sel] - x) ** 2 + (ys[sel] - y) ** 2)
+            best = [float(xs[sel][k]), float(ys[sel][k])]
+        else:
+            best = [float(ix[yi, xi]), float(iy[yi, xi])]
+        fuera.append((i, nombres[i], [x, y], round(float(d_mar[yi, xi]), 1), best))
+    return fuera
 
 
 def reacomodar(T, W, H, land, dmin=52, cos=.71, razon=RAZON, vecino0=100, kmar=2):
@@ -207,8 +256,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--min', type=float, default=50)
     ap.add_argument('--reacomodar', action='store_true')
+    ap.add_argument('--mar', action='store_true', help='lista los pines cuyo centro cae en el mar y el punto de tierra más cercano')
     a = ap.parse_args()
     nombres, T, mapa = datos()
+    if a.mar:
+        fuera = en_el_mar(nombres, mapa['pts'], mapa, T)
+        print(f"Pines con el centro en el mar: {len(fuera)}")
+        for i, n, p, d, q in fuera:
+            print(f"  {i:2d} {n:<20s} {p} a {d:4.1f} de la costa · tierra más cercana (de su pedazo de tierra) {q} · mover {math.hypot(q[0] - p[0], q[1] - p[1]):.1f}")
+        print()
     if a.reacomodar:
         mapa['pts'] = reacomodar(T, mapa['W'], mapa['H'], mapa['land'])
         txt = json.dumps(mapa, ensure_ascii=False, separators=(',', ':'))

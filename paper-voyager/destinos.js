@@ -354,6 +354,17 @@ const TABLA = [
   fila(FICHAS['Iguazú']), // 79 · ficha + kit: la Garganta del Diablo
   fila(FICHAS['Praga']), // 80 · ficha + kit: el Puente de Carlos y el Castillo
   fila(FICHAS['Viena']), // 81 · ficha + kit: la Riesenrad del Prater
+  // ── Tanda 5 (índices 82–91): América y Asia; activan las rutas inca, patagonia, este, maya y china ──
+  fila(FICHAS['Lima']), // 82 · ficha + kit: la Catedral y los balcones de madera del Palacio Arzobispal
+  fila(FICHAS['Cusco']), // 83 · ficha + kit: la Iglesia de la Compañía, el caserío de tejas y el muro inca
+  fila(FICHAS['Bariloche']), // 84 · ficha + kit: el Centro Cívico sobre el Nahuel Huapi y el cerro Catedral
+  fila(FICHAS['El Calafate']), // 85 · ficha + kit: el glaciar Perito Moreno y los témpanos
+  fila(FICHAS['Washington']), // 86 · ficha + kit: el Monumento a Washington, su reflejo y el Capitolio
+  fila(FICHAS['Niágara']), // 87 · ficha + kit: las cataratas Horseshoe y el Maid of the Mist
+  fila(FICHAS['Tulum']), // 88 · ficha + kit: El Castillo sobre el acantilado y el Caribe
+  fila(FICHAS["Xi'an"]), // 89 · ficha + kit: los Guerreros de terracota y la muralla
+  fila(FICHAS['Guilin']), // 90 · ficha + kit: los picos kársticos del río Li y la balsa de bambú
+  fila(FICHAS['Hong Kong']), // 91 · ficha + kit: el skyline de Victoria Harbour y el junco de velas rojas
 ];
 // El último campo es el bioma y, opcionalmente, extras: 'europa cabina' (reemplaza el adorno chico), 'oriente farolPiedra' (reemplaza el farol), '!cerezo' (reemplaza el árbol grande)
 // Escala opcional del monumento en el fondo (1 = 8.5 unidades de lado), anclada a la base
