@@ -1,7 +1,7 @@
 name: Android release (AAB)
 
 # Compila el .aab firmado para Google Play. Se lanza a mano desde la pestaña Actions.
-# Necesita los secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+# Necesita dos secrets: ANDROID_KEYSTORE_BASE64 (el .jks en base64) y ANDROID_KEYSTORE_PASSWORD. Alias: upload (misma contraseña).
 on:
   workflow_dispatch:
     inputs:
@@ -50,8 +50,8 @@ jobs:
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: upload
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon
