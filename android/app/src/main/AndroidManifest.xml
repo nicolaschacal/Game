@@ -22,8 +22,8 @@
             </intent-filter>
         </activity>
 
-        <!-- AdMob: ID de aplicación. El de abajo es el de PRUEBA de Google; cambiar por el real (ca-app-pub-XXXX~YYYY) antes de publicar -->
-        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713" />
+        <!-- AdMob: ID de aplicación real (Paper Voyager · Android) -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-5234060487291612~4628391473" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

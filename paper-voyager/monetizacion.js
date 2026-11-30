@@ -10,37 +10,37 @@
 //  · INTERSTICIAL → al perder, cada 3 partidas (nunca antes de 90 s de la anterior).
 //  · RECOMPENSADO → revivir gratis, duplicar monedas al perder, abrir un cofre extra.
 // Compras (RevenueCat). No hay suscripciones: sólo compras únicas y monedas.
-//  · "starter"      → pack de inicio, no consumible (entitlement "pack_inicio"): personaje, traje, pasaporte, monedas, stickers, potenciadores.
-//  · "temporada"    → pack del mes, no consumible: producto pv_temporada_AAAA_MM (ver temporadas.js). Se detecta por el id del producto.
-//  · "$rc_lifetime" → sin anuncios para siempre, no consumible (entitlement "sin_anuncios"): sin banner ni intersticiales,
+//  · "starter"      → pack de inicio, no consumible (entitlement "starter_pack"): personaje, traje, pasaporte, monedas, stickers, potenciadores.
+//  · "season"    → pack del mes, no consumible: producto pv_season_YYYY_MM (ver temporadas.js). Se detecta por el id del producto.
+//  · "$rc_lifetime" → sin anuncios para siempre, no consumible (entitlement "no_ads"): sin banner ni intersticiales,
 //                     y los premios de los videos (revivir, vidas, duplicar) se reciben directo, sin ver el video.
-//  · "monedas_s/m/l"→ monedas, consumibles: se entregan al confirmar la compra (nunca al restaurar).
+//  · "coins_s/m/l"→ monedas, consumibles: se entregan al confirmar la compra (nunca al restaurar).
 
 import { t as tt } from './i18n.js';
 import { keyOf, currentKey } from './temporadas.js';
 export const CONFIG = {
   // IDs de prueba oficiales de Google (sirven en desarrollo sin cuenta). Cambiar por los reales antes de publicar.
   admob: {
-    android: { banner: 'ca-app-pub-3940256099942544/6300978111', interstitial: 'ca-app-pub-3940256099942544/1033173712', rewarded: 'ca-app-pub-3940256099942544/5224354917' },
-    ios: { banner: 'ca-app-pub-3940256099942544/2934735716', interstitial: 'ca-app-pub-3940256099942544/4411468910', rewarded: 'ca-app-pub-3940256099942544/1712485313' },
+    android: { banner: 'ca-app-pub-5234060487291612/7768338943', interstitial: 'ca-app-pub-5234060487291612/4380979468', rewarded: 'ca-app-pub-5234060487291612/2604863361' },
+    ios: { banner: 'ca-app-pub-5234060487291612/7576767255', interstitial: 'ca-app-pub-5234060487291612/9250162763', rewarded: 'ca-app-pub-5234060487291612/6263685587' },
     testing: true, // false para producción
   },
   revenuecat: {
     // Clave de prueba (Test Store). Para producción: una clave pública por plataforma (goog_… / appl_…) desde el panel de RevenueCat.
     apiKey: { test: 'test_PGIWIvBmdBFGIAlJEzBdlmjrEZW', android: 'goog_XXXXXXXXXXXXXXXXXXXXXXXX', ios: 'appl_XXXXXXXXXXXXXXXXXXXXXXXX' },
     usarClaveDePrueba: true,       // true mientras se prueba con el Test Store; false al publicar
-    entNoAds: 'sin_anuncios', entStarter: 'pack_inicio',
+    entNoAds: 'no_ads', entStarter: 'starter_pack',
     // Identificadores de los paquetes dentro de la offering "default" (se arman en el panel de RevenueCat). El precio es orientativo (web).
     paquetes: [
-      // Pack de inicio: compra única (paquete personalizado «starter», entitlement pack_inicio). Se entrega una sola vez.
+      // Pack de inicio: compra única (paquete personalizado «starter», entitlement starter_pack). Se entrega una sola vez.
       { id: 'starter', tipo: 'starter', nombre: tt('pack.starter'), desc: tt('pack.starter.desc'), precio: 'US$ 2,99' },
-      // Pack de temporada: paquete personalizado «temporada» → producto del mes (pv_temporada_AAAA_MM)
-      { id: 'temporada', tipo: 'season', nombre: tt('pack.season'), desc: tt('pack.season.desc'), precio: 'US$ 4,99' },
+      // Pack de temporada: paquete personalizado «season» → producto del mes (pv_season_YYYY_MM)
+      { id: 'season', tipo: 'season', nombre: tt('pack.season'), desc: tt('pack.season.desc'), precio: 'US$ 4,99' },
       { id: '$rc_lifetime', tipo: 'noads', nombre: tt('pack.noads'), desc: tt('pack.noads.desc'), precio: 'US$ 3,99' },
       // Monedas (consumibles; paquetes personalizados en la offering)
-      { id: 'monedas_s', tipo: 'coins', n: 1200, precio: 'US$ 0,99' },
-      { id: 'monedas_m', tipo: 'coins', n: 4000, precio: 'US$ 2,99', destacado: true },
-      { id: 'monedas_l', tipo: 'coins', n: 10000, precio: 'US$ 5,99' },
+      { id: 'coins_s', tipo: 'coins', n: 1200, precio: 'US$ 0,99' },
+      { id: 'coins_m', tipo: 'coins', n: 4000, precio: 'US$ 2,99', destacado: true },
+      { id: 'coins_l', tipo: 'coins', n: 10000, precio: 'US$ 5,99' },
     ],
   },
   intersticialCada: 3, intersticialMinSeg: 90,
@@ -140,7 +140,7 @@ const avisarMonedas = new Set(); // callbacks al comprar monedas (consumibles)
 function setEstado(na, st = starter, tp = temps) { const antes = noAds + '|' + starter + '|' + temps.join(); noAds = !!na; starter = !!st; temps = [...new Set(tp)]; pro = noAds;
   localStorage.setItem('pv.starter', starter ? '1' : '0'); localStorage.setItem(KEY, noAds ? '1' : '0'); localStorage.setItem('pv.seasons', JSON.stringify(temps)); localStorage.removeItem('pv.pro');
   if (pro) document.getElementById('adBanner')?.classList.remove('on'); if (antes !== noAds + '|' + starter + '|' + temps.join()) avisar.forEach(f => f(pro)); }
-// Temporadas compradas = productos no consumibles pv_temporada_AAAA_MM que figuran en el historial del cliente
+// Temporadas compradas = productos no consumibles pv_season_YYYY_MM que figuran en el historial del cliente
 const tempsDe = info => [...(info?.allPurchasedProductIdentifiers || []), ...(info?.nonSubscriptionTransactions || []).map(t => t.productIdentifier)].map(keyOf).filter(Boolean);
 const setDesde = info => { const a = info?.entitlements?.active || {}; setEstado(!!a[CONFIG.revenuecat.entNoAds], !!a[CONFIG.revenuecat.entStarter] || starter, [...temps, ...tempsDe(info)]); };
 let offering = null; // offering actual (con precios reales de la tienda)
@@ -153,7 +153,7 @@ export const Iap = {
   get starter() { return starter; },    // compró el pack de inicio
   get temporadas() { return temps; },   // claves AAAA_MM de los packs de temporada comprados
   // Temporada a la venta: la del producto que tiene la offering (si cargó); si no, la del mes actual
-  get temporada() { return keyOf(paquete('temporada')?.product?.identifier) || currentKey(); },
+  get temporada() { return keyOf(paquete('season')?.product?.identifier) || currentKey(); },
   tiene(id) { const p = CONFIG.revenuecat.paquetes.find(x => x.id === id); return p?.tipo === 'starter' ? starter : p?.tipo === 'season' ? temps.includes(Iap.temporada) : p?.tipo === 'noads' ? noAds : false; },
   onCambio(f) { avisar.add(f); },
   onMonedas(f) { avisarMonedas.add(f); },
