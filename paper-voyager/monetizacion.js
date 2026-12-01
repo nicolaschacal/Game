@@ -27,8 +27,8 @@ export const CONFIG = {
   },
   revenuecat: {
     // Clave de prueba (Test Store). Para producción: una clave pública por plataforma (goog_… / appl_…) desde el panel de RevenueCat.
-    apiKey: { test: 'test_PGIWIvBmdBFGIAlJEzBdlmjrEZW', android: 'goog_XXXXXXXXXXXXXXXXXXXXXXXX', ios: 'appl_XXXXXXXXXXXXXXXXXXXXXXXX' },
-    usarClaveDePrueba: true,       // true mientras se prueba con el Test Store; false al publicar
+    apiKey: { test: 'test_PGIWIvBmdBFGIAlJEzBdlmjrEZW', android: 'goog_GzNLMrXEdMcocrogtyuSWuQCWAs', ios: 'appl_XXXXXXXXXXXXXXXXXXXXXXXX' },
+    usarClaveDePrueba: false,      // true sólo para probar con el Test Store (nunca en un build para Play/App Store)
     entNoAds: 'no_ads', entStarter: 'starter_pack',
     // Identificadores de los paquetes dentro de la offering "default" (se arman en el panel de RevenueCat). El precio es orientativo (web).
     paquetes: [
@@ -162,6 +162,7 @@ export const Iap = {
     const P = plugin('Purchases'); if (!nativo() || !P) return;
     try {
       const rc = CONFIG.revenuecat, apiKey = rc.usarClaveDePrueba ? rc.apiKey.test : rc.apiKey[plataforma()];
+      if (!apiKey || apiKey.includes('XXXX')) { console.warn('RevenueCat: falta la clave pública de esta plataforma'); return; }
       await P.setLogLevel({ level: rc.usarClaveDePrueba ? 'DEBUG' : 'WARN' });
       await P.configure({ apiKey }); // sin appUserID: RevenueCat genera un id anónimo y lo guarda en el dispositivo
       await P.addCustomerInfoUpdateListener(({ customerInfo }) => setDesde(customerInfo));
