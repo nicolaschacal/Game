@@ -780,7 +780,7 @@ document.querySelectorAll('feImage.pvNz').forEach(e=>{e.setAttribute('href',u);e
  <button class="link" id="howTo" style="margin-top:8px">? <span data-i18n="pause.how">CÓMO SE JUEGA</span></button>
  <div class="row2"><button class="btn sm plain" id="mute2">♪ SONIDO</button><button class="btn sm plain" id="quit" style="flex:1">⌂ <span data-i18n="pause.quit">SALIR</span></button></div><div class="pnote" data-i18n="pause.note">Si salís, perdés las monedas de esta ronda</div></div></div>
 <script type="module">
-import { mountScene, runnerLaneAtScreen, updateRunnerTile, runnerPulse, runnerStats, drawBreakdown, runnerHideItems, moverLane, driftSwoosh, driftOff, markDecoys, setGroundColor, setHour, freezeMovers, renderPolicy, setWeather, qualityInfo } from './paper-voyager/scene3d.js';
+import { mountScene, runnerLaneAtScreen, updateRunnerTile, runnerPulse, runnerStats, drawBreakdown, runnerHideItems, moverLane, driftSwoosh, driftOff, markDecoys, setGroundColor, setHour, freezeMovers, renderPolicy, setWeather, qualityInfo, holdTextures } from './paper-voyager/scene3d.js';
 import { lluviaAhora, climaEstado, alternarClima, refrescarSiHaceFalta, horaFija } from './paper-voyager/clima.js';
 import { BOAT, BALLOON, TRAIN, ROCK, STUMP, REEF, FIN, BARREL, COIN, PEARL, AIRPORT, JET, PLANE, PEAK, CLOUD, STORM, STAR, BARRIER, CRATE, GEM, CART, SKINS, thumbOf, LEGACY_PRICES, LANDMARKS, artFor, DOUBLE, SHIELD, CHEST, ANCHOR, BALLAST, NEEDLEKEY, COMPASS } from './paper-voyager/runner-art.js';
 import { Ads, Iap } from './paper-voyager/monetizacion.js';
@@ -1208,7 +1208,7 @@ function onCoinMiss(id){const c=coins.find(x=>x.id===id);if(c?.prize||c?.side)re
 // ── Fin de partida y paso de mundo ──
 let ended=false;
 // el 3D no se dibuja tras un panel opaco y va a 30 fps en inicio y pausa (menos GPU = menos calor)
-renderPolicy(()=>document.body.classList.contains('pnlopen')||document.body.classList.contains('pvh-on')?0:(menuOpen||paused)?30:60);
+renderPolicy(()=>(menuOpen&&document.getElementById('splash'))?0:document.body.classList.contains('pnlopen')||document.body.classList.contains('pvh-on')?0:(menuOpen||paused)?30:60);
 function endGame(title,reason){if(ended)return;ended=true;if(lifeTaken){lifeTaken=false;reason+=' · '+t(Vidas.n>1?'lives.lost':Vidas.n===1?'lives.lostOne':'lives.lostLast',{n:Vidas.n});}
  if(route){route=null;RT=null;store.set('route',null);drawRouteBar();reason+=' · '+t('route.lostToast');} // perder una partida cancela la ruta (sin premio de ruta)
  runner.gameOver=true;runner.hitPause=999;Music.mode='menu';Music.sync();const lost=coinCount-banked,keep=Math.floor(lost/2); // sin llegar te quedás con la mitad de las monedas; los cofres ya quedaron guardados
@@ -1868,7 +1868,8 @@ async function bakeGrain(src,w,h,blk=1,amp=17){try{const im=new Image();im.src=s
   p[i]=Math.max(0,Math.min(255,(L+(r-L)*1.12)*1.03+n));p[i+1]=Math.max(0,Math.min(255,(L+(g-L)*1.12)*1.03+n));p[i+2]=Math.max(0,Math.min(255,(L+(b-L)*1.12)*1.03+n));}
  x.putImageData(d,0,0);return c.toDataURL('image/png');}catch(e){return src;}}
 const svgURL=sv=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv);
-async function firstRunIntro(launch=false){introOn=true; // launch: pantalla de bienvenida al abrir la app (jugador que ya eligió viajero) → al tocar, al inicio
+let introShown=()=>{};
+async function firstRunIntro(launch=false){introOn=true;holdTextures(new Promise(r=>{introShown=r;})); // launch: pantalla de bienvenida al abrir la app (jugador que ya eligió viajero) → al tocar, al inicio
 const it=$('intro'),sp=$('splash');
  let P=null,S=null;try{[P,S]=await Promise.all([import('./paper-voyager/paper.js'),import('./paper-voyager/scene3d.js')]);}catch(e){console.warn(e);}
  const ri=(k,w,h,c,sd,sn)=>{try{return S.ridgeURL(k,w,h,c,sd,sn);}catch{return '';}},th=id=>{try{return P.artThumb(id);}catch{return '';}},NIL=art.HERO.wave||art.HERO.idle;
@@ -1887,7 +1888,7 @@ const it=$('intro'),sp=$('splash');
  const slot=it.querySelector('.inl');let fi=1;const put=()=>{slot.innerHTML=uniqIds(NIL[fi%NIL.length]).replace('<svg','<svg x="0" y="0" width="120" height="120" overflow="visible"');};put();
  const wv=setInterval(()=>{if(!it.isConnected){clearInterval(wv);return;}fi++;put();},130);
  await Promise.all([...it.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
- it.style.display='block';document.body.classList.add('pickstart');let done=false;
+ it.style.display='block';document.body.classList.add('pickstart');introShown();let done=false;
  const go=()=>{if(done)return;done=true;try{audio();SFX.tap();}catch(e){}it.classList.add('out');setTimeout(()=>{it.remove();},380);
   setTimeout(()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),520);introOn=false;document.body.classList.remove('pickstart');if(launch){drawHome();return;}startPick=true;document.body.classList.add('pickstart');
    // Nilo da la bienvenida y explica el juego; termina pidiendo elegir el punto de partida (Berlín ya viene marcado)

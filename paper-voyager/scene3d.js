@@ -45,6 +45,10 @@ function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Ma
 
 // SVG procedural → recorte de papel (borde crema)
 const texCache = new Map();
+// Arranque en frío: el recorte de papel de cada sprite (borde + grano, píxel por píxel) espera a que la pantalla de bienvenida esté visible,
+// así no compite con ella; se hornea mientras el jugador mira la bienvenida. Fuera del arranque, la puerta está abierta.
+let texGate = Promise.resolve();
+export function holdTextures(p) { texGate = Promise.race([p, new Promise(r => setTimeout(r, 12000))]); }
 // Máscara de emisión: deja encendidos sólo los píxeles amarillos del dibujo (el puntito del farol)
 function dotMask(t) {
   const src = t.image, w = src.width || 256, h = src.height || 256, c = canvas(w); c.height = h;
@@ -62,7 +66,7 @@ function paperTexture(svg) {
   // los SVG del elenco ya traen xmlns (y algunos width/height): se quitan antes de agregarlos, porque un atributo repetido invalida el SVG y Safari/Chrome no lo dibujan (el héroe quedaba invisible en la carrera)
   const s = svg.replace(/<svg\b([^>]*)>/, (m, at) => '<svg xmlns="http://www.w3.org/2000/svg" width="' + S + '" height="' + S + '"' + at.replace(/\s(xmlns|width|height)=("[^"]*"|'[^']*')/g, '') + '>');
   const img = new Image();
-  img.onload = () => {
+  img.onload = () => texGate.then(() => {
     const base = canvas(S), b = base.getContext('2d');
     b.drawImage(img, M, M, S - 2 * M, S - 2 * M);
     const o = c.getContext('2d'), r = 3;
@@ -80,7 +84,7 @@ function paperTexture(svg) {
       o.putImageData(id, 0, 0);
     }
     t.needsUpdate = true; t.userData.ok = true;
-  };
+  });
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
   return t;
 }
