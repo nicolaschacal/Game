@@ -37,9 +37,11 @@ html:lang(ko) body{word-break:keep-all;overflow-wrap:anywhere}
 /* GUI de papel recortado: piezas crema, borde de tinta grueso, sombra dura, botones con volumen */
 :root{--tk:polygon(4px 0.6px,30% 0,63% 0.8px,calc(100% - 4px) 0,100% 4px,100% 34%,calc(100% - 5px) 50%,100% 66%,calc(100% - 0.6px) calc(100% - 4px),calc(100% - 4px) 100%,58% calc(100% - 0.7px),26% 100%,4px calc(100% - 0.5px),0 calc(100% - 4px),0 66%,5px 50%,0.6px 34%,0 4px);color-scheme:dark;--ink:#1B1730;--cream:#FFF4DC;--paper:#F1E3C2;--gold:#F2B937;--goldD:#C98A1E;--red:#E8452C;--redD:#A92E1B;--green:#5DB84F;--greenD:#3A8A30;--mute:#8a8069;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:Nunito,system-ui,sans-serif;color:var(--cream);touch-action:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--paper);font-family:Nunito,system-ui,sans-serif;color:var(--cream);touch-action:none}
 button{font:inherit;color:inherit;padding:0;margin:0;cursor:pointer}
-#stage{position:fixed;inset:0;overflow:hidden;background:var(--ink)}
+#stage{position:fixed;inset:0;overflow:hidden;background:var(--paper)} /* papel, no tinta: lo que asome antes del primer cuadro no oscurece el inicio */
+#curtain{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:0;transition:opacity .2s ease-out;background-color:#E7D5AE;background-image:var(--nz);background-size:160px;background-blend-mode:multiply} /* telón de papel entre rondas/destinos (sin recargar) */
+#curtain.on{opacity:1;pointer-events:auto;transition:opacity .14s ease-in}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #stage:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--grain);opacity:.14;mix-blend-mode:multiply}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 55%,#0000 55%,#1b173066 100%)}
@@ -353,7 +355,6 @@ body.pnlopen #wx{visibility:hidden}body.pnlopen .wxp,body.pnlopen #wx *{animatio
 .panel.pva{animation:gpPanelIn .22s ease-out}
 @keyframes gpPanelIn{0%{transform:translateY(14px);opacity:0}}
 .pva-det,.pva-cfg{bottom:var(--navH)}
-body.pnlswap .panel,body.pnlswap .panel.pva{animation:none}
 #menu.pnl>:not(#mNav){visibility:hidden}
 #menu.pnl{pointer-events:none}#menu.pnl #mNav{pointer-events:auto} /* con un panel abierto, el inicio no intercepta toques; sólo la barra */#menu.pnl:before{display:none}
 body.pnlopen #mapPanel .dcard{bottom:14px}
@@ -781,7 +782,7 @@ document.querySelectorAll('feImage.pvNz').forEach(e=>{e.setAttribute('href',u);e
  <button class="link" id="howTo" style="margin-top:8px">? <span data-i18n="pause.how">CÓMO SE JUEGA</span></button>
  <div class="row2"><button class="btn sm plain" id="mute2">♪ SONIDO</button><button class="btn sm plain" id="quit" style="flex:1">⌂ <span data-i18n="pause.quit">SALIR</span></button></div><div class="pnote" data-i18n="pause.note">Si salís, perdés las monedas de esta ronda</div></div></div>
 <script type="module">
-import { mountScene, runnerLaneAtScreen, updateRunnerTile, runnerPulse, runnerStats, drawBreakdown, runnerHideItems, moverLane, driftSwoosh, driftOff, markDecoys, setGroundColor, setHour, freezeMovers, renderPolicy, setWeather, qualityInfo, holdTextures } from './paper-voyager/scene3d.js';
+import { mountScene, runnerLaneAtScreen, updateRunnerTile, runnerPulse, runnerStats, drawBreakdown, runnerHideItems, moverLane, driftSwoosh, driftOff, markDecoys, setGroundColor, setHour, freezeMovers, renderPolicy, setWeather, qualityInfo, holdTextures, resetRunnerWorld, sceneReady } from './paper-voyager/scene3d.js';
 import { lluviaAhora, climaEstado, alternarClima, refrescarSiHaceFalta, horaFija } from './paper-voyager/clima.js';
 import { BOAT, BALLOON, TRAIN, ROCK, STUMP, REEF, FIN, BARREL, COIN, PEARL, AIRPORT, JET, PLANE, PEAK, CLOUD, STORM, STAR, BARRIER, CRATE, GEM, CART, SKINS, thumbOf, LEGACY_PRICES, LANDMARKS, artFor, DOUBLE, SHIELD, CHEST, ANCHOR, BALLAST, NEEDLEKEY, COMPASS } from './paper-voyager/runner-art.js';
 import { Ads, Iap } from './paper-voyager/monetizacion.js';
@@ -798,21 +799,172 @@ const Q=new URLSearchParams(location.search),DEBUG=Q.has('debug'),QUICK=Q.has('q
 // ?preview=<Nombre>: vista previa de un destino BORRADOR (paper-voyager/destinos-draft.js) en el inicio y la partida. Temporal: no guarda nada ni cambia el destino del jugador; los borradores no están en el mapa, ni en precios, ni en rutas.
 // También vale para los destinos reales (?preview=Melbourne, ?preview=hoi-an): los muestra igual, sin guardar nada (lo usan la galería y scripts/qa-ciudades.py).
 const normQ=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
-const PREV=Q.get('preview')?(()=>{const q=normQ(Q.get('preview')),k=Object.keys(IDX).find(n=>normQ(n)===q);return k!=null?DESTINOS[IDX[k]]:null;})()||await import('./paper-voyager/destinos-draft.js').then(m=>m.draftDe(Q.get('preview'))).catch(()=>null):null;
-if(Q.get('gui')!=='clasico')document.body.classList.add('gpapel'); // GUI de papel recortado por defecto; ?gui=clasico vuelve a la anterior
 
 // ── Guardado: monedero, personajes, récord (queda en el dispositivo) ──
 // Progreso guardado con el nombre viejo del juego: se copia una vez a las claves nuevas
 try{if(!localStorage.getItem('pv.wallet'))for(const k of Object.keys(localStorage))if(k.startsWith('kanjuu.run.')){const nk='pv.'+k.slice(11);localStorage.setItem(nk,localStorage.getItem(k));localStorage.removeItem(k);}}catch{}
 // ?rico: MODO PRUEBA (solo web; apagado en la app nativa). Monedas infinitas y nada se guarda en el progreso real: lo escrito va a sessionStorage 'pvr.*' (sobrevive a recargar, no al cerrar la pestaña)
 const RICO=Q.has('rico')&&window.Capacitor?.isNativePlatform?.()!==true,RICO_N=999999;
+// Sonido y música: viven toda la sesión de la app (un solo AudioContext y una sola pista; no se recrean al cambiar de pantalla)
+const SND={muted:false};
+// ── Sonido: cada tile es una nota, así la carrera suena como una cajita de música que se acelera ──
+let ac=null,out=null;
+function audio(){if(SND.muted)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const comp=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.9;out.connect(comp).connect(ac.destination);}if(ac.state==='suspended')ac.resume();}catch{}return ac;}
+function tone(f,d=.09,type='triangle',v=.05,to=0,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02);}
+let noiseBuf=null;
+function noise(d=.1,{f=1200,to=0,q=1,v=.08,type='bandpass',delay=0}={}){const a=audio();if(!a)return;if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate*.6,a.sampleRate);const c=noiseBuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;}
+ const t=a.currentTime+delay,s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf;fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f,t);if(to)fl.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(out);s.start(t);s.stop(t+d+.02);}
+const PENTA=[0,2,4,7,9],TUNE=[0,1,2,1,3,2,4,2,3,1,2,0,1,2,4,3];let tuneAt=0;
+const semi=n=>Math.pow(2,n/12);
+const SFX={
+ // tile colocado: una nota de la melodía con el timbre del tramo; extra = tile lateral (suena una octava arriba)
+ tile(kind,extra){const n=PENTA[TUNE[tuneAt++%TUNE.length]]+(extra?12:0);
+  if(kind==='water'){tone(196*semi(n),.11,'sine',.07,392*semi(n));noise(.05,{f:900,v:.02});}
+  else if(kind==='sky'){tone(523*semi(n),.32,'triangle',.035);tone(1046*semi(n),.2,'sine',.02,0,.01);}
+  else if(kind==='rail'){noise(.03,{f:3200,q:3,v:.07});noise(.03,{f:2600,q:3,v:.05,delay:.075});tone(98,.07,'sine',.07,70);tone(262*semi(n),.08,'triangle',.02);}
+  else{tone(262*semi(n),.13,'sine',.075);tone(1048*semi(n),.03,'sine',.03);noise(.015,{f:2200,v:.025});}},
+ whoosh(){noise(.13,{f:500,to:2600,q:.8,v:.045});},
+ coin(streak){const s=semi(Math.min(streak,12));tone(988*s,.07,'square',.028);tone(1319*s,.16,'square',.028,0,.065);},
+ prize(){[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.14,'triangle',.05,0,i*.055));},
+ streak(){[660,880,1109,1320].forEach((f,i)=>tone(f,.12,'triangle',.05,0,i*.06));},
+ near(){noise(.07,{f:1800,to:4200,q:2,v:.04});tone(1200,.06,'sine',.03,1900);},
+ faster(){tone(300,.32,'sawtooth',.03,950);noise(.3,{f:400,to:3000,v:.03});},
+ board(type){if(type==='boat'){noise(.45,{f:1400,to:300,type:'lowpass',v:.2});tone(392,.2,'sine',.05,523,.1);}
+  else if(type==='balloon'){noise(.5,{f:300,to:1800,v:.05});[392,523,659,880].forEach((f,i)=>tone(f,.18,'sine',.06,0,i*.07));}
+  else{tone(880,.28,'square',.03);tone(1109,.28,'square',.03);tone(880,.2,'square',.03,0,.34);tone(1109,.2,'square',.03,0,.34);}},
+ arrive(){[523,659,784,1047].forEach((f,i)=>tone(f,.14,'triangle',.06,0,i*.08));},
+ jet(){const a=audio();if(!a)return;noise(.01,{v:.0001});const t=a.currentTime,D=2.7; // turbinas: rugido que pasa por encima y se aleja, silbido que cae (doppler) y un grave que sacude
+  const s=a.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(350,t);f.frequency.exponentialRampToValueAtTime(2200,t+.5);f.frequency.exponentialRampToValueAtTime(420,t+D);
+  const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.45);g.gain.exponentialRampToValueAtTime(.12,t+1.3);g.gain.exponentialRampToValueAtTime(.0001,t+D);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+D+.05);
+  const o=a.createOscillator(),og=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(2600,t+.45);o.frequency.exponentialRampToValueAtTime(1100,t+D);og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.035,t+.45);og.gain.exponentialRampToValueAtTime(.0001,t+D);o.connect(og).connect(out);o.start(t);o.stop(t+D+.05);
+  tone(62,1.2,'sine',.3,38,.15);},
+ stamp(){ // sello de goma: golpe grave de madera contra la mesa, chasquido seco, la tinta que aprieta y el sello que se despega
+  tone(170,.22,'sine',.55,42);tone(95,.3,'triangle',.3,40);noise(.05,{f:420,type:'lowpass',v:.5});noise(.025,{f:3200,q:2,v:.2});noise(.09,{f:1300,to:500,q:1.2,v:.12,delay:.03});noise(.07,{f:1800,to:3600,q:2,v:.06,delay:.2});},
+ win(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.2,'triangle',.06,0,i*.1));},
+ lose(){tone(330,.4,'sawtooth',.05,80);noise(.25,{f:600,to:120,type:'lowpass',v:.12});},
+ tap(){tone(660,.05,'triangle',.04);},
+ buy(){noise(.06,{f:5000,q:4,v:.06});tone(1568,.1,'square',.03,0,.05);tone(2093,.3,'square',.03,0,.13);},
+ nope(){tone(180,.12,'sawtooth',.04);},
+ power(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.1,'square',.035,0,i*.045));noise(.2,{f:800,to:4000,v:.04});},
+ chest(){tone(392,.12,'triangle',.06);tone(523,.12,'triangle',.06,0,.1);[659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.05,0,.22+i*.07));noise(.08,{f:300,type:'lowpass',v:.2});},
+};
+// Música: dos pistas en bucle (paper-voyager/audio/menu.mp3 y run.mp3), mezcladas por debajo de los efectos.
+// Van por Web Audio (GainNode), porque en iOS el volumen de <audio> no se puede bajar. Pasan de una a otra con un fundido
+// cruzado suave; en pausa la de carrera queda muy baja; al ocultar la app se detienen. Arrancan con el primer toque (regla de autoplay).
+const Music={mode:'menu',tr:{},applied:null,
+ LV:{menu:.3,run:.24,pause:.08}, // una sola canción en todo el juego (Along the Dotted Line): en la carrera baja un poco y en pausa casi nada
+ track(m){return 'menu';},
+ init(){if(this.tr.menu)return true;const a=audio();if(!a)return false;
+  // la canción entera por streaming (<audio> loop), la misma en menú y carrera
+  const el=new Audio('./paper-voyager/audio/menu.mp3');el.loop=true;el.preload='auto';
+  const gm=a.createGain();gm.gain.value=0;try{a.createMediaElementSource(el).connect(gm).connect(a.destination);}catch{gm.connect(a.destination);}
+  this.tr.menu={g:gm,playing:()=>!el.paused,play:()=>el.play().catch(()=>{}),pause:()=>el.pause()};
+  return true;},
+ apply(){const a=ac;if(!a||!this.tr.menu)return;const want=this.track(this.mode),t=a.currentTime,from=this.applied;
+  for(const k in this.tr){const T=this.tr[k],on=k===want,target=on?this.LV[this.mode]:0,g=T.g;
+   g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(target,t+(on&&from===null?.8:1.4));
+   if(on)T.play();
+   else if(T.playing())setTimeout(()=>{if(this.track(this.mode)!==k)T.pause();},1500);}
+  this.applied=this.mode;},
+ start(){if(SND.muted||!this.init())return;if(Object.values(this.tr).every(x=>!x.playing()))this.applied=null;this.apply();},
+ stop(){for(const k in this.tr){this.tr[k].pause();this.tr[k].g.gain.value=0;}this.applied=null;},
+ sync(){if(!SND.muted&&this.tr.menu&&this.applied!==null&&this.applied!==this.mode)this.apply();}
+};
+document.addEventListener('pointerdown',()=>{if(!SND.muted)Music.start();},{once:true,capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in Music.tr)Music.tr[k].pause();Music.applied=null;}else if(!SND.muted&&Music.tr.menu)Music.start();});
+
+// ═══ Motor: lo que vive toda la sesión de la app (renderer, audio, gestor de pantallas, cachés) ═══
+let CUR=null; // sesión de juego actual (una ronda / un destino)
+// ctx para los módulos (tienda, mochila, cofres…): siempre apunta a la sesión actual
+const CTX=new Proxy({},{get:(_,k)=>CUR?.ctx?Reflect.get(CUR.ctx,k):undefined,set:(_,k,v)=>{if(CUR?.ctx)CUR.ctx[k]=v;return true;},has:(_,k)=>!!CUR?.ctx&&k in CUR.ctx});
+const HUB={}; // avisos de Iap/Vidas: se registran una vez y se reenvían a la sesión actual (sin duplicarse al cambiar de ronda)
+let TI=null,AL=null;const loadTI=()=>import('./paper-voyager/tienda.js').then(m=>TI=m),loadAL=()=>import('./paper-voyager/album.js').then(m=>AL=m);
+let mapData=null;const landPNG={}; // mundo del mapa y tierra rasterizada: se arman una sola vez
+// Splash nativo (Capacitor): se oculta cuando el juego ya tiene algo listo para mostrar (capacitor.js tiene un tope de seguridad)
+let nsOff=false;const nativeSplashOff=()=>{if(nsOff)return;nsOff=true;try{window.Capacitor?.Plugins?.SplashScreen?.hide?.({fadeOutDuration:250});}catch(e){}};
+
+// ── Gestor de pantallas ──
+// Paneles opacos: tienda (#shop), récords (#scores), mapa (#mapPanel), mochila/álbum (.panel.pva) y cofres/misiones (.panel.pvk).
+// Se arman una vez y quedan ocultos (no se destruyen; cada módulo refresca sus datos al mostrarlos). Al cambiar de uno a otro,
+// el nuevo se muestra y el anterior se oculta en el mismo cuadro: el inicio nunca asoma en el medio. Con un panel abierto
+// la escena 3D se pausa (body.pnlopen → renderPolicy 0) y la barra inferior marca la sección.
+const SCR=(()=>{
+ const STATIC={shop:'openShop',scores:'openScores',mapPanel:'navMap'};
+ const navOf=el=>STATIC[el.id]||(el.classList.contains('pvk')&&!el.classList.contains('pvdia')?'pvk':'openAlbum'); // pvk = cofres / misiones (sin botón propio en la barra); el diario (pvk pvdia) se abre desde la mochila: la barra sigue marcando MOCHILA
+ const all=()=>[...Object.keys(STATIC).map($),...document.querySelectorAll('body>.panel.pva,body>.panel.pvk')].filter(Boolean);
+ const isOn=el=>el.style.display==='block';
+ const hide=el=>{el.style.animation='';if(el._hide)el._hide();else if(STATIC[el.id])el.style.display='none';else el.remove();};
+ let want=null,from=[],home=true; // want: sección pedida que todavía no apareció; from: paneles que se ocultan cuando aparezca
+ function sync(){
+  const on=all().filter(isOn);
+  if(want){const tgt=on.find(el=>navOf(el)===want);if(tgt){const old=from;want=null;from=[];tgt.style.animation='none';old.forEach(el=>{if(el!==tgt&&isOn(el))hide(el);});return sync();}}
+  for(const el of all())if(!isOn(el)&&el.style.animation==='none')el.style.animation=''; // la próxima vez que se abra desde el inicio, entra con su animación
+  const cur=want||(on.length?navOf(on[on.length-1]):'navHome'),pnl=cur!=='navHome';
+  $('menu')?.classList.toggle('pnl',pnl);document.body.classList.toggle('pnlopen',pnl);
+  document.querySelectorAll('#mNav button').forEach(b=>{const a=b.id===cur;b.classList.toggle('on',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  if(!pnl&&!home)CUR?.api.onHome?.();home=!pnl;
+ }
+ // go(sección, abrir): abre una sección; si había otro panel, queda a la vista hasta que el nuevo aparece
+ function go(id,open){const on=all().filter(isOn);if(on.length&&!on.some(el=>navOf(el)===id)){want=id;from=on;}sync();const r=open();sync();return r;}
+ function closeAll(){want=null;from=[];all().filter(isOn).forEach(hide);sync();}
+ const mo=new MutationObserver(ms=>{for(const m of ms)m.addedNodes?.forEach(n=>{if(n.nodeType===1&&n.classList.contains('panel'))mo.observe(n,{attributes:true,attributeFilter:['style']});});sync();});
+ Object.keys(STATIC).forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:['style']}));mo.observe(document.body,{childList:true});
+ document.addEventListener('click',e=>{const b=e.target.closest?.('#mNav button');if(!b)return;e.stopPropagation();
+  if(b.id==='navHome'){SFX.tap();closeAll();CUR?.api.drawHome?.();return;}
+  CUR?.api.open?.[b.id]?.();},true);
+ return {go,closeAll,sync};
+})();
+
+// ── Relanzar: nueva ronda o nuevo destino sin recargar la página ──
+// Antes cada vuelta al inicio era location.reload() (volver a parsear ~3 MB, recrear WebGL, rehornear sprites y ver el splash).
+// Ahora: telón de papel → se desmonta la sesión (listeners, timers, cuadros) → el DOM de la partida vuelve a su estado inicial →
+// se vacía el mundo 3D → se arma la sesión nueva sobre el mismo renderer → cuando la escena dibujó un cuadro completo, se levanta el telón.
+const SNAP=['wx','frost','vig','speed','flash','hud','toast','routeBar','banner','delayBd','menu','revive','gameover','tuto','paused'].map(id=>[id,$(id).cloneNode(true)]);
+const BODY0=document.body.className;
+const curtainEl=document.createElement('div');curtainEl.id='curtain';document.body.appendChild(curtainEl);
+const curtain=on=>new Promise(r=>{curtainEl.classList.toggle('on',on);setTimeout(r,on?150:0);});
+let RELAUNCHING=false;
+async function relaunch(){
+ if(RELAUNCHING)return;RELAUNCHING=true;
+ try{
+  const T0=performance.now(),tm=[];const mk=k=>tm.push(k+':'+Math.round(performance.now()-T0));
+  renderPolicy(()=>0);await curtain(true);mk('telon'); // detrás del telón la escena vieja no se dibuja más
+  CUR?.end();
+  document.querySelectorAll('.pop,.spark,.fly,#pass,#jet,.puff,#twinkle,#skip,#howList,#giftPass,#vNoLives,#vOffer,#vModal,.pvkr').forEach(e=>e.remove());
+  SCR.closeAll();
+  SNAP.forEach(([id,n])=>$(id)?.replaceWith(n.cloneNode(true)));document.body.className=BODY0;$('stage').classList.remove('quake');
+  resetRunnerWorld();Music.mode='menu';Music.sync();mk('reset');
+  await runSession({});mk('sesion');
+  SCR.sync();
+  await sceneReady(2500);mk('listo');if(DEBUG)(window.__rl||=[]).push(tm.join(' '));
+ }catch(e){console.error(e);location.reload();return;} // red de seguridad: si algo falla, la recarga de siempre
+ finally{RELAUNCHING=false;}
+ curtain(false);
+}
+
+// ═══ Sesión de juego ═══
+// Todo lo de abajo es UNA ronda / un destino: se arma al abrir la app, al volver al inicio, al jugar otra vez y al viajar.
+// Lo que registra (listeners, timers, cuadros, observadores) muere con ella en SES.end().
+async function runSession(boot){
+const SES={dead:false,ac:new AbortController(),tm:new Set(),iv:new Set(),raf:new Set(),obs:[],off:[],ctx:null,api:{}};CUR=SES;
+const SIG=SES.ac.signal,sig=o=>o===true?{capture:true,signal:SIG}:{...(o||{}),signal:SIG};
+const on=(el,t,f,o)=>el&&el.addEventListener(t,f,sig(o)); // listener que muere con la sesión
+const addEventListener=(t,f,o)=>window.addEventListener(t,f,sig(o));
+const setTimeout=(f,ms,...a)=>{if(SES.dead)return 0;const id=window.setTimeout(()=>{SES.tm.delete(id);f(...a);},ms);SES.tm.add(id);return id;};
+const setInterval=(f,ms)=>{if(SES.dead)return 0;const id=window.setInterval(f,ms);SES.iv.add(id);return id;};
+const requestAnimationFrame=f=>{if(SES.dead)return 0;const id=window.requestAnimationFrame(t=>{SES.raf.delete(id);f(t);});SES.raf.add(id);return id;};
+const hub=(k,reg,f)=>{let L=HUB[k];if(!L){L=HUB[k]=new Set();reg(x=>[...L].forEach(g=>g(x)));}L.add(f);SES.off.push(()=>L.delete(f));};
+SES.end=()=>{SES.dead=true;SES.ac.abort();SES.tm.forEach(i=>clearTimeout(i));SES.iv.forEach(i=>clearInterval(i));SES.raf.forEach(i=>cancelAnimationFrame(i));SES.obs.forEach(o=>o.disconnect());SES.off.forEach(f=>f());};
+const ctx=CTX;let stale=false; // stale: el pasaporte equipado cambió (aduanas) y hay que rearmar el destino al volver al inicio
+$('dCard').innerHTML='';$('mapView')._zi=0; // el carrusel y el zoom del mapa se vuelven a enganchar con los listeners de esta sesión
+const PREV=Q.get('preview')?(()=>{const q=normQ(Q.get('preview')),k=Object.keys(IDX).find(n=>normQ(n)===q);return k!=null?DESTINOS[IDX[k]]:null;})()||await import('./paper-voyager/destinos-draft.js').then(m=>m.draftDe(Q.get('preview'))).catch(()=>null):null;
 const store={get(k,d){try{if(RICO){if(k==='wallet')return RICO_N;const r=sessionStorage.getItem('pvr.'+k);if(r!=null)return JSON.parse(r);}const v=localStorage.getItem('pv.'+k);return v==null?d:JSON.parse(v);}catch{return d;}},set(k,v){if(PREV)return;try{if(RICO){if(k==='wallet')wallet=RICO_N;else sessionStorage.setItem('pvr.'+k,JSON.stringify(v));return;}localStorage.setItem('pv.'+k,JSON.stringify(v));}catch{}}};
 K.initCofres({store,Iap});H.initHistoria(store); // el botón de cofres de inicio se dibuja antes de armar ctx
 const fmtW=n=>RICO?'\u221E':fmt(n);
-if(RICO){H.unlockAll();const b=document.createElement('div');b.id='ricoTag';b.textContent=t('rico.label');document.body.appendChild(b);}
+if(RICO&&!$('ricoTag')){H.unlockAll();const b=document.createElement('div');b.id='ricoTag';b.textContent=t('rico.label');document.body.appendChild(b);}
 V.setRico(RICO);V.initViaje(store);if(Q.has('demo')){if(!V.T.traveler)V.pickTraveler('nilo');V.T.passports=[...V.REGION_ORDER];store.set('trip',V.T);if(store.get('wallet',0)<5000)store.set('wallet',5000);} // ?demo: todos los pasaportes y 5000 monedas para probar
 // viaje libre: viajero, pasaportes, destino actual, álbum (migra partidas viejas sin borrar nada)
-let wallet=store.get('wallet',0),owned=store.get('owned',['nilo']),skinId=store.get('skin','nilo'),best=store.get('best',0),muted=store.get('mute',false);
+let wallet=store.get('wallet',0),owned=store.get('owned',['nilo']),skinId=store.get('skin','nilo'),best=store.get('best',0),muted=store.get('mute',false);SND.muted=muted;
 // Nilo reemplaza a Kami como personaje base: quien tenía a Kami guardado pasa a Nilo sin perder monedas
 if(V.T.traveler==='nilo'&&!owned.includes('nilo'))owned.unshift('nilo');
 if(V.T.traveler&&!owned.includes(V.T.traveler))owned.push(V.T.traveler);
@@ -1076,7 +1228,7 @@ const opts={cols:COLS,rows:ROWS,tiles,drift,zone,items:[player,goal,...vehicles,
 const host=$('stage');
 if(!mountScene(host,opts))document.body.innerHTML='<p style="color:white;padding:24px">'+t('error.webgl')+'</p>';
 // ?galeria[=fichas|borradores|Nombre,Nombre]: miniaturas del fondo real de cada ciudad (paper-voyager/galeria.js)
-if(Q.has('galeria'))import('./paper-voyager/galeria.js').then(m=>m.abrirGaleria(Q.get('galeria')));
+if(boot.first&&Q.has('galeria'))import('./paper-voyager/galeria.js').then(m=>m.abrirGaleria(Q.get('galeria')));
 const toast=$('toast'),hint=$('hint'),gameover=$('gameover');
 // Barra de ruta / vuelo demorado: progreso de la ruta especial (1/3, 2/3) o aviso del vuelo demorado
 const TK_PLANE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 15.6v-2.1l-8.2-5.1V3.6a1.6 1.6 0 0 0-3.2 0v4.8l-8.2 5.1v2.1l8.2-2.6v5.2l-2.1 1.5v1.7l3.7-1 3.7 1v-1.7l-2.1-1.5V13z"/></svg>';
@@ -1092,79 +1244,14 @@ function placeRouteBar(){const b=$('routeBar');if(!b)return;b.style.top=b.style.
  const c=$('coinPill').getBoundingClientRect(),sc=$('score').getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;
  if(!c.width||c.left-8-w<sc.right+8)return;
  b.style.top=Math.round(c.top+(c.height-h)/2)+'px';b.style.right=Math.round(innerWidth-c.left+8)+'px';}
-addEventListener('resize',placeRouteBar);try{const ro=new ResizeObserver(placeRouteBar);ro.observe($('coinPill'));ro.observe($('score'));}catch(e){}
+addEventListener('resize',placeRouteBar);try{const ro=new ResizeObserver(placeRouteBar);SES.obs.push(ro);ro.observe($('coinPill'));ro.observe($('score'));}catch(e){}
 drawRouteBar();
 
-// ── Sonido: cada tile es una nota, así la carrera suena como una cajita de música que se acelera ──
-let ac=null,out=null;
-function audio(){if(muted)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const comp=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.9;out.connect(comp).connect(ac.destination);}if(ac.state==='suspended')ac.resume();}catch{}return ac;}
-function tone(f,d=.09,type='triangle',v=.05,to=0,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02);}
-let noiseBuf=null;
-function noise(d=.1,{f=1200,to=0,q=1,v=.08,type='bandpass',delay=0}={}){const a=audio();if(!a)return;if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate*.6,a.sampleRate);const c=noiseBuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;}
- const t=a.currentTime+delay,s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf;fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f,t);if(to)fl.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(out);s.start(t);s.stop(t+d+.02);}
-const PENTA=[0,2,4,7,9],TUNE=[0,1,2,1,3,2,4,2,3,1,2,0,1,2,4,3];let tuneAt=0;
-const semi=n=>Math.pow(2,n/12);
-const SFX={
- // tile colocado: una nota de la melodía con el timbre del tramo; extra = tile lateral (suena una octava arriba)
- tile(kind,extra){const n=PENTA[TUNE[tuneAt++%TUNE.length]]+(extra?12:0);
-  if(kind==='water'){tone(196*semi(n),.11,'sine',.07,392*semi(n));noise(.05,{f:900,v:.02});}
-  else if(kind==='sky'){tone(523*semi(n),.32,'triangle',.035);tone(1046*semi(n),.2,'sine',.02,0,.01);}
-  else if(kind==='rail'){noise(.03,{f:3200,q:3,v:.07});noise(.03,{f:2600,q:3,v:.05,delay:.075});tone(98,.07,'sine',.07,70);tone(262*semi(n),.08,'triangle',.02);}
-  else{tone(262*semi(n),.13,'sine',.075);tone(1048*semi(n),.03,'sine',.03);noise(.015,{f:2200,v:.025});}},
- whoosh(){noise(.13,{f:500,to:2600,q:.8,v:.045});},
- coin(streak){const s=semi(Math.min(streak,12));tone(988*s,.07,'square',.028);tone(1319*s,.16,'square',.028,0,.065);},
- prize(){[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.14,'triangle',.05,0,i*.055));},
- streak(){[660,880,1109,1320].forEach((f,i)=>tone(f,.12,'triangle',.05,0,i*.06));},
- near(){noise(.07,{f:1800,to:4200,q:2,v:.04});tone(1200,.06,'sine',.03,1900);},
- faster(){tone(300,.32,'sawtooth',.03,950);noise(.3,{f:400,to:3000,v:.03});},
- board(type){if(type==='boat'){noise(.45,{f:1400,to:300,type:'lowpass',v:.2});tone(392,.2,'sine',.05,523,.1);}
-  else if(type==='balloon'){noise(.5,{f:300,to:1800,v:.05});[392,523,659,880].forEach((f,i)=>tone(f,.18,'sine',.06,0,i*.07));}
-  else{tone(880,.28,'square',.03);tone(1109,.28,'square',.03);tone(880,.2,'square',.03,0,.34);tone(1109,.2,'square',.03,0,.34);}},
- arrive(){[523,659,784,1047].forEach((f,i)=>tone(f,.14,'triangle',.06,0,i*.08));},
- jet(){const a=audio();if(!a)return;noise(.01,{v:.0001});const t=a.currentTime,D=2.7; // turbinas: rugido que pasa por encima y se aleja, silbido que cae (doppler) y un grave que sacude
-  const s=a.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(350,t);f.frequency.exponentialRampToValueAtTime(2200,t+.5);f.frequency.exponentialRampToValueAtTime(420,t+D);
-  const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.45);g.gain.exponentialRampToValueAtTime(.12,t+1.3);g.gain.exponentialRampToValueAtTime(.0001,t+D);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+D+.05);
-  const o=a.createOscillator(),og=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(2600,t+.45);o.frequency.exponentialRampToValueAtTime(1100,t+D);og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.035,t+.45);og.gain.exponentialRampToValueAtTime(.0001,t+D);o.connect(og).connect(out);o.start(t);o.stop(t+D+.05);
-  tone(62,1.2,'sine',.3,38,.15);},
- stamp(){ // sello de goma: golpe grave de madera contra la mesa, chasquido seco, la tinta que aprieta y el sello que se despega
-  tone(170,.22,'sine',.55,42);tone(95,.3,'triangle',.3,40);noise(.05,{f:420,type:'lowpass',v:.5});noise(.025,{f:3200,q:2,v:.2});noise(.09,{f:1300,to:500,q:1.2,v:.12,delay:.03});noise(.07,{f:1800,to:3600,q:2,v:.06,delay:.2});},
- win(){[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.2,'triangle',.06,0,i*.1));},
- lose(){tone(330,.4,'sawtooth',.05,80);noise(.25,{f:600,to:120,type:'lowpass',v:.12});},
- tap(){tone(660,.05,'triangle',.04);},
- buy(){noise(.06,{f:5000,q:4,v:.06});tone(1568,.1,'square',.03,0,.05);tone(2093,.3,'square',.03,0,.13);},
- nope(){tone(180,.12,'sawtooth',.04);},
- power(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.1,'square',.035,0,i*.045));noise(.2,{f:800,to:4000,v:.04});},
- chest(){tone(392,.12,'triangle',.06);tone(523,.12,'triangle',.06,0,.1);[659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.05,0,.22+i*.07));noise(.08,{f:300,type:'lowpass',v:.2});},
-};
-// Música: dos pistas en bucle (paper-voyager/audio/menu.mp3 y run.mp3), mezcladas por debajo de los efectos.
-// Van por Web Audio (GainNode), porque en iOS el volumen de <audio> no se puede bajar. Pasan de una a otra con un fundido
-// cruzado suave; en pausa la de carrera queda muy baja; al ocultar la app se detienen. Arrancan con el primer toque (regla de autoplay).
-const Music={mode:'menu',tr:{},applied:null,
- LV:{menu:.3,run:.24,pause:.08}, // una sola canción en todo el juego (Along the Dotted Line): en la carrera baja un poco y en pausa casi nada
- track(m){return 'menu';},
- init(){if(this.tr.menu)return true;const a=audio();if(!a)return false;
-  // la canción entera por streaming (<audio> loop), la misma en menú y carrera
-  const el=new Audio('./paper-voyager/audio/menu.mp3');el.loop=true;el.preload='auto';
-  const gm=a.createGain();gm.gain.value=0;try{a.createMediaElementSource(el).connect(gm).connect(a.destination);}catch{gm.connect(a.destination);}
-  this.tr.menu={g:gm,playing:()=>!el.paused,play:()=>el.play().catch(()=>{}),pause:()=>el.pause()};
-  return true;},
- apply(){const a=ac;if(!a||!this.tr.menu)return;const want=this.track(this.mode),t=a.currentTime,from=this.applied;
-  for(const k in this.tr){const T=this.tr[k],on=k===want,target=on?this.LV[this.mode]:0,g=T.g;
-   g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(target,t+(on&&from===null?.8:1.4));
-   if(on)T.play();
-   else if(T.playing())setTimeout(()=>{if(this.track(this.mode)!==k)T.pause();},1500);}
-  this.applied=this.mode;},
- start(){if(muted||!this.init())return;if(Object.values(this.tr).every(x=>!x.playing()))this.applied=null;this.apply();},
- stop(){for(const k in this.tr){this.tr[k].pause();this.tr[k].g.gain.value=0;}this.applied=null;},
- sync(){if(!muted&&this.tr.menu&&this.applied!==null&&this.applied!==this.mode)this.apply();}
-};
-document.addEventListener('pointerdown',()=>{if(!muted)Music.start();},{once:true,capture:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in Music.tr)Music.tr[k].pause();Music.applied=null;}else if(!muted&&Music.tr.menu)Music.start();});
 const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 const setMuteIcon=()=>{$('mute').innerHTML='<span class="ri">'+(muted?'×':'♪')+'</span>'+t(muted?'menu.sound.off':'menu.sound.on')+'<em>'+t(muted?'common.no':'common.yes')+'</em>';$('mute2').textContent=(muted?'× ':'♪ ')+t('pause.sound');};setMuteIcon();
-{const sel=$('langSel');sel.innerHTML=LANGS.map(l=>'<option value="'+l.code+'"'+(l.code===lang?' selected':'')+'>'+l.name+'</option>').join('');sel.addEventListener('change',()=>setLang(sel.value));}
-function toggleMute(){muted=!muted;store.set('mute',muted);setMuteIcon();if(muted)Music.stop();else{audio();Music.start();SFX.tap();}}
-$('mute').addEventListener('click',toggleMute);$('mute2').addEventListener('click',toggleMute);
+{const sel=$('langSel');sel.innerHTML=LANGS.map(l=>'<option value="'+l.code+'"'+(l.code===lang?' selected':'')+'>'+l.name+'</option>').join('');on(sel,'change',()=>setLang(sel.value));}
+function toggleMute(){muted=!muted;SND.muted=muted;store.set('mute',muted);setMuteIcon();if(muted)Music.stop();else{audio();Music.start();SFX.tap();}}
+on($('mute'),'click',toggleMute);on($('mute2'),'click',toggleMute);
 
 // ── Premios visuales y puntaje ──
 let toastTimer;
@@ -1230,7 +1317,7 @@ function drawChests(){const row=$('goChest'),n=runChests.length,top=['oro','plat
  else if(!adChest&&!$('gameover').classList.contains('arrive')){row.style.display='flex';row.innerHTML=K.chestArt('madera')+'<div><b>'+t('chest.more')+'</b><small>'+t('chest.moreSub')+'</small></div><button class="btn" id="adChestBtn">▶ '+t('chest.watch')+'</button>';
   $('adChestBtn').onclick=async()=>{audio();adChest=true;drawChests();if(await Ads.recompensa('chest'))K.reveal('madera').then(()=>{drawHome();});};}
  else row.style.display='none';}
-$('goDouble').addEventListener('click',async()=>{if(adDouble)return;audio();adDouble=true;$('goDouble').style.display='none';
+on($('goDouble'),'click',async()=>{if(adDouble)return;audio();adDouble=true;$('goDouble').style.display='none';
  if(await Ads.recompensa('double')){wallet+=coinCount;store.set('wallet',wallet);$('goCoins').textContent='+'+coinCount*2;pop(t('toast.coins2'),'big');SFX.prize();}});
 function nextWorld(){if(ended)return;ended=true;if(lifeTaken){lifeTaken=false;Vidas.sumar(1);} /* llegaste: la vida apostada vuelve */runner.gameOver=true;runner.onBoat=true;runner.boatId=null;/* Nilo entra a la terminal */Music.mode='menu';Music.sync();V.roundDone();store.set('maxWorld',Math.max(store.get('maxWorld',0),V.T.trips));
  let rtNext=null,rtDone=null;if(DELAYED)store.set('delay',null); // el vuelo demorado se consume al llegar
@@ -1259,7 +1346,7 @@ function takeoff(onDone){
  later(()=>noise(.09,{f:900,to:2200,v:.07}),1480);later(()=>SFX.whoosh(),1780);
  $('hint').style.visibility='hidden';
  const sk=document.createElement('div');sk.id='skip';sk.textContent=t('skip.tap');document.body.appendChild(sk);
- later(()=>window.addEventListener('pointerdown',e=>{if(!fin){e.stopPropagation();e.preventDefault();finish();}},{once:true,capture:true}),350);
+ later(()=>on(window,'pointerdown',e=>{if(!fin){e.stopPropagation();e.preventDefault();finish();}},{once:true,capture:true}),350);
  later(()=>{const j=document.createElement('div');j.id='jet';j.innerHTML=JET;document.body.appendChild(j);SFX.jet();buzz([60,30,90,30,140,40,60]);
   host.classList.remove('quake');void host.offsetWidth;host.classList.add('quake');$('flash').style.opacity='.45';later(()=>$('flash').style.opacity='0',140);
   const trail=trailIv=setInterval(()=>{const r=j.getBoundingClientRect(),w=r.width,cx=r.left+w/2,cy=r.top+r.height/2;if(w<5)return;
@@ -1291,8 +1378,8 @@ function showArrival({earned,rec,rtNext,rtDone}){
  drawNudge();
  drawChests();go.style.display='flex';SFX.prize?.();buzz([20,40,20]);
  Promise.all(nums.map(([el,to,ms,f,d])=>countUp(el,to,ms,f,d))).then(()=>{if(rec){$('goRec').style.display='inline-block';SFX.prize?.();buzz([30,40,60]);}});
- let gone=false;const leave=()=>{if(gone)return;gone=true;SFX.tap?.();location.reload();};
- $('goNext').onclick=leave;setTimeout(()=>window.addEventListener('pointerdown',e=>{if(e.target.closest('#goNudge'))return;leave();},{capture:true}),450);}
+ let gone=false;const leave=()=>{if(gone)return;gone=true;SFX.tap?.();relaunch();};
+ $('goNext').onclick=leave;setTimeout(()=>on(window,'pointerdown',e=>{if(e.target.closest('#goNudge'))return;leave();},{capture:true}),450);}
 function deathText(){
  const y=targetRow(),rt=runner.onBoat?runner.rideType:null,z=zone[y];
  const air=rt==='balloon'||z==='sky',sea=!air&&(rt==='boat'||z==='sea'),rail=!air&&!sea&&(rt==='train'||z==='rail');
@@ -1328,8 +1415,8 @@ function onGameOver(){
  }
  endGame(title,reason);
 }
-$('restart').addEventListener('click',()=>{const go=async()=>{await Ads.intersticialQuizas();try{sessionStorage.setItem('pv.auto','1');}catch{}location.reload();};if(!Vidas.puede()){SFX.nope();import('./paper-voyager/tienda.js').then(m=>m.noLives(ctx,go));return;}go();});
-$('toShop').addEventListener('click',async()=>{await Ads.intersticialQuizas();location.reload();});
+on($('restart'),'click',()=>{const go=async()=>{await Ads.intersticialQuizas();try{sessionStorage.setItem('pv.auto','1');}catch{}relaunch();};if(!Vidas.puede()){SFX.nope();import('./paper-voyager/tienda.js').then(m=>m.noLives(ctx,go));return;}go();});
+on($('toShop'),'click',async()=>{await Ads.intersticialQuizas();relaunch();});
 
 // ── Construcción: el camino avanza solo; tocar o arrastrar cambia de carril ──
 // La fila objetivo es siempre la siguiente. Su primer tile entra adelante o en diagonal y, mientras no se llegue
@@ -1482,7 +1569,7 @@ let tutoStep=0,tutoAfter=null,tutoN=3,tutoSet=TUTO,tutoKey=null,tutoOk=null; // 
 function showTuto(after,n=3,set=TUTO,key=null){tutoStep=0;tutoOk=null;tutoAfter=after;tutoN=n;tutoSet=set;tutoKey=key;drawTuto();$('tuto').style.display='flex';}
 function showMech(list,after){showTuto(after,list.length,list.map(m=>m.card),list.map(m=>m.key));}
 function drawTuto(){const tu=tutoSet[tutoStep];$('tutoPic').innerHTML=tu.pic();$('tutoNo').textContent=tu.no;$('tutoH').textContent=tu.h;$('tutoP').textContent=tu.p;$('tutoNext').textContent=tutoStep<tutoN-1?t('tuto.next'):(tutoOk||t('tuto.play'));{const st=document.querySelector('#tuto .steps');if(st.children.length!==tutoN)st.innerHTML='<i></i>'.repeat(tutoN);}document.querySelectorAll('#tuto .steps i').forEach((e,i)=>{e.style.display=i<tutoN?'':'none';e.classList.toggle('on',i<=tutoStep);});}
-$('tutoNext').addEventListener('click',()=>{SFX.tap();if(tutoStep<tutoN-1){tutoStep++;drawTuto();return;}$('tuto').style.display='none';if(tutoKey)[].concat(tutoKey).forEach(k=>store.set(k,1));else if(tutoAfter)store.set('tuto2',Math.max(1,store.get('tuto2',0)));tutoKey=null;if(tutoAfter){const f=tutoAfter;tutoAfter=null;f();}});
+on($('tutoNext'),'click',()=>{SFX.tap();if(tutoStep<tutoN-1){tutoStep++;drawTuto();return;}$('tuto').style.display='none';if(tutoKey)[].concat(tutoKey).forEach(k=>store.set(k,1));else if(tutoAfter)store.set('tuto2',Math.max(1,store.get('tuto2',0)));tutoKey=null;if(tutoAfter){const f=tutoAfter;tutoAfter=null;f();}});
 // «Cómo se juega» (Ajustes y pausa): lo básico + cada tarjeta que ya apareció (mecánicas nuevas, rutas). Al terminar, vuelve a la lista.
 function openHow(){SFX.tap();$('howList')?.remove();const items=[['basics',t('how.basics'),()=>showTuto(()=>openHow(),3)]];
  for(const m of MECH_INTRO)if(store.get(m.key,0)||mechOn(m.id))items.push([m.id,m.card.h,()=>showTuto(()=>openHow(),1,[m.card])]);
@@ -1490,17 +1577,17 @@ function openHow(){SFX.tap();$('howList')?.remove();const items=[['basics',t('ho
  if(store.get('routesIntro',0)||mechOn('routes'))items.push(['routes',t('route.unlock.h1'),()=>showTuto(()=>openHow(),3,[1,2,3].map(k=>({no:t('route.unlock.no'),h:t('route.unlock.h'+k),p:t('route.unlock.p'+k),pic:ROUTE_PICS[k-1]})))]);
  const d=document.createElement('div');d.id='howList';d.className='dim';d.style.cssText='display:flex;z-index:41';
  d.innerHTML='<div class="card"><div class="ribbon">'+t('menu.how').toUpperCase()+'</div>'+items.map(([k,h],i)=>'<button class="btn plain hwi" data-k="'+i+'"><span>'+h.toUpperCase()+'</span><b>›</b></button>').join('')+'<button class="link" id="howClose" style="margin-top:10px">'+t('common.close').toUpperCase()+'</button></div>';
- d.addEventListener('click',e=>{const b=e.target.closest('.hwi');if(b){d.remove();items[+b.dataset.k][2]();tutoOk=t('how.back');drawTuto();return;}if(e.target===d||e.target.closest('#howClose')){SFX.tap();d.remove();}});
+ on(d,'click',e=>{const b=e.target.closest('.hwi');if(b){d.remove();items[+b.dataset.k][2]();tutoOk=t('how.back');drawTuto();return;}if(e.target===d||e.target.closest('#howClose')){SFX.tap();d.remove();}});
  document.body.appendChild(d);}
-$('howTo').addEventListener('click',openHow);
-$('howHome').addEventListener('click',openHow);
+on($('howTo'),'click',openHow);
+on($('howHome'),'click',openHow);
 function begin(){if(!runner.started&&!paused){runner.started=true;audio();Music.start();Music.mode='run';document.body.classList.remove('home');placeRouteBar();}}
-host.addEventListener('pointerdown',e=>{if(runner.gameOver||menuOpen||paused)return;begin();buildHeld=true;lateralClock=0;laneFromPointer(e);buildToward(runner.buildLane);try{host.setPointerCapture(e.pointerId);}catch{}e.preventDefault();e.stopPropagation();},true);
-host.addEventListener('pointermove',e=>{if(!buildHeld)return;laneFromPointer(e);e.preventDefault();e.stopPropagation();},true);
-host.addEventListener('pointerup',e=>{buildHeld=false;e.preventDefault();e.stopPropagation();},true);
-host.addEventListener('pointercancel',()=>{buildHeld=false;},true);
+on(host,'pointerdown',e=>{if(runner.gameOver||menuOpen||paused)return;begin();buildHeld=true;lateralClock=0;laneFromPointer(e);buildToward(runner.buildLane);try{host.setPointerCapture(e.pointerId);}catch{}e.preventDefault();e.stopPropagation();},true);
+on(host,'pointermove',e=>{if(!buildHeld)return;laneFromPointer(e);e.preventDefault();e.stopPropagation();},true);
+on(host,'pointerup',e=>{buildHeld=false;e.preventDefault();e.stopPropagation();},true);
+on(host,'pointercancel',()=>{buildHeld=false;},true);
 // Teclado (escritorio): ←/→ o A/D cambian de carril
-window.addEventListener('keydown',e=>{
+on(window,'keydown',e=>{
  if(runner.gameOver||menuOpen||paused)return;const k=e.key.toLowerCase();
  if(!['arrowup','w','arrowleft','a','arrowright','d',' '].includes(k))return;e.preventDefault();begin();
  if(e.repeat||k==='arrowup'||k==='w'||k===' ')return;
@@ -1528,8 +1615,8 @@ function drawMission(){V.syncAlbum?.();const m=$('mission');
  m.innerHTML='<b><em>x'+baseMult()+'</em>'+t('mission.header',{level:prog.level+1})+'<span class="word'+((V.ALBUM[WI]||[]).length>=V.SHOTS.length?' done':'')+'" title="'+t('mission.selfies')+'">'+V.SHOTS.map(s=>'<i class="'+((V.ALBUM[WI]||[]).includes(s.id)?'ok':'')+'">'+((V.ALBUM[WI]||[]).includes(s.id)?'▣':'')+'</i>').join('')+'</span></b>'
  +prog.set.map(x=>{const M=MPOOL[x.id];return '<div class="mrow'+(x.done?' ok':'')+'">'+ico(M.ico)+'<span>'+M.t(x.goal)+'</span><em>'+(x.done?'✓':x.n+'/'+x.goal+'<i class="mch">'+K.chestArt('plata')+'</i>')+'</em></div>';}).join('');
  K.drawHomeChest($('chestBtn'));}
-$('mission').addEventListener('click',()=>{audio();SFX.tap();K.openMisiones(ctx,{prog,pool:MPOOL,mult:l=>1+Math.min(9,l),coins:l=>150*l,icon:k=>ico(k)});});
-$('chestBtn').addEventListener('click',e=>{e.stopPropagation();audio();SFX.tap();K.openCofres(ctx,drawHome);});
+on($('mission'),'click',()=>{audio();SFX.tap();K.openMisiones(ctx,{prog,pool:MPOOL,mult:l=>1+Math.min(9,l),coins:l=>150*l,icon:k=>ico(k)});});
+on($('chestBtn'),'click',e=>{e.stopPropagation();audio();SFX.tap();K.openCofres(ctx,drawHome);});
 setInterval(()=>{if(menuOpen)K.drawHomeChest($('chestBtn'));},5000);
 const tops=store.get('tops',[]);
 // marcas de los vehículos sobre la barra de avance
@@ -1552,9 +1639,9 @@ function useItems(){for(const k of ['shield','double'])if(stock[k]>0&&!boost[k])
 function buy(price,name){if(wallet<price){SFX.nope();buzz(40);showToast(t('toast.need',{n:price-wallet,name:name.toUpperCase()}));if(offerOk('coins',OFFER.coins))setTimeout(()=>showOffer('coins'),700);return false;}wallet-=price;store.set('wallet',wallet);SFX.buy();buzz([15,40,15]);return true;}
 // Interruptor día / noche (sin ubicación): sol de día, luna de noche
 function drawClima(){const n=climaEstado().estado==='noche',b=$('climaChip');setHour(horaFija());b.classList.toggle('on',n);b.setAttribute('aria-checked',n?'true':'false');b.querySelector('.dn').innerHTML=pIco(n?'luna':'sol',22);}
-$('climaChip').addEventListener('click',async()=>{SFX.tap();await alternarClima();drawClima();});
+on($('climaChip'),'click',async()=>{SFX.tap();await alternarClima();drawClima();});
 setHour(horaFija());
-function drawHome(){
+function drawHome(){if(SES.dead)return;
  const k=SKINS[browse],has=owned.includes(k.id);
  drawClima();heroSync();
  $('mWallet').textContent=fmtW(wallet);$('sWallet').textContent=fmtW(wallet);$('mapWallet').textContent=fmtW(wallet);
@@ -1603,10 +1690,10 @@ function heroSync(){const id=SKINS[browse].id,h=$('mHero'),wk=id+'|'+wornOf(id);
  hKey=wk;hArt=artFor(id,wornOf(id)).HERO;hTick=0;hsReset();hWave=Date.now()+(first?1800:2300);
  h.className=owned.includes(id)?'':'locked';if(!first&&dd){h.classList.add(dir>0?'in-r':'in-l');}h.querySelector('.hf')._f=null;void h.offsetWidth;heroFrame();}
 setInterval(()=>{if(menuOpen&&!hBusy&&!document.body.classList.contains('pvh-on')&&!document.hidden)heroFrame();},110); // ~9 fps (idle de 36 cuadros ≈ 4 s)addEventListener('resize',()=>{if(menuOpen)heroLayout();});
-if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(menuOpen)heroLayout();});
-if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(menuOpen)heroLayout();});['mission','worldChip','menu'].forEach(i=>ro.observe($(i)));}
-{const m=$('menu');m.addEventListener('pointermove',hsPoint,{passive:true});m.addEventListener('pointerdown',hsPoint,{passive:true});m.addEventListener('pointerleave',()=>{hs.pt=Math.min(hs.pt,Date.now()-1500);});
- $('mHero').querySelector('.hf').addEventListener('click',()=>{if(hBusy||!menuOpen)return;heroWave(1500);const x=$('mHero');x.classList.remove('hop');void x.offsetWidth;x.classList.add('hop');try{SFX.tap();}catch(e){}});}
+if(window.visualViewport)on(visualViewport,'resize',()=>{if(menuOpen)heroLayout();});
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(menuOpen)heroLayout();});SES.obs.push(ro);['mission','worldChip','menu'].forEach(i=>ro.observe($(i)));}
+{const m=$('menu');on(m,'pointermove',hsPoint,{passive:true});on(m,'pointerdown',hsPoint,{passive:true});on(m,'pointerleave',()=>{hs.pt=Math.min(hs.pt,Date.now()-1500);});
+ on($('mHero').querySelector('.hf'),'click',()=>{if(hBusy||!menuOpen)return;heroWave(1500);const x=$('mHero');x.classList.remove('hop');void x.offsetWidth;x.classList.add('hop');try{SFX.tap();}catch(e){}});}
 // Al tocar JUGAR: el personaje toma impulso, salta y cae hacia la pista achicándose hasta donde corre el de la escena
 function heroJump(start){const h=$('mHero'),m=$('menu');
  if(hBusy)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches||!h.animate){runner.hidden=false;start();return;}
@@ -1630,34 +1717,34 @@ function drawShop(){if(!$('skins'))return; // la tienda nueva (tienda.js) reempl
  $('top5').innerHTML=tops.length?tops.map((e,i)=>`<div><i>${i+1}</i>${fmt(e.s)}<small>${t('scores.world',{n:e.w})}<br>${new Date(e.t).toLocaleDateString(lang)}</small></div>`).join(''):'<p class="note">'+t('scores.empty')+'</p>';
 }
 function pickSkin(i){browse=(i+SKINS.length)%SKINS.length;const k=SKINS[browse];if(owned.includes(k.id)){skinId=k.id;store.set('skin',skinId);}applySkin(k.id);drawHome();drawShop();}
-$('prevSkin').addEventListener('click',()=>{audio();SFX.tap();Music.start();pickSkin(browse-1);});
-$('nextSkin').addEventListener('click',()=>{audio();SFX.tap();Music.start();pickSkin(browse+1);});
-$('skins').addEventListener('click',e=>{const b=e.target.closest('.sk');if(!b)return;const k=SKINS.find(s=>s.id===b.dataset.id);audio();
+on($('prevSkin'),'click',()=>{audio();SFX.tap();Music.start();pickSkin(browse-1);});
+on($('nextSkin'),'click',()=>{audio();SFX.tap();Music.start();pickSkin(browse+1);});
+on($('skins'),'click',e=>{const b=e.target.closest('.sk');if(!b)return;const k=SKINS.find(s=>s.id===b.dataset.id);audio();
  if(!owned.includes(k.id)){if(!buy(k.price,k.name)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return;}owned.push(k.id);store.set('owned',owned);pop(t('toast.prize',{name:k.name.toUpperCase()}),'big');}else SFX.tap();
  pickSkin(SKINS.indexOf(k));});
-$('items').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;const k=ITEMS.find(i=>i.id===b.dataset.id);audio();
+on($('items'),'click',e=>{const b=e.target.closest('.it');if(!b)return;const k=ITEMS.find(i=>i.id===b.dataset.id);audio();
  if(!buy(k.price,k.name)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return;}stock[k.id]++;store.set('items',stock);drawHome();drawShop();});
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{audio();SFX.tap();document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const k of['skins','items','pro'])$(k).style.display=b.dataset.t===k?'grid':'none';}));
+document.querySelectorAll('.tabs button').forEach(b=>on(b,'click',()=>{audio();SFX.tap();document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const k of['skins','items','pro'])$(k).style.display=b.dataset.t===k?'grid':'none';}));
 // Compras PRO (RevenueCat en la app; en la web sólo se conceden con ?debug, para probar el flujo)
 async function comprarPro(id){const r=await Iap.comprar(id);
  if(r==='ok'){pop(t('toast.pro'),'big');SFX.buy();Ads.banner(false);document.body.classList.remove('ads');drawHome();drawShop();}
  else if(r==='solo-app')showToast(t('toast.storeOnly'));
  else if(r==='error')showToast(t('toast.purchaseError'));}
-$('pro').addEventListener('click',async e=>{audio();const pk=e.target.closest('.pk'),rs=e.target.closest('#restore');
+on($('pro'),'click',async e=>{audio();const pk=e.target.closest('.pk'),rs=e.target.closest('#restore');
  if(pk){SFX.tap();if(Iap.tiene(pk.dataset.id))showToast(t('toast.alreadyPro'));else comprarPro(pk.dataset.id);}
  else if(rs){SFX.tap();showToast(await Iap.restaurar()?t('toast.restored'):t('toast.noRestore'));drawShop();drawHome();}});
-Iap.onCambio(()=>{drawShop();drawHome();import('./paper-voyager/tienda.js').then(m=>m.refreshShop?.()).catch(()=>{});if(Iap.pro){Ads.banner(false);document.body.classList.remove('ads');}});
-const openPanel=id=>{audio();SFX.tap();drawHome();drawShop();$(id).style.display='block';};
-import('./paper-voyager/tienda.js').catch(()=>{}); // precarga: la tienda se muestra recién cuando está armada (sin salto de layout)
-function openStore(tab){audio();SFX.tap();import('./paper-voyager/tienda.js').then(m=>m.openShop(ctx,tab)).catch(e=>{console.warn(e);$('shop').style.display='block';drawHome();drawShop();});}
-$('openShop').addEventListener('click',()=>openStore());
-$('openAlbum').addEventListener('click',()=>{audio();SFX.tap();import('./paper-voyager/album.js').then(m=>m.openBag(ctx)).catch(e=>console.warn(e));});$('openScores').addEventListener('click',()=>openPanel('scores'));
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{SFX.tap();$('shop').style.display='none';$('scores').style.display='none';$('mapPanel').style.display='none';const k=SKINS[browse];if(!owned.includes(k.id))pickSkin(SKINS.findIndex(x=>x.id===skinId));drawHome();}));
+hub('iap',f=>Iap.onCambio(f),()=>{drawShop();drawHome();import('./paper-voyager/tienda.js').then(m=>m.refreshShop?.()).catch(()=>{});if(Iap.pro){Ads.banner(false);document.body.classList.remove('ads');}});
+// Cada sección se abre con SCR.go: si había otro panel abierto, el nuevo aparece y el viejo se oculta en el mismo cuadro (con el módulo ya cargado, sin esperas)
+const openPanel=id=>SCR.go('openScores',()=>{audio();SFX.tap();drawHome();drawShop();$(id).style.display='block';});
+if(!TI)loadTI().catch(()=>{}); // precarga: la tienda se muestra recién cuando está armada (sin salto de layout)
+function openStore(tab){return SCR.go('openShop',()=>{audio();SFX.tap();if(TI){TI.openShop(ctx,tab);return;}return loadTI().then(m=>m.openShop(ctx,tab)).catch(e=>{console.warn(e);$('shop').style.display='block';drawHome();drawShop();});});}
+function openBag(){return SCR.go('openAlbum',()=>{audio();SFX.tap();if(AL){AL.openBag(ctx);return;}return loadAL().then(m=>m.openBag(ctx)).catch(e=>console.warn(e));});}
+document.querySelectorAll('[data-close]').forEach(b=>on(b,'click',()=>{SFX.tap();$('shop').style.display='none';$('scores').style.display='none';$('mapPanel').style.display='none';const k=SKINS[browse];if(!owned.includes(k.id))pickSkin(SKINS.findIndex(x=>x.id===skinId));drawHome();}));
 // Viaje libre: el inicio está en la ciudad donde estás; el mapa deja viajar a cualquier destino con pasaporte, pagando el pasaje.
 const REG=V.REGIONS[V.regionOf(WI)];
 $('worldChip').dataset.label=t('home.current');$('worldChip').innerHTML=theme.place.toUpperCase()+' · '+theme.country.toUpperCase()+'<small>'+t('map.chip')+'</small>';
 const passMini=(r,w=18)=>{const c=V.REGIONS[r];return `<svg viewBox="0 0 20 26" width="${w}" height="${w*1.3}" style="vertical-align:middle"><rect x="1.5" y="1.5" width="17" height="23" rx="2.5" fill="${c.color}" stroke="#1B1730" stroke-width="2"/><rect x="1.5" y="1.5" width="4" height="23" rx="1.5" fill="${c.dark}"/><circle cx="11.5" cy="11" r="4" fill="none" stroke="#F2B937" stroke-width="1.8"/><path d="M8 18.5h7" stroke="#F2B937" stroke-width="1.8" stroke-linecap="round"/></svg>`;};
-let mapData=null,mPick=WI;
+let mPick=WI; // mapData (el mundo del mapa) queda cacheado fuera de la sesión
 let startPick=false; // primer arranque: el mapa elige la ciudad de partida (gratis)
 const pinState=i=>startPick?{st:'ok',r:V.regionOf(i),cost:0}:V.destState(i,wallet);
 const pinCls={cur:'cur',ok:'done',nocoins:'lock nc',nopass:'lock np'};
@@ -1674,14 +1761,14 @@ const dSlide=i=>{V.syncAlbum?.();const th=THEMES[i],s=pinState(i),R=V.REGIONS[s.
 // Botón de la ficha del mapa: texto a la izquierda y precio en su propia pastilla, siempre en una sola línea
 function gtBtn(label,n){return '<span class="gtL">'+label+'</span><span class="gtP">'+pIco('moneda',18)+'<b>'+n+'</b></span>';}
 function goTrip(b){const i=+b.dataset.i,s=pinState(i);
- if(startPick){SFX.whoosh();b.textContent='✈ '+t('map.fly');V.pickStart(i);setTimeout(()=>location.reload(),650);return;}
+ if(startPick){SFX.whoosh();b.textContent='✈ '+t('map.fly');V.pickStart(i);setTimeout(relaunch,650);return;}
  if(s.st==='cur'){SFX.tap();$('mapPanel').style.display='none';$('play').click();return;}
- if(s.st==='nopass'){SFX.tap();$('mapPanel').style.display='none';openStore('pasaportes');return;}
+ if(s.st==='nopass'){SFX.tap();openStore('pasaportes');return;} // el mapa se oculta cuando la tienda ya está a la vista
  if(s.st==='nocoins'){SFX.nope();buzz(40);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');showToast(t('map.need',{n:s.cost-wallet}));if(offerOk('coins',OFFER.coins))setTimeout(()=>showOffer('coins'),700);return;}
  if(!buy(s.cost,THEMES[i].place))return;if(V.travel(i,wallet+s.cost)==null){wallet+=s.cost;store.set('wallet',wallet);return;}
  const dk=rollDelay(i); // viajar a otro destino cancela la ruta en curso (se detecta al recargar)
  if(dk){showDelay(i,dk);return;}
- SFX.whoosh();b.textContent='✈ '+t('map.bonVoyage');setTimeout(()=>location.reload(),650);}
+ SFX.whoosh();b.textContent='✈ '+t('map.bonVoyage');setTimeout(relaunch,650);}
 // Vuelo demorado: ~12% al elegir destino, nunca en los mundos 1-5, nunca dos viajes seguidos, nunca dentro de una ruta. ?mech=all lo fuerza la primera vez; ?delay=sea|rail|sky, siempre.
 function rollDelay(i){const cool=store.get('delayCool',0);store.set('delayCool',0);store.set('delay',null);
  const force=QD||(MECH_ALL&&!store.get('delaySeen',0));
@@ -1692,7 +1779,7 @@ function showDelay(i,k){const bd=$('delayBd'),ic={sea:art.BOAT,rail:art.TRAIN,sk
  const pl='<svg class="pl" viewBox="0 0 30 30" aria-hidden="true"><path fill="#34437F" d="M24 16.8v-2.3l-9-5.6V3.6a1.8 1.8 0 0 0-3.6 0v5.3l-9 5.6v2.3l9-2.9v5.8L9.1 21.4v1.9l4.1-1.1 4.1 1.1v-1.9L15 19.7V14z"/><circle cx="23" cy="23" r="6.2" fill="#EDB63B" stroke="#F6EBD0" stroke-width="1.8"/><path d="M23 19.8V23l2.3 1.5" fill="none" stroke="#3A2410" stroke-width="1.6" stroke-linecap="round"/></svg>';
  bd.innerHTML=`<div class="card"><div class="ribbon">${t('delay.title').toUpperCase()}</div><div class="dpic">${ic}${pl}</div><p>${t('delay.sub2',{medium:t('delay.'+k)})}</p><div class="dpay">${ico('coin')}${t('delay.pay',{m:V.DELAY_MULT})}</div><button class="btn green" id="delayOk">${t('delay.ok')}</button></div>`;
  bd.classList.add('on');SFX.nope();buzz([30,60,30]);$('mapPanel').style.display='none';
- $('delayOk').onclick=()=>{SFX.whoosh();bd.classList.remove('on');setTimeout(()=>location.reload(),350);};}
+ $('delayOk').onclick=()=>{SFX.whoosh();bd.classList.remove('on');setTimeout(relaunch,350);};}
 // Anuncio de las rutas: la primera vez que se abre la ficha de una ciudad con ruta (misma tarjeta de papel que el vuelo demorado). ?mech=all lo repite.
 // Rutas desbloqueadas: al terminar el primer destino el juego vuelve al mapa (y quizás cuenta la historia de Nilo); cuando no hay
 // ninguna escena en pantalla sale una tarjeta como las de mecánicas nuevas que presenta las rutas. Una sola vez (misma clave que routesIntro)
@@ -1717,7 +1804,7 @@ function passUnlock(){if(startPick||DIF.P<2||V.passGiftTaken()||!V.REGION_ORDER.
  setTimeout(()=>tryShow(0),1800);}
 function passGift(){store.set('passIntro',1);$('giftPass')?.remove();const d=document.createElement('div');d.id='giftPass';d.className='dim';d.style.cssText='display:flex;z-index:41';
  d.innerHTML='<div class="card"><div class="ribbon">'+t('pass.gift.title')+'</div>'+V.REGION_ORDER.filter(r=>!V.hasPass(r)).map(r=>{const R=V.REGIONS[r],n=V.destsOf(r).length;return '<button class="btn plain gpi" data-r="'+r+'">'+passMini(r,24)+'<span><b>'+R.pass+'</b><small>'+t(n===1?'store.dest.one':'store.dest.many',{n})+'</small></span><em>'+t('pass.gift.free')+'</em></button>';}).join('')+'</div>';
- d.addEventListener('click',e=>{const b=e.target.closest('.gpi');if(!b)return;if(V.giftPass(b.dataset.r)){SFX.stamp?.();buzz([60,30,40]);pop(t('toast.prize',{name:V.REGIONS[b.dataset.r].pass.toUpperCase()}),'big');d.remove();openMap();}});
+ on(d,'click',e=>{const b=e.target.closest('.gpi');if(!b)return;if(V.giftPass(b.dataset.r)){SFX.stamp?.();buzz([60,30,40]);pop(t('toast.prize',{name:V.REGIONS[b.dataset.r].pass.toUpperCase()}),'big');d.remove();openMap();}});
  document.body.appendChild(d);}
 function routesUnlock(){if(startPick||!mechOn('routes')||MECH_ALL||store.get('routesIntro',0))return;
  const tryShow=n=>{if($('mapPanel').style.display!=='block')return; // si cerró el mapa, se presenta la próxima vez que lo abra
@@ -1732,8 +1819,8 @@ function routesIntro(i){if(startPick||!mechOn('routes')||!V.routesOf(i).length||
  $('delayOk').onclick=()=>{SFX.tap();bd.classList.remove('on');};}
 // Ruta especial: se paga el viaje al primer destino y las demás ciudades son gratis (premio al completarla)
 function goRoute(b){const rt=V.ROUTES.find(r=>r.id===b.dataset.route);if(!rt)return;const first=+b.dataset.start,seq=V.routeSeq(rt,first),s=pinState(first);
- if(rt.cities.some(c=>!V.hasPass(V.regionOf(c)))){SFX.tap();$('mapPanel').style.display='none';openStore('pasaportes');return;}
- const go=()=>{store.set('route',{id:rt.id,i:0,seq});store.set('delay',null);SFX.whoosh();b.textContent='✈ '+t('map.bonVoyage');setTimeout(()=>location.reload(),650);};
+ if(rt.cities.some(c=>!V.hasPass(V.regionOf(c)))){SFX.tap();openStore('pasaportes');return;}
+ const go=()=>{store.set('route',{id:rt.id,i:0,seq});store.set('delay',null);SFX.whoosh();b.textContent='✈ '+t('map.bonVoyage');setTimeout(relaunch,650);};
  if(s.st==='cur'){go();return;}
  if(s.st==='nocoins'){SFX.nope();buzz(40);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');showToast(t('map.need',{n:s.cost-wallet}));if(offerOk('coins',OFFER.coins))setTimeout(()=>showOffer('coins'),700);return;}
  if(!buy(s.cost,THEMES[first].place))return;if(V.travel(first,wallet+s.cost)==null){wallet+=s.cost;store.set('wallet',wallet);return;}
@@ -1747,11 +1834,11 @@ function mapSelect(smooth){
  if(smooth){const v=$('mapView'),s=mapSc*mapZ,cw=M.W*s,c=v.scrollLeft+v.clientWidth/2;let best=null;for(let k=0;k<3;k++){const x=k*cw+M.pts[mPick][0]*s;if(best===null||Math.abs(x-c)<Math.abs(best-c))best=x;}v.scrollTo({left:best-v.clientWidth/2,top:mapZ>1.001?Math.max(0,58+M.pts[mPick][1]*s-(v.clientHeight-250)/2):0,behavior:'smooth'});}}
 function dRender(){const card=$('dCard');let tr=card.firstElementChild;
  if(!tr||!tr.classList.contains('dtrack')){card.innerHTML='<div class="dtrack"></div>';tr=card.firstElementChild;
-  tr.addEventListener('click',e=>{const r=e.target.closest('.goRoute');if(r){goRoute(r);return;}const b=e.target.closest('.goTrip');if(b)goTrip(b);});
+  on(tr,'click',e=>{const r=e.target.closest('.goRoute');if(r){goRoute(r);return;}const b=e.target.closest('.goTrip');if(b)goTrip(b);});
   const settle=()=>{if(tr._down)return;const w=tr.clientWidth||1,k=Math.round(tr.scrollLeft/w);if(Math.abs(tr.scrollLeft-k*w)>2){clearTimeout(dTmr);dTmr=setTimeout(settle,160);return;} /* sigue en movimiento: no recentrar a mitad del gesto */if(k!==2){mKp=(mKp+k-2+NW*2)%NW;dRender();}};
-  tr.addEventListener('touchstart',()=>{tr._down=1;clearTimeout(dTmr);},{passive:true});
-  tr.addEventListener('touchend',()=>{tr._down=0;clearTimeout(dTmr);dTmr=setTimeout(settle,140);},{passive:true});tr.addEventListener('touchcancel',()=>{tr._down=0;clearTimeout(dTmr);dTmr=setTimeout(settle,140);},{passive:true});
-  tr.addEventListener('scroll',()=>{const w=tr.clientWidth;if(!w)return;const idx=Math.round(tr.scrollLeft/w);
+  on(tr,'touchstart',()=>{tr._down=1;clearTimeout(dTmr);},{passive:true});
+  on(tr,'touchend',()=>{tr._down=0;clearTimeout(dTmr);dTmr=setTimeout(settle,140);},{passive:true});on(tr,'touchcancel',()=>{tr._down=0;clearTimeout(dTmr);dTmr=setTimeout(settle,140);},{passive:true});
+  on(tr,'scroll',()=>{const w=tr.clientWidth;if(!w)return;const idx=Math.round(tr.scrollLeft/w);
    if(idx!==tr._idx){tr._idx=idx;dFit(tr);const i=+tr.children[idx]?.dataset.i;if(i>=0&&i!==mPick){mPick=i;mapSelect(true);}}
    clearTimeout(dTmr);dTmr=setTimeout(settle,tr._down?9e9:140);},{passive:true});}
  // 5 tarjetas (±2): da margen para deslizar seguido mientras se reacomoda; siempre se vuelve a centrar en la del medio
@@ -1760,7 +1847,7 @@ function dRender(){const card=$('dCard');let tr=card.firstElementChild;
 // La ficha toma el alto de la tarjeta que se ve (no el de la más alta del carrusel): sin rutas queda de tamaño fijo
 function dFit(tr){const el=tr.children[tr._idx];if(el)tr.style.height=el.offsetHeight+'px';}
 function drawCard(){mKp=(mPick-WI+NW)%NW;dRender();mapSelect(false);}
-let mapKey='',mapSc=1,mapZ=1,mapNoTap=0;const landPNG={};const ZMAX=4;
+let mapKey='',mapSc=1,mapZ=1,mapNoTap=0;const ZMAX=4; // landPNG (tierra rasterizada) queda cacheada fuera de la sesión
 // zoom del mapa: mapZ multiplica la escala base (mapSc); los pines se contra-escalan (--pk) para no crecer
 function applyZoom(){const M=mapData,w=$('mapWorld'),i=$('mapIn'),v=$('mapView');if(!M||!i)return;const s=mapSc*mapZ;
  w.style.width=M.W*3*s+'px';w.style.height=M.H*s+'px';w.style.setProperty('--pk',1/mapZ);i.style.transform=`scale(${s})`;
@@ -1776,14 +1863,14 @@ function mapZoomInit(){const v=$('mapView');if(v._zi)return;v._zi=1;
  const box=()=>v.getBoundingClientRect(),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  let p0=0,z0=1,A=null;
  const ctr=(t,b)=>[(t[0].clientX+t[1].clientX)/2-b.left,(t[0].clientY+t[1].clientY)/2-b.top];
- v.addEventListener('touchstart',e=>{if(e.touches.length===2){mapStill(v);v.classList.add('pz');p0=dist(e.touches);z0=mapZ;mapNoTap=1;const b=box(),[fx,fy]=ctr(e.touches,b),s=mapSc*mapZ;A={cx:(v.scrollLeft+fx)/s,cy:(v.scrollTop+fy-58)/s};}},{passive:true});
- v.addEventListener('touchmove',e=>{if(e.touches.length===2&&p0){e.preventDefault();const b=box(),t=e.touches,[fx,fy]=ctr(t,b);zoomTo(z0*dist(t)/p0,fx,fy,A);}},{passive:false});
+ on(v,'touchstart',e=>{if(e.touches.length===2){mapStill(v);v.classList.add('pz');p0=dist(e.touches);z0=mapZ;mapNoTap=1;const b=box(),[fx,fy]=ctr(e.touches,b),s=mapSc*mapZ;A={cx:(v.scrollLeft+fx)/s,cy:(v.scrollTop+fy-58)/s};}},{passive:true});
+ on(v,'touchmove',e=>{if(e.touches.length===2&&p0){e.preventDefault();const b=box(),t=e.touches,[fx,fy]=ctr(t,b);zoomTo(z0*dist(t)/p0,fx,fy,A);}},{passive:false});
  const end=e=>{if(e.touches.length<2){p0=0;A=null;v.classList.remove('pz');}if(!e.touches.length)setTimeout(()=>{mapNoTap=0;},320);};
- v.addEventListener('touchend',end,{passive:true});v.addEventListener('touchcancel',end,{passive:true});
- v.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&!e.ctrlKey)return;e.preventDefault();mapStill(v);const b=box();zoomTo(mapZ*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX-b.left,e.clientY-b.top);},{passive:false});
+ on(v,'touchend',end,{passive:true});on(v,'touchcancel',end,{passive:true});
+ on(v,'wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&!e.ctrlKey)return;e.preventDefault();mapStill(v);const b=box();zoomTo(mapZ*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX-b.left,e.clientY-b.top);},{passive:false});
  // ratón: arrastrar para mover (el dedo ya lo hace el scroll nativo); un arrastre no cuenta como toque
  let dr=null;
- v.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)dr={x:e.clientX,y:e.clientY,l:v.scrollLeft,t:v.scrollTop,m:0};});
+ on(v,'pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)dr={x:e.clientX,y:e.clientY,l:v.scrollLeft,t:v.scrollTop,m:0};});
  addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.m&&Math.hypot(dx,dy)>5){dr.m=1;mapNoTap=1;v.classList.add('drag');}
   if(dr.m){v.scrollLeft=dr.l-dx;if(mapZ>1.001)v.scrollTop=dr.t-dy;}});
  addEventListener('pointerup',()=>{if(dr&&dr.m)setTimeout(()=>{mapNoTap=0;},0);dr=null;v.classList.remove('drag');});}
@@ -1807,36 +1894,25 @@ async function buildMap(){
  if(!landPNG[GP])landPNG[GP]=await (async()=>{try{const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(landSvg);await im.decode();const k=2,c=document.createElement('canvas');c.width=M.W*k;c.height=M.H*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   const b=await new Promise(r=>c.toBlob(r,'image/png'));return URL.createObjectURL(b);}catch(e){return 'data:image/svg+xml,'+encodeURIComponent(landSvg).replace(/'/g,'%27');}})();
  w.innerHTML=`<div id="mapIn" style="position:absolute;left:0;top:0;width:${W3}px;height:${M.H}px;transform-origin:0 0"><div style="position:absolute;left:0;top:0;width:${W3}px;height:${M.H}px;background:url('${landPNG[GP]}') repeat-x 0 0/${M.W}px ${M.H}px"></div><svg width="${W3}" height="${M.H}" style="position:absolute;left:0;top:0">${gs}</svg>${pn}</div>`;
- w.querySelectorAll('.mpin').forEach(e=>e.addEventListener('click',()=>{if(mapNoTap)return;SFX.tap();mPick=+e.dataset.i;drawCard();mapSelect(true);routesIntro(mPick);}));
+ w.querySelectorAll('.mpin').forEach(e=>on(e,'click',()=>{if(mapNoTap)return;SFX.tap();mPick=+e.dataset.i;drawCard();mapSelect(true);routesIntro(mPick);}));
  applyZoom();
 }
-async function openMap(){audio();SFX.tap();routesUnlock();passUnlock();$('mapSub').innerHTML=startPick?t('map.pickFirst'):t('map.youAreIn',{place:theme.place.toUpperCase()})+' · '+V.T.passports.map(r=>passMini(r,11)).join(' ');$('mapPanel').querySelector('h2').textContent=startPick?t('map.whereStart'):t('map.title');$('mapPanel').style.display='block';fitText($('mapPanel').querySelector('h2'),18);fitText($('mapSub'),7);
+function openMap(){if(SES.dead)return;return SCR.go('navMap',openMap0);}
+async function openMap0(){audio();SFX.tap();routesUnlock();passUnlock();$('mapSub').innerHTML=startPick?t('map.pickFirst'):t('map.youAreIn',{place:theme.place.toUpperCase()})+' · '+V.T.passports.map(r=>passMini(r,11)).join(' ');$('mapPanel').querySelector('h2').textContent=startPick?t('map.whereStart'):t('map.title');$('mapPanel').style.display='block';fitText($('mapPanel').querySelector('h2'),18);fitText($('mapSub'),7);
  await buildMap();mapZoomInit();$('mapWallet').textContent=fmtW(wallet);mapZ=1;applyZoom();const M=mapData,v=$('mapView'),sc=mapSc,cw=M.W*sc;v.scrollTop=0;
  mPick=startPick?18:WI;drawCard();v.scrollLeft=cw+M.pts[mPick][0]*sc-v.clientWidth/2; // primer arranque: Berlín (la ciudad de Nilo) ya viene marcada
  let wt=0;const wrap=()=>{const c=M.W*mapSc*mapZ;if(v.scrollLeft<c*.5)v.scrollLeft+=c;else if(v.scrollLeft>c*1.5)v.scrollLeft-=c;};
  v.onscroll=()=>{const c=M.W*mapSc*mapZ;clearTimeout(wt);if(v.scrollLeft<c*.12||v.scrollLeft>c*2.88-v.clientWidth)wrap();else wt=setTimeout(wrap,160);};}
 // prearma el mapa cuando el navegador está libre, así abre al instante
 (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>setTimeout(()=>buildMap().catch(()=>{}),2500));
-$('worldChip').addEventListener('click',openMap);
-$('mGear').addEventListener('click',e=>{e.stopPropagation();SFX.tap();const o=$('mSet').hidden;$('mSet').hidden=!o;$('mGear').setAttribute('aria-expanded',o);});
-$('menu').addEventListener('click',e=>{if(!e.target.closest('#mSet,#mGear'))$('mSet').hidden=true;});
-$('walletChip').addEventListener('click',()=>{audio();import('./paper-voyager/tienda.js').then(m=>{if(!m.offer(ctx,'coins'))$('openShop').click();}).catch(()=>$('openShop').click());});
-// la barra inferior queda fija sobre los paneles: marca la sección abierta y tocar otra cierra la actual
-{const NAVS=[['shop','openShop'],['scores','openScores'],['mapPanel','navMap']];
- const open=()=>{const o=id=>$(id).style.display==='block';for(const[id,b]of NAVS)if(o(id))return b;return document.querySelector('.panel.pva')?'openAlbum':document.querySelector('.panel.pvk')?'pvk':'navHome';}; // pvk = cofres / misiones (sin botón propio en la barra)
- // cambio directo entre paneles (tienda → mochila/mapa…): mientras el nuevo se arma, el inicio sigue oculto y la escena 3D en pausa, y el panel entra sin la animación desde transparente
- let swapTo=null,swapT=0;const endSwap=()=>{swapTo=null;document.body.classList.remove('pnlswap');};
- const sync=()=>{let on=open();const hold=on==='navHome'&&swapTo&&Date.now()<swapT;if(on!=='navHome'&&swapTo){swapTo=null;document.querySelectorAll('.panel').forEach(el=>{if(el.offsetParent!==null||el.style.display==='block')el.style.animation='none';});setTimeout(()=>{if(!swapTo)document.body.classList.remove('pnlswap');},350);}
-  if(hold)on=swapTo;$('menu').classList.toggle('pnl',on!=='navHome');document.body.classList.toggle('pnlopen',on!=='navHome');
-  document.querySelectorAll('#mNav button').forEach(b=>{const a=b.id===on;b.classList.toggle('on',a);if(a)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});};
- const closeAll=()=>{NAVS.forEach(([id])=>{$(id).style.display='none';$(id).style.animation='';});document.querySelectorAll('.panel.pva,.panel.pvk').forEach(e=>e.remove());sync();};
- $('mNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='navHome'){endSwap();closeAll();drawHome();return;}
-  const cur=open();if(cur!=='navHome'&&cur!==b.id){swapTo=b.id;swapT=Date.now()+1500;document.body.classList.add('pnlswap');setTimeout(()=>{if(swapTo===b.id){endSwap();sync();}},1600);}closeAll();},true);
- const mo=new MutationObserver(sync);NAVS.forEach(([id])=>mo.observe($(id),{attributes:true,attributeFilter:['style']}));mo.observe(document.body,{childList:true});
- // precarga los módulos de tienda y mochila cuando el navegador está libre: la primera apertura no espera ni redibuja
- (window.requestIdleCallback||(f=>setTimeout(f,2000)))(()=>setTimeout(()=>{import('./paper-voyager/tienda.js').catch(()=>{});import('./paper-voyager/album.js').catch(()=>{});},1500));}
-$('navMap').addEventListener('click',()=>$('worldChip').click());
-$('navHome').addEventListener('click',()=>{SFX.tap();});
+on($('worldChip'),'click',openMap);
+on($('mGear'),'click',e=>{e.stopPropagation();SFX.tap();const o=$('mSet').hidden;$('mSet').hidden=!o;$('mGear').setAttribute('aria-expanded',o);});
+on($('menu'),'click',e=>{if(!e.target.closest('#mSet,#mGear'))$('mSet').hidden=true;});
+on($('walletChip'),'click',()=>{audio();import('./paper-voyager/tienda.js').then(m=>{if(!m.offer(ctx,'coins'))$('openShop').click();}).catch(()=>$('openShop').click());});
+// la barra inferior la maneja el gestor de pantallas (SCR, fuera de la sesión): acá sólo se le dice cómo abrir cada sección
+SES.api.open={openShop:()=>openStore(),openAlbum:()=>openBag(),navMap:()=>openMap(),openScores:()=>openPanel('scores')};
+// precarga los módulos de tienda y mochila cuando el navegador está libre: la primera apertura no espera ni redibuja
+if(boot.first)(window.requestIdleCallback||(f=>setTimeout(f,2000)))(()=>setTimeout(()=>{loadTI().catch(()=>{});loadAL().catch(()=>{});},1500));
 // clima del mundo: cae, sube o sopla según el bioma
 {const wx=$('wx'),R=(a,b)=>a+Math.random()*(b-a),list=[],add=(k,o)=>list.push({k,...o});wx.className=theme.wx; // el clima se dibuja dentro del canvas 3D (setWeather): ya no hay <i> con animaciones CSS sobre el lienzo
  const leaf=[.8,.1,.8,.1],pet=[.7,.1,.7,.1],cir=[.5,.5,.5,.5],lan=[.35,.35,.35,.35],W={petals:[0,['#F7B7C8'],12,pet,[9,13],[6,9],[4,8]],snow:[0,['#FFFFFF'],22,cir,[5,10],0,[4,8]],leaves:[0,['#C9A23C','#7FA84F'],12,leaf,[10,14],[6,9],[4,8]],
@@ -1848,22 +1924,22 @@ $('navHome').addEventListener('click',()=>{SFX.tap();});
 // Congelar: detiene 8 s a los obstáculos vivos (tiburones, nubarrones, vagonetas)
 let frozenUntil=0;
 function drawFreeze(){const b=$('freezeBtn');b.style.display=stock.freeze>0||frozenUntil?'flex':'none';$('freezeN').textContent=stock.freeze||'';}
-$('freezeBtn').addEventListener('click',()=>{if(frozenUntil||stock.freeze<1||ended||!runner.started)return;stock.freeze--;store.set('items',stock);frozenUntil=1;freezeMovers(true);
+on($('freezeBtn'),'click',()=>{if(frozenUntil||stock.freeze<1||ended||!runner.started)return;stock.freeze--;store.set('items',stock);frozenUntil=1;freezeMovers(true);
  $('frost').style.opacity=1;$('freezeBtn').classList.add('on');pop(t('toast.frozen'),'big');[1568,1319,1047,784].forEach((f,i)=>tone(f,.18,'sine',.05,0,i*.05));noise(.3,{f:6000,q:2,v:.05});buzz([10,30,10]);drawFreeze();
  setTimeout(()=>{frozenUntil=0;freezeMovers(false);$('frost').style.opacity=0;$('freezeBtn').classList.remove('on');drawFreeze();},8000);});
 // jugo visual
 function sparks(n){for(let i=0;i<n;i++){const e=document.createElement('div');e.className='spark';const a=Math.random()*6.28,d=50+Math.random()*60;e.style.left='50%';e.style.top='54%';document.body.appendChild(e);e.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d-4}px,${Math.sin(a)*d-40}px) scale(.2) rotate(180deg)`,opacity:0}],{duration:420+Math.random()*200,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>e.remove();}}
 function flyCoin(){const t=$('coinPill').getBoundingClientRect(),e=document.createElement('div');e.className='fly';e.innerHTML=ico('coin');e.style.left=innerWidth/2-17+'px';e.style.top=innerHeight*.5+'px';document.body.appendChild(e);e.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${t.left+8-innerWidth/2}px,${t.top-innerHeight*.5}px) scale(.6)`}],{duration:380,easing:'cubic-bezier(.5,-.3,.7,1)'}).onfinish=()=>{e.remove();bump('coinPill');};}
-$('play').addEventListener('click',()=>{audio();const k=SKINS[browse];
+on($('play'),'click',()=>{audio();if(stale){relaunch();return;}const k=SKINS[browse]; // stale: cambió el pasaporte equipado (aduanas): primero se rearma el destino
  if(!owned.includes(k.id)){const p=$('play');if(!buy(k.price,k.name)){p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');return;}owned.push(k.id);store.set('owned',owned);skinId=k.id;store.set('skin',skinId);pop(t('toast.prize',{name:k.name.toUpperCase()}),'big');drawHome();drawShop();return;}
  if(!Vidas.puede()){SFX.nope();import('./paper-voyager/tienda.js').then(m=>m.noLives(ctx,()=>$('play').click()));return;}
  SFX.tap();const start=()=>{takeLife();useItems();menuOpen=false;$('menu').style.display='none';document.body.classList.remove('ads');Ads.banner(false);banner(theme.place.toUpperCase());begin();};
  const go0=()=>heroJump(start),go=()=>{const m=mechDue();if(m.length)showMech(m,go0);else go0();};
  if(DIF.P===0&&!store.get('tuto2',0))showTuto(go,3);else go();});
 function banner(txt,over=''){const b=$('banner');b.textContent=txt;if(over)b.insertAdjacentHTML('afterbegin','<small>'+over+'</small>');b.classList.toggle('long',txt.length>11);b.classList.remove('show');void b.offsetWidth;b.classList.add('show');}
-$('pause').addEventListener('click',()=>{if(ended||!runner.started)return;paused=true;runner.started=false;Music.mode='pause';Music.sync();$('paused').style.display='flex';});
-$('resume').addEventListener('click',()=>{$('paused').style.display='none';paused=false;begin();});
-$('quit').addEventListener('click',()=>{location.reload();}); // salir antes de llegar: no se cobran las monedas
+on($('pause'),'click',()=>{if(ended||!runner.started)return;paused=true;runner.started=false;Music.mode='pause';Music.sync();$('paused').style.display='flex';});
+on($('resume'),'click',()=>{$('paused').style.display='none';paused=false;begin();});
+on($('quit'),'click',()=>{relaunch();}); // salir antes de llegar: no se cobran las monedas
 // ── Primer arranque: composición del splash de diseño (logo + globo con Nilo) con el sol, las montañas y las nubes del juego; el globo cae, rebota y flota hasta que se toca; luego carga y el mapa pide la ciudad de partida ──
 let introOn=false;
 // Grano «tipo sol» horneado en la imagen (una sola vez): en Safari un filtro SVG sobre algo que se anima lo recalcula en cada cuadro y la intro se arrastraba.
@@ -1900,22 +1976,24 @@ const it=$('intro'),sp=$('splash');
  const slot=it.querySelector('.inl');let fi=1;const put=()=>{slot.innerHTML=uniqIds(NIL[fi%NIL.length]).replace('<svg','<svg x="0" y="0" width="120" height="120" overflow="visible"');};put();
  const wv=setInterval(()=>{if(!it.isConnected){clearInterval(wv);return;}fi++;put();},130);
  await Promise.all([...it.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
- it.style.display='block';document.body.classList.add('pickstart');introShown();let done=false;
- const go=()=>{if(done)return;done=true;try{audio();SFX.tap();}catch(e){}it.classList.add('out');setTimeout(()=>{it.remove();},380);
-  setTimeout(()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),520);introOn=false;document.body.classList.remove('pickstart');if(launch){drawHome();return;}startPick=true;document.body.classList.add('pickstart');
+ it.style.display='block';document.body.classList.add('pickstart');introShown();nativeSplashOff();let done=false;
+ // al tocar: la intro se desvanece recién cuando el inicio ya está dibujado entero, y directo hacia él (el splash oscuro ya no queda debajo)
+ const go=async()=>{if(done)return;done=true;try{audio();SFX.tap();}catch(e){}await sceneReady(1500);sp.remove();it.classList.add('out');setTimeout(()=>{it.remove();},380);
+  setTimeout(()=>{introOn=false;document.body.classList.remove('pickstart');if(launch){drawHome();return;}startPick=true;document.body.classList.add('pickstart');
    // Nilo da la bienvenida y explica el juego; termina pidiendo elegir el punto de partida (Berlín ya viene marcado)
    store.set('welcome',1);H.playWelcome(ctx).catch(()=>{}).then(()=>openMap());},1100);};
- it.addEventListener('click',go);}
+ on(it,'click',go);}
 // ── Puente para los módulos de pantallas (tienda.js, album.js, seleccion.js) ──
-const ctx={store,V,DESTINOS,SKINS,artFor,ITEMS,Iap,get wallet(){return wallet},get walletTxt(){return fmtW(wallet)},buy,addCoins(n){wallet+=n;store.set('wallet',wallet);},
+// Los módulos reciben CTX (siempre la sesión actual): un panel cacheado nunca queda apuntando a datos de una ronda vieja
+SES.ctx={relaunch,worldStale:()=>{stale=true;},store,V,DESTINOS,SKINS,artFor,ITEMS,Iap,get wallet(){return wallet},get walletTxt(){return fmtW(wallet)},buy,addCoins(n){wallet+=n;store.set('wallet',wallet);},
  get owned(){return owned},saveOwned(){store.set('owned',owned);},get ownedV(){return ownedV},saveOwnedV(){store.set('ownedv',ownedV);},get wear(){return wear},wornOf,thumbOf,currentHero:V.currentHero,setWear(id,sk){if(sk&&sk!=='base')wear[id]=sk;else delete wear[id];store.set('wear',wear);if(id===skinId){applySkin(id);}drawHome();},get skinId(){return skinId},setSkin(id){const i=SKINS.findIndex(k=>k.id===id);if(i>=0&&owned.includes(id))pickSkin(i);},
  get stock(){return stock},saveStock(){store.set('items',stock);},SFX,pop,toast:t=>showToast(t),buzz,refresh(){drawHome();$('sWallet').textContent=fmtW(wallet);$('mapWallet').textContent=fmtW(wallet);},
  tops:()=>store.get('tops',[]),drawRecords(el){const tops=store.get('tops',[]);el.innerHTML='<div class="top5">'+(tops.length?tops.map((e,i)=>`<div><i>${i+1}</i>${fmt(e.s)}<small>${(THEMES[(e.w-1)%NW]?.place||t('scores.world',{n:e.w})).toUpperCase()}<br>${new Date(e.t).toLocaleDateString(lang)}</small></div>`).join(''):'<p class="note">'+t('scores.empty')+'</p>')+'</div>';}};
 ctx.Ads=Ads;ctx.Vidas=Vidas;K.initCofres(ctx);
 // Vidas: chip en el inicio (corazón + cuántas quedan + cuánto falta para la próxima); ∞ durante la gracia (primeros viajes o días de un pack)
 {const L=Iap.legal||{};$('lkHelp').href=L.soporte||'#';$('lkPriv').href=L.privacidad||'#';$('lkTerms').href=(window.Capacitor?.getPlatform?.()==='ios'?L.eulaApple:L.terminos)||'#';}
-{const st=document.createElement('style');st.textContent=ICO_CSS;document.head.appendChild(st);$('livesChip').querySelector('svg').outerHTML=pIco('corazon',32);}
-autoGlyphs();
+{if(boot.first){const st=document.createElement('style');st.textContent=ICO_CSS;document.head.appendChild(st);}$('livesChip').querySelector('svg').outerHTML=pIco('corazon',32);}
+if(boot.first)autoGlyphs(); // un solo observador para toda la app
 // Gracia: vidas ilimitadas en los primeros GRACE_TRIPS viajes completos (que el primer día no choque contra el muro) o mientras dure el pack de inicio
 const GRACE_TRIPS=5,graceUntil=()=>+store.get('graceUntil',0)||0;
 ctx.graceTrips=()=>Math.max(0,GRACE_TRIPS-(V.T.trips||0));ctx.graceLeft=()=>Math.max(0,graceUntil()-Date.now());
@@ -1946,32 +2024,38 @@ function offerOk(k,o){if(!(window.Capacitor?.isNativePlatform?.()||Q.has('debug'
  if(k==='season')return store.get('of.season','')!==Iap.temporada;return Date.now()-(+store.get('of.'+k,0))>=(o.every||0);}
 function showOffer(k,cb){store.set('of.'+k,k==='season'?Iap.temporada:Date.now());import('./paper-voyager/tienda.js').then(m=>{if(!m.offer(ctx,k,cb))cb?.(false);}).catch(()=>cb?.(false));}
 // Al volver al inicio (después de cada viaje la página se recarga): primero la temporada nueva del mes, si no el pack de inicio
-function homeOffer(n=0){if(!menuOpen||V.needsPick())return;const ov=['intro','splash','travPick','tuto','mapPanel'].map(i=>document.getElementById(i)).find(e=>e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none')||document.body.classList.contains('pvh-on');if(ov){if(n<40)setTimeout(()=>homeOffer(n+1),1500);return;}
+function homeOffer(n=0){if(SES.dead||!menuOpen||V.needsPick())return;const ov=['intro','splash','travPick','tuto','mapPanel'].map(i=>document.getElementById(i)).find(e=>e&&e.offsetParent!==null&&getComputedStyle(e).display!=='none')||document.body.classList.contains('pvh-on');if(ov){if(n<40)setTimeout(()=>homeOffer(n+1),1500);return;}
  if(!Iap.temporadas.includes(Iap.temporada)&&offerOk('season',OFFER.season))showOffer('season');
  else if(!Iap.starter&&offerOk('starter',OFFER.starter))showOffer('starter');}
 // Antes de CUALQUIER video con recompensa (revivir, +1 vida, abrir cofre ya, duplicar): oferta de «sin anuncios». Si la compra, el premio llega sin video.
 Ads.setPreAd(()=>new Promise(ok=>{if(Iap.sinAnuncios||!offerOk('noads',OFFER.noads))return ok(false);showOffer('noads',ok);}));
 // Monedas compradas (consumibles): se suman al confirmar la compra
-Iap.onMonedas(n=>{wallet+=n;store.set('wallet',wallet);drawHome();});
-grantStarter();grantSeasons();Iap.onCambio(()=>{grantStarter();grantSeasons();});
+hub('coins',f=>Iap.onMonedas(f),n=>{wallet+=n;store.set('wallet',wallet);drawHome();});
+grantStarter();grantSeasons();hub('iap',f=>Iap.onCambio(f),()=>{grantStarter();grantSeasons();});
 function drawLives(){const n=$('livesN');if(!n)return;const inf=Vidas.infinito,v=Vidas.n,nx=Vidas.proxima();n.textContent=inf?'∞':v;$('livesT').textContent=reloj(!inf&&nx>0?nx:0);$('livesChip').classList.toggle('low',!inf&&v===0);}
-drawLives();setInterval(()=>{if(menuOpen||ended)drawLives();},1000);Vidas.onCambio(drawLives);Iap.onCambio(drawLives);
-$('livesChip').addEventListener('click',()=>{if(Vidas.infinito||Vidas.n>=Vidas.MAX)openStore('pro');else{audio();SFX.tap();import('./paper-voyager/tienda.js').then(m=>m.noLives(ctx));}});
+drawLives();setInterval(()=>{if(menuOpen||ended)drawLives();},1000);hub('lives',f=>Vidas.onCambio(f),drawLives);hub('iap',f=>Iap.onCambio(f),drawLives);
+on($('livesChip'),'click',()=>{if(Vidas.infinito||Vidas.n>=Vidas.MAX)openStore('pro');else{audio();SFX.tap();import('./paper-voyager/tienda.js').then(m=>m.noLives(ctx));}});
 // Historia del viajero: si se abrió un capítulo en el último viaje, su escena se cuenta al volver al inicio. ?historia=N la muestra para probar.
 {const hh=store.get('histHint',null);if(hh){store.set('histHint',null);setTimeout(()=>H.showHint(hh,t('diary.blockedOver',{n:hh.ch})),1400);} // llegaste a la ciudad del capítulo pero falta un requisito: se avisa qué
  // Bienvenida de Nilo: sale en el primer arranque, después de «Tocá para jugar» y antes de elegir la ciudad (ver firstRunIntro). ?bienvenida la repite
  if(menuOpen&&!V.needsPick()&&Q.has('bienvenida'))setTimeout(()=>H.playWelcome(ctx).then(()=>drawHome()),1300);
  const hp=H.pending(),qh=+Q.get('historia');if(hp||qh){if(hp)H.clearPending();setTimeout(()=>H.playScene(ctx,hp?.hero||V.heroId?.()||'nilo',hp?.ch||qh,{replay:!hp}).then(()=>drawHome()),1300);}
  else if(!hh)setTimeout(homeOffer,2200);} // oferta de pack al volver al inicio (si no hay escena de historia ni aviso)
-Ads.init();Iap.init();
+if(boot.first){Ads.init();Iap.init();}
 if(menuOpen){drawHome();drawShop();$('menu').style.display='block';heroLayout();heroFrame();}
 else{document.body.classList.remove('home');placeRouteBar();takeLife();if(!carry)useItems();else drawBoosts();setTimeout(()=>banner(theme.place.toUpperCase()),300);{const m=mechDue();if(m.length&&!carry)showMech(m,null);}}
 // Pantalla de bienvenida: la primera vez (con la elección del viajero) y en cada apertura en frío de la app (no en las recargas después de cada viaje)
-{let launched=false;try{launched=sessionStorage.getItem('pv.launched')==='1';sessionStorage.setItem('pv.launched','1');}catch(e){}
+if(boot.first){let launched=false;try{launched=sessionStorage.getItem('pv.launched')==='1';sessionStorage.setItem('pv.launched','1');}catch(e){}
 if(V.needsPick()&&menuOpen)firstRunIntro();else if(menuOpen&&!launched&&!Q.has('debug'))firstRunIntro(true);}
 if(REFUND)setTimeout(()=>showToast(t('toast.refund',{n:REFUND})),1800); // reembolso único por los viajeros que salieron del elenco
-else if(menuOpen){let m=null;try{m=sessionStorage.getItem('pv.map');sessionStorage.removeItem('pv.map');}catch{}if(m)setTimeout(openMap,900);}
-(document.fonts?.ready||Promise.resolve()).then(()=>setTimeout(()=>{if(introOn)return;const sp=$('splash');sp.style.opacity=0;setTimeout(()=>sp.remove(),520);},250));
-if(DEBUG)window.__dbg={drawBreakdown,runnerStats,ctx,showOffer,nextWorld,endGame,heroWave,setWeather,qualityInfo,pop,cust,custClosed,custItems,spans,EQ,DELAYED,route,rollDelay,goRoute,blockSet,movers,prevExit,refreshHints,driftTramos,decoyIds,boost,stock,useItems,driftLand,Music,nextWorld,openMap,V,ctx,runner,zone,rides,blockers,coins,driftRows,stats:runnerStats,get score(){return score},get wallet(){return wallet},get chests(){return chests},get streak(){return streak},boostUntil,boost,prog,onGameOver,GOAL,RUNWAY,START,stage,buildToward,isRockCell,targetRow,railT,drift};
+else if(menuOpen){let m=null;try{m=sessionStorage.getItem('pv.map');sessionStorage.removeItem('pv.map');}catch{}if(m)setTimeout(openMap,boot.first?900:0);} // al relanzar, el mapa ya está abierto cuando se levanta el telón
+// el splash se va cuando la escena ya dibujó un cuadro completo (texturas subidas): el inicio aparece entero, sin el paso por oscuro
+if(boot.first)Promise.all([document.fonts?.ready,sceneReady(4000)]).then(()=>{const sp=$('splash');if(introOn||SES.dead||!sp)return;nativeSplashOff();sp.style.opacity=0;setTimeout(()=>sp.remove(),520);});
+if(DEBUG)window.__dbg={sceneReady,relaunch,SCR,drawBreakdown,runnerStats,ctx,showOffer,nextWorld,endGame,heroWave,setWeather,qualityInfo,pop,cust,custClosed,custItems,spans,EQ,DELAYED,route,rollDelay,goRoute,blockSet,movers,prevExit,refreshHints,driftTramos,decoyIds,boost,stock,useItems,driftLand,Music,nextWorld,openMap,V,ctx,runner,zone,rides,blockers,coins,driftRows,stats:runnerStats,get score(){return score},get wallet(){return wallet},get chests(){return chests},get streak(){return streak},boostUntil,boost,prog,onGameOver,GOAL,RUNWAY,START,stage,buildToward,isRockCell,targetRow,railT,drift};
+
+SES.api.drawHome=drawHome;SES.api.onHome=()=>{if(stale&&menuOpen)relaunch();};
+return SES;
+}
+await runSession({first:true});
 </script>
 </body></html>

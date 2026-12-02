@@ -613,11 +613,14 @@ const BAG_CSS = `
 .pvp-go{margin-top:10px;display:flex;align-items:center;gap:10px;padding-left:6px;font:700 11.5px Nunito;color:#6B4E26}.pvp-go .btn{width:auto;flex:none;padding:0 16px;height:44px;font-size:16px}
 `;
 let LOCKS = 0;
+const unlock = () => { if (--LOCKS <= 0) { LOCKS = 0; document.documentElement.classList.remove('pvlock'); } };
 function lockScroll(root) {
   LOCKS++; document.documentElement.classList.add('pvlock');
-  const mo = new MutationObserver(() => { if (!root.isConnected) { mo.disconnect(); if (--LOCKS <= 0) { LOCKS = 0; document.documentElement.classList.remove('pvlock'); } } });
+  const mo = new MutationObserver(() => { if (!root.isConnected) { mo.disconnect(); unlock(); } });
   mo.observe(document.body, { childList: true });
 }
+// Paneles cacheados (mochila): se ocultan en vez de quitarse, así que el bloqueo va con mostrar/ocultar
+function lockShown(root, on) { if (!!root._lk === on) return; root._lk = on; if (on) { LOCKS++; document.documentElement.classList.add('pvlock'); } else unlock(); }
 function bagCss() { css(); if (document.getElementById('pvBagCss')) return; const st = document.createElement('style'); st.id = 'pvBagCss'; st.textContent = BAG_CSS; document.head.appendChild(st); }
 
 // Libreta de pasaporte (lienzo 100×134), del color de la región
@@ -640,12 +643,17 @@ function openShopTab(ctx, tab) {
 export function openBag(ctx) {
   bagCss();
   const V = ctx.V || VV, sfx = n => { try { ctx.SFX?.[n]?.(); } catch (e) {} };
-  document.querySelectorAll('.pvbag').forEach(e => e.remove());
   V.syncAlbum?.(); // el álbum de la mochila es el del personaje actual
-  const root = document.createElement('div'); root.className = 'panel pva pvbag'; root.style.display = 'block'; document.body.appendChild(root); lockScroll(root);
+  // el panel se arma una vez y queda oculto (gestor de pantallas): al volver a abrirlo se redibuja con los datos frescos
+  let root = document.querySelector('.pvbag');
+  if (!root) { root = document.createElement('div'); root.className = 'panel pva pvbag'; document.body.appendChild(root); }
+  root.style.display = 'block'; lockShown(root, true);
   let idx = 0;
-  const eq0 = V.passEq ? V.passEq() : null; // si cambia el pasaporte equipado, el destino se regenera al cerrar para aplicar las aduanas
-  const close = () => { root.remove(); sfx('tap'); if ((V.passEq ? V.passEq() : null) !== eq0) { try { sessionStorage.removeItem('pv.auto'); } catch (e) {} setTimeout(() => location.reload(), 120); } };
+  const eq0 = V.passEq ? V.passEq() : null; // si cambia el pasaporte equipado, el destino se regenera para aplicar las aduanas
+  const changed = () => (V.passEq ? V.passEq() : null) !== eq0;
+  const hide = () => { root.style.display = 'none'; lockShown(root, false); };
+  root._hide = () => { hide(); if (changed()) ctx.worldStale?.(); }; // al pasar a otra sección: el destino se rearma al volver al inicio
+  const close = () => { hide(); sfx('tap'); if (changed()) { try { sessionStorage.removeItem('pv.auto'); } catch (e) {} setTimeout(() => ctx.relaunch ? ctx.relaunch() : location.reload(), 120); } };
   function draw() {
     const P = V.PHOTO, pass = V.T.passports || [], nReg = V.REGION_ORDER.length;
     const svAll = V.SOUVENIRS.filter(s => P.owned.includes(s.id)), sv = svAll.slice(0, 6); // sobre la mesa van 6 como mucho; el resto en VER TODOS
@@ -672,7 +680,7 @@ export function openBag(ctx) {
     q('[data-rop]').onclick = e => flyCloth(e.currentTarget);
     q('[data-pas]').onclick = e => flyPass(e.currentTarget);
     q('[data-dia]').onclick = e => flyDiary(e.currentTarget);
-    q('[data-shop]')?.addEventListener('click', () => { close(); openShopTab(ctx, 'objetos:sou'); });
+    q('[data-shop]')?.addEventListener('click', () => { sfx('tap'); root._hide(); openShopTab(ctx, 'objetos:sou'); });
     if (sv.length) souvenirs(sv);
     warmCloth();
   }
@@ -937,7 +945,7 @@ export function openCloth(ctx, onClose, opts = {}) {
       }).join('')}</div>`;
     root.querySelector('[data-x]').onclick = close;
     root.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { sfx('tap'); equipSkin(ctx, hero, b.dataset.eq); draw(); });
-    root.querySelectorAll('[data-shop]').forEach(b => b.onclick = () => { sfx('tap'); document.querySelectorAll('.pvbag').forEach(e => e.remove()); root.remove(); openShopTab(ctx, 'viajeros'); });
+    root.querySelectorAll('[data-shop]').forEach(b => b.onclick = () => { sfx('tap'); document.querySelectorAll('.pvbag').forEach(e => e._hide ? e._hide() : e.remove()); root.remove(); openShopTab(ctx, 'viajeros'); });
     root.scrollTop = keep;
   }
   draw();
@@ -1016,6 +1024,6 @@ export function openPassport(ctx, onClose, opts = {}) {
   root.querySelector('[data-x]').onclick = close;
   const paintEq = () => root.querySelectorAll('.pvp-r').forEach(el => { const b = el.querySelector('[data-eq]'); if (!b) return; const on = eq() === b.dataset.eq; el.classList.toggle('eq', on); b.classList.toggle('on', on); b.textContent = on ? '✓ ' + tt('pass.equipped') : tt('pass.equip'); });
   root.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { sfx('tap'); V.setPassEq(eq() === b.dataset.eq ? null : b.dataset.eq); paintEq(); });
-  root.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { sfx('tap'); document.querySelectorAll('.pvbag').forEach(e => e.remove()); root.remove(); openShopTab(ctx, 'pasaportes'); });
+  root.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { sfx('tap'); document.querySelectorAll('.pvbag').forEach(e => e._hide ? e._hide() : e.remove()); root.remove(); openShopTab(ctx, 'pasaportes'); });
   return root;
 }
