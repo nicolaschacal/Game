@@ -59,10 +59,24 @@ function dotMask(t) {
 }
 let _sn = null; // ruido gris claro (≈ 0.86–1): textura de papel para las figuras recortadas
 function spriteNoise() { if (_sn) return _sn; _sn = canvas(96); const x = _sn.getContext('2d'), d = x.createImageData(96, 96); for (let i = 0; i < d.data.length; i += 4) { const v = 236 + Math.random() * 20 | 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); return _sn; }
+// Caché persistente de sprites ya horneados (Cache Storage): el recorte de papel se calcula una sola vez por dibujo y en las recargas
+// siguientes (después de cada viaje la página se recarga) se carga el PNG ya listo, que se decodifica fuera del hilo principal.
+const SPRITE_CACHE = 'pv-sprites-v1';
+let _spc = null;
+const spriteCache = () => _spc || (_spc = (typeof caches !== 'undefined' ? caches.open(SPRITE_CACHE).catch(() => null) : Promise.resolve(null)));
+const spriteKey = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return '/__pv_sprite/' + h.toString(36) + '-' + s.length.toString(36) + (paper.grainOn() ? 'g' : 'n') + '.png'; };
 function paperTexture(svg) {
   if (texCache.has(svg)) return texCache.get(svg);
   const S = 256, M = 12, c = canvas(S), t = tex(c);
   texCache.set(svg, t);
+  const key = spriteKey(svg);
+  spriteCache().then(cc => cc && cc.match(key)).then(r => r && r.blob()).then(b => b && createImageBitmap(b)).then(bm => {
+    if (bm) { c.getContext('2d').drawImage(bm, 0, 0); bm.close?.(); t.needsUpdate = true; t.userData.ok = true; return; }
+    bakePaper(svg, S, M, c, t, key);
+  }).catch(() => bakePaper(svg, S, M, c, t, key));
+  return t;
+}
+function bakePaper(svg, S, M, c, t, key) {
   // los SVG del elenco ya traen xmlns (y algunos width/height): se quitan antes de agregarlos, porque un atributo repetido invalida el SVG y Safari/Chrome no lo dibujan (el héroe quedaba invisible en la carrera)
   const s = svg.replace(/<svg\b([^>]*)>/, (m, at) => '<svg xmlns="http://www.w3.org/2000/svg" width="' + S + '" height="' + S + '"' + at.replace(/\s(xmlns|width|height)=("[^"]*"|'[^']*')/g, '') + '>');
   const img = new Image();
@@ -84,9 +98,11 @@ function paperTexture(svg) {
       o.putImageData(id, 0, 0);
     }
     t.needsUpdate = true; t.userData.ok = true;
+    // guardar el resultado para las próximas cargas (cuando el navegador esté libre)
+    const save = () => c.toBlob(b => { if (b) spriteCache().then(cc => cc && cc.put(key, new Response(b, { headers: { 'Content-Type': 'image/png' } }))).catch(() => {}); }, 'image/png');
+    if (window.requestIdleCallback) requestIdleCallback(save, { timeout: 1500 }); else setTimeout(save, 300);
   });
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
-  return t;
 }
 
 // ---------- Horizonte de papel: cada silueta se pinta una vez en un canvas (cacheado) como cartulina recortada ----------
