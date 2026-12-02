@@ -68,12 +68,20 @@ export function drawHomeChest(el) {
 }
 
 // ── Panel COFRES ──
+// Panel de cofres / misiones: uno por tipo, cacheado. Abrir uno oculta el otro (comparten lugar en la barra)
+function panelK(cls) {
+  const sel = '.' + cls.split(' ').join('.');
+  document.querySelectorAll('.panel.pvk').forEach(e => { if (!e.matches(sel) && e.style.display !== 'none') (e._hide ? e._hide() : e.remove()); });
+  let root = document.querySelector(sel);
+  if (!root) { root = document.createElement('div'); root.className = 'panel ' + cls; document.body.appendChild(root); }
+  root.style.display = 'block'; return root;
+}
 export function openCofres(ctx, onClose) {
   C = ctx || C; css();
-  document.querySelectorAll('.pvk').forEach(e => e.remove());
-  const root = document.createElement('div'); root.className = 'panel pvk'; root.style.display = 'block'; document.body.appendChild(root);
+  const root = panelK('pvk pvkc'); // se arma una vez y queda oculto (gestor de pantallas); al abrir se redibuja con datos frescos
   let tick = null;
-  const close = () => { clearInterval(tick); root.remove(); sfx('tap'); try { onClose?.(); } catch (e) {} };
+  root._hide = () => { clearInterval(tick); root.style.display = 'none'; };
+  const close = () => { root._hide(); sfx('tap'); try { onClose?.(); } catch (e) {} };
   function draw() {
     const S = load(), pro = !!C.Iap?.pro;
     const slot = (c, i) => {
@@ -103,7 +111,7 @@ export function openCofres(ctx, onClose) {
   }
   draw();
   tick = setInterval(() => {
-    if (!root.isConnected) return clearInterval(tick);
+    if (!root.isConnected || root.style.display === 'none') return clearInterval(tick);
     let redo = false;
     root.querySelectorAll('[data-left]').forEach(e => { const l = +e.dataset.left - now(); if (l <= 0) redo = true; else e.textContent = fmtT(l); });
     if (redo) draw();
@@ -181,17 +189,17 @@ export function reveal(tier = 'madera') {
 // m = { prog, pool, mult(level) , coins(level) , icon(id) }
 export function openMisiones(ctx, m) {
   C = ctx || C; css();
-  document.querySelectorAll('.pvk').forEach(e => e.remove());
-  const root = document.createElement('div'); root.className = 'panel pvk pvm'; root.style.display = 'block'; document.body.appendChild(root);
+  const root = panelK('pvk pvm');
+  root._hide = () => { root.style.display = 'none'; };
   const P = m.prog, L = P.level + 1;
   root.innerHTML = `<div class="head"><button class="round close" data-x aria-label="${tt('common.close')}">✕</button><small>${tt('mission.panelSub', { level: L, mult: m.mult(P.level) })}</small><h2>${tt('mission.panel')}</h2></div>
 <div class="mlv"><div class="mx">x${m.mult(P.level)}</div><div><b>${tt('mission.lvl', { level: L })}</b><small>${tt('mission.howMult')}</small></div></div>
 <div class="mls">${P.set.map(x => { const M = m.pool[x.id], pc = Math.round(x.n / x.goal * 100); return `<div class="mit${x.done ? ' ok' : ''}"><div class="mi">${m.icon(M.ico)}</div><div class="mt"><b>${M.t(x.goal)}</b><div class="bar"><i style="width:${pc}%"></i></div></div><div class="mr">${x.done ? '✓' : `<span>${chestArt('plata')}</span>`}<small>${x.done ? tt('mission.got') : x.n + '/' + x.goal}</small></div></div>`; }).join('')}</div>
 <div class="mnext"><span>${chestArt('oro')}</span><div><b>${tt('mission.next', { level: L + 1 })}</b><small>${tt('mission.nextReward', { mult: m.mult(P.level + 1), coins: m.coins(P.level + 1) })}</small></div></div>
 <button class="btn green mplay">${tt('menu.play')}</button>`;
-  const close = () => { root.remove(); sfx('tap'); };
+  const close = () => { root._hide(); sfx('tap'); };
   root.querySelector('[data-x]').onclick = close;
-  root.querySelector('.mplay').onclick = () => { root.remove(); document.getElementById('play')?.click(); };
+  root.querySelector('.mplay').onclick = () => { root._hide(); document.getElementById('play')?.click(); };
   return root;
 }
 
