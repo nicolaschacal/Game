@@ -23,7 +23,7 @@ export const CONFIG = {
   admob: {
     android: { banner: 'ca-app-pub-5234060487291612/7768338943', interstitial: 'ca-app-pub-5234060487291612/4380979468', rewarded: 'ca-app-pub-5234060487291612/2604863361' },
     ios: { banner: 'ca-app-pub-5234060487291612/7576767255', interstitial: 'ca-app-pub-5234060487291612/9250162763', rewarded: 'ca-app-pub-5234060487291612/6263685587' },
-    testing: false, // true = anuncios de prueba de Google en todos los teléfonos (sólo para desarrollo)
+    testing: true, // anuncios de prueba mientras la app no está en producción (evita clics inválidos). Al publicar: false
   },
   revenuecat: {
     // Clave de prueba (Test Store). Para producción: una clave pública por plataforma (goog_… / appl_…) desde el panel de RevenueCat.
