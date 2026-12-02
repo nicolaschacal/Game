@@ -68,6 +68,7 @@ const spriteKey = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length;
 function paperTexture(svg) {
   if (texCache.has(svg)) return texCache.get(svg);
   const S = 256, M = 12, c = canvas(S), t = tex(c);
+  t.userData.paper = true; // sceneReady espera a que esté horneada (userData.ok)
   texCache.set(svg, t);
   const key = spriteKey(svg);
   spriteCache().then(cc => cc && cc.match(key)).then(r => r && r.blob()).then(b => b && createImageBitmap(b)).then(bm => {
@@ -356,7 +357,7 @@ function engine() {
   renderer.info.autoReset = false; // la pasada del clima añade otro render(); se reinicia a mano una vez por cuadro
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.domElement.className = 'stage-canvas';
-  E = { renderer, ray: (() => { const r = new THREE.Raycaster(); r.layers.enableAll(); return r; })(), raf: 0, worlds: {}, active: null, t0: performance.now(), dprCap: 2, qi: 0, qSum: 0, qN: 0, qT: 0, qGood: 0, qBad: 0, qHold: 0, next: 0 };
+  E = { renderer, ray: (() => { const r = new THREE.Raycaster(); r.layers.enableAll(); return r; })(), raf: 0, worlds: {}, active: null, t0: performance.now(), dprCap: 2, qi: 0, qSum: 0, qN: 0, qT: 0, qGood: 0, qBad: 0, qHold: 0, next: 0, readyQ: [] };
   applyDpr();
   const el = renderer.domElement; let down = null; const pts = new Map(); let pinch0 = 0;
   const rayAt = e => { const r = el.getBoundingClientRect(); E.ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), E.W.camera); return E.ray; };
@@ -391,7 +392,12 @@ function engine() {
   return E;
 }
 function attach(host, W) {
-  engine(); E.W = W; E.active = W.name; E.host = host; E.ovEl = host.querySelector('.stage-ov');
+  engine(); E.W = W; E.active = W.name; E.host = host;
+  const ov = host.querySelector('.stage-ov');
+  if (ov !== E.ovEl) { // etiquetas ancladas: la lista se guarda y se rehace sólo cuando cambian (antes se buscaba en cada cuadro)
+    E.ovMo?.disconnect(); E.ovEl = ov; E.anchors = null;
+    if (ov) { E.ovMo = new MutationObserver(() => { E.anchors = null; }); E.ovMo.observe(ov, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-anchor'] }); }
+  }
   if (host.firstChild !== E.renderer.domElement) host.prepend(E.renderer.domElement); resize();
   if (!E.raf) loop();
 }
@@ -425,24 +431,54 @@ function loop() {
   E.raf = requestAnimationFrame(loop);
   if (!E.renderer.domElement.isConnected) { cancelAnimationFrame(E.raf); E.raf = 0; return; }
   if (document.hidden) return;
-  const cap = renderPol ? renderPol() : 60; // 0 = el lienzo está tapado por un panel opaco: no se actualiza ni se dibuja; 30 = inicio/pausa/fin
+  if (E.readyQ.length) readyTick(); // alguien espera el primer cuadro completo
+  let cap = renderPol ? renderPol() : 60; // 0 = el lienzo está tapado por un panel opaco: no se actualiza ni se dibuja; 30 = inicio/pausa/fin
+  if (!cap && E.readyQ.length) { // tapado (splash, telón, panel) pero alguien espera el primer cuadro completo: se dibuja igual, sin gastar de más
+    if (E.readyQ.every(q => q.d) && !texturesReady()) return; // ya hubo un cuadro (armó el horizonte y la ventana visible): espera a las texturas sin redibujar
+    cap = 60;
+  }
   if (!cap) return;
   const now = performance.now();
   if (cap < 60) { if (now - (E.lastDraw || 0) < 1000 / cap - 4) return; }
   else { if (now < E.next - 1.5) return; E.next = Math.max(E.next + 1000 / 60, now - 1000 / 60); } // tope de 60 fps: en pantallas de 120 Hz (ProMotion) se salta un cuadro de cada dos
   adaptQuality(cap, now, now - (E.lastDraw || now)); E.lastDraw = now;
+  drawFrame();
+}
+// Un cuadro: actualiza el mundo, ubica las etiquetas ancladas y dibuja (lo usan el bucle y sceneReady)
+function drawFrame() {
   const t = (performance.now() - E.t0) / 1000, dt = Math.min(.05, t - (E.last || t)); E.last = t;
   E.W.update(t, dt);
-  E.ovEl?.querySelectorAll('[data-anchor]').forEach(el => {
-    const foot = 'foot' in el.dataset, p = screenOf(el.dataset.anchor, E.W, foot); if (!p) return el.style.display = 'none';
-    el.style.display = ''; el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, ${foot ? '4px' : '-100%'})`;
-  });
+  if (E.ovEl) {
+    const A = E.anchors ||= [...E.ovEl.querySelectorAll('[data-anchor]')];
+    for (const el of A) {
+      const foot = 'foot' in el.dataset, p = screenOf(el.dataset.anchor, E.W, foot); if (!p) { el.style.display = 'none'; continue; }
+      el.style.display = ''; el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, ${foot ? '4px' : '-100%'})`;
+    }
+  }
   if (E.W.tb) tileBatchFlush(E.W);
   const r0 = E.renderer; r0.info.reset();
   if (E.W.bg) { const r = E.renderer; r.autoClear = false; r.clear(); r.render(E.W.bg.scene, E.W.bg.cam); r.clearDepth(); r.render(E.W.scene, E.W.camera); r.autoClear = true; }
   else E.renderer.render(E.W.scene, E.W.camera);
   if (E.W.opts?.runner) spriteBatchFlush(E.W); // para el próximo cuadro (usa las posiciones recién calculadas)
   renderWeather(t);
+  if (E.readyQ.length) { const ok = texturesReady(); E.readyQ.forEach(q => { q.d = true; q.n = ok ? q.n + 1 : 0; }); }
+}
+// ── Primer cuadro completo ──
+// sceneReady(): se resuelve cuando las láminas de papel a la vista ya están horneadas y subidas a la GPU y ya se dibujó (y presentó) un cuadro con ellas.
+// Así el inicio no aparece con recortes en blanco ni a medio dibujar. maxMs: tope por si alguna textura no llega nunca.
+export function sceneReady(maxMs = 3000) {
+  if (!E?.W) return Promise.resolve(false);
+  return new Promise(res => E.readyQ.push({ res, end: performance.now() + maxMs, n: 0 }));
+}
+function texturesReady() {
+  const W = E.W, pend = m => { const t = m?.map; return !!t && t.userData.paper && !t.userData.ok; };
+  for (const o of W.items.values()) if (o.group.visible && o.mon && o.sprite && pend(o.sprite.material)) return false;
+  const U = W.look?.userData; if (U) for (const m of [...(U.far || []), ...(U.props || [])]) if (pend(m.material)) return false;
+  return true;
+}
+function readyTick() {
+  const now = performance.now();
+  E.readyQ = E.readyQ.filter(q => { const done = q.n >= 1 || now > q.end; if (done) q.res(q.n >= 1); return !done; }); // n ≥ 1: el cuadro completo ya se dibujó en una vuelta anterior (ya está en pantalla)
 }
 // Calidad adaptativa: promedio del tiempo entre cuadros dibujados en ventanas de ~2 s (sólo a 60 fps, no en menú/pausa).
 // Antes bajaba con > 20 ms (= 50 fps, y en el iPhone eso pasa por cualquier tirón suelto) hasta pixelRatio 1, que en una pantalla
@@ -653,6 +689,7 @@ const ART_W = { farol: .5, pino: .74, bambu: .52, arbusto: .72, flores: .56, roc
 const NIGHT_FOG = new THREE.Color('#2A3262'), NIGHT_GROUND = new THREE.Color('#38446E');
 const GLOW = { farol: { c: '#FFB45A', p: 1.6 }, chochin: { c: '#FF8A5A', p: 1.3 }, brasero: { c: '#FF7A3A', p: 1.4, always: true }, incienso: { c: '#FFC27A', p: .8 } };
 const GROUND_C = { empty: '#D9D2C2', grass: '#8DBF5E', moss: '#5F9447', dirt: '#B98D5A', sand: '#E2CE97', slate: '#AAA59B', snow: '#F3F0EA', water: '#5AA5D2', road: '#555D68', ice: '#B8E3F4', wood: '#A9794D', stone: '#858B91', lava: '#D85A35', void: '#4A426C', deep: '#2E6591', sky: '#E6F5FF', tarmac: '#4A4658' };
+const GROUND_DEF = { ...GROUND_C }; // colores por defecto: cada destino puede teñir alguno (setGroundColor) y al cambiar de destino se vuelve a estos
 const STRATA = ['#A47D55', '#93704C', '#8A8075'];
 // Cielo de papel: madrugada, amanecer, mañana, tarde, atardecer, noche
 const PK = [
@@ -1363,7 +1400,7 @@ export function drawBreakdown() {
   if (W.bg) W.bg.scene.traverse(o => { if (!(o.isMesh || o.isSprite) || !vis(o)) return; const k = 'fondo:' + (o.name || o.material?.type || '?') + (o.material?.map ? '+tex' : ''); out[k] = (out[k] || 0) + 1; });
   return Object.entries(out).sort((a, b) => b[1] - a[1]);
 }
-export function runnerStats() { const W = E?.worlds.sanct; return { calls: E.renderer.info.render.calls, tris: E.renderer.info.render.triangles, tiles: W.tops.size, items: W.items.size }; }
+export function runnerStats() { const W = E?.worlds.sanct; return { calls: E.renderer.info.render.calls, tris: E.renderer.info.render.triangles, tiles: W.tops.size, items: W.items.size, geo: E.renderer.info.memory.geometries, tex: E.renderer.info.memory.textures, progs: E.renderer.info.programs?.length }; }
 export function runnerPulse(kind = 'squash') {
   const W = E?.worlds.sanct, R = W?.opts?.runner; if (!R) return;
   const o = W.items.get(R.onBoat && R.boatId ? R.boatId : R.playerId); if (!o) return;
@@ -1549,7 +1586,7 @@ export function driftOff(kinds) {
   W.driftM.forEach((m, key) => {
     const y = +key.split(',')[1], kind = W.opts.zone?.[y]; if (!kinds.includes(kind)) return;
     const k = (m.material === driftTex(kind).r ? 'r' : 'l') + kind;
-    m.material = dim[k] ||= new THREE.MeshBasicMaterial({ map: (() => { const tx = m.material.map.clone(); tx.needsUpdate = true; return tx; })(), transparent: true, opacity: .2, color: '#8a8a8a', depthWrite: false });
+    m.userData.dim = true; m.material = dim[k] ||= new THREE.MeshBasicMaterial({ map: (() => { const tx = m.material.map.clone(); tx.needsUpdate = true; return tx; })(), transparent: true, opacity: .2, color: '#8a8a8a', depthWrite: false });
     if (!rows.has(y)) { rows.add(y); const l = strip.clone(); l.rotation.x = -Math.PI / 2; l.rotation.z = .12; l.renderOrder = 5; l.userData.keepGeo = true; l.position.set(0, (kind === 'sky' ? DRIFT_SKY_Y : W.tY(2, y)) + .08, y - (W.rows - 1) / 2); W.island ? W.island.add(l) : W.fx.add(l); }
   });
 }
@@ -1598,6 +1635,29 @@ export function updateRunnerTile(x, y, tile) {
   top.material.needsUpdate = true; if (W.tb) W.tb.dirty = true;
   if (tile.g === 'water') W.waters.push([top.position.x, W.tY(x, y), top.position.z]);
 }
+// Nueva ronda / nuevo destino sin recargar la página: vacía el mundo de la partida (objetos, isla, horizonte, lotes, clima) y libera su memoria de GPU.
+// Se conservan el renderer, el cielo de papel y las texturas cacheadas (láminas, horizontes): si se vuelven a usar, se suben de nuevo.
+export function resetRunnerWorld() {
+  const W = E?.worlds.sanct; if (!W) return;
+  const geo = n => { if (n.geometry && !n.userData.keepGeo) n.geometry.dispose(); };
+  W.items.forEach(o => {
+    o.group.traverse(n => { geo(n); if (o.mon && n === o.sprite) { n.material?.dispose(); n.customDepthMaterial?.dispose(); } });
+    W.world.remove(o.group);
+  });
+  W.items.clear();
+  if (W.look) { // horizonte del destino: mallas, materiales y texturas propias (las de papel quedan en caché y se vuelven a subir si hacen falta)
+    const shared = new Set([glowMat(), poolMat()]);
+    W.look.traverse(n => { geo(n); const m = n.material; if (!m || shared.has(m)) return; m.map?.dispose(); if (m.emissiveMap && m.emissiveMap !== m.map) m.emissiveMap.dispose(); m.dispose(); });
+    W.scene.remove(W.look); W.look = null;
+  }
+  W.scene.fog = null;
+  W.tb?.meshes.forEach(im => { im.parent?.remove(im); im.dispose(); }); W.tb = null;
+  W.sbG?.forEach(g => { g.im.parent?.remove(g.im); g.im.geometry.dispose(); g.im.material.dispose(); g.im.dispose(); }); W.sbG = null;
+  W.island.traverse(n => { if (n.userData.dim) { n.material.map?.dispose(); n.material.dispose(); } }); // flechas apagadas por un ítem (materiales propios)
+  W.floats = new Map(); W.driftM = new Map(); W.rowB = W.rowItems = null; W.waters = [];
+  W.cam = null; W.focus = null; W.sig = ''; // la cámara arranca en su lugar (sin barrido desde la partida anterior) y la isla se rehace
+  Object.assign(GROUND_C, GROUND_DEF); freezeMovers(false); setWeather(null);
+}
 export function mountScene(host, opts) {
   if (!webgl()) return false;
   engine(); const W = sanctuary(); W.opts = opts;
@@ -1619,6 +1679,7 @@ export function mountScene(host, opts) {
   return true;
 }
 function drawEditor(W) {
+  W.ov.traverse(n => { if (n !== W.ov) { if (n.geometry && !n.userData.keepGeo) n.geometry.dispose(); n.material?.dispose?.(); } }); // la grilla se rehace en cada montaje: sin esto quedaban geometrías huérfanas en la GPU
   W.ov.clear();
   const { mode, valid, items } = W.opts; if (mode === 'play') return;
   const ox = (W.cols - 1) / 2, oz = (W.rows - 1) / 2, sq = new THREE.BufferGeometry().setFromPoints([[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5], [-.5, -.5]].map(([a, b]) => new THREE.Vector3(a, 0, b)));
