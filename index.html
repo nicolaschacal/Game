@@ -890,7 +890,7 @@ let nsOff=false;const nativeSplashOff=()=>{if(nsOff)return;nsOff=true;try{window
 // la escena 3D se pausa (body.pnlopen → renderPolicy 0) y la barra inferior marca la sección.
 const SCR=(()=>{
  const STATIC={shop:'openShop',scores:'openScores',mapPanel:'navMap'};
- const navOf=el=>STATIC[el.id]||(el.classList.contains('pvk')?'pvk':'openAlbum'); // pvk = cofres / misiones (sin botón propio en la barra)
+ const navOf=el=>STATIC[el.id]||(el.classList.contains('pvk')&&!el.classList.contains('pvdia')?'pvk':'openAlbum'); // pvk = cofres / misiones (sin botón propio en la barra); el diario (pvk pvdia) se abre desde la mochila: la barra sigue marcando MOCHILA
  const all=()=>[...Object.keys(STATIC).map($),...document.querySelectorAll('body>.panel.pva,body>.panel.pvk')].filter(Boolean);
  const isOn=el=>el.style.display==='block';
  const hide=el=>{el.style.animation='';if(el._hide)el._hide();else if(STATIC[el.id])el.style.display='none';else el.remove();};
