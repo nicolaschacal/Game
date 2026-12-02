@@ -37,9 +37,9 @@ html:lang(ko) body{word-break:keep-all;overflow-wrap:anywhere}
 /* GUI de papel recortado: piezas crema, borde de tinta grueso, sombra dura, botones con volumen */
 :root{--tk:polygon(4px 0.6px,30% 0,63% 0.8px,calc(100% - 4px) 0,100% 4px,100% 34%,calc(100% - 5px) 50%,100% 66%,calc(100% - 0.6px) calc(100% - 4px),calc(100% - 4px) 100%,58% calc(100% - 0.7px),26% 100%,4px calc(100% - 0.5px),0 calc(100% - 4px),0 66%,5px 50%,0.6px 34%,0 4px);color-scheme:dark;--ink:#1B1730;--cream:#FFF4DC;--paper:#F1E3C2;--gold:#F2B937;--goldD:#C98A1E;--red:#E8452C;--redD:#A92E1B;--green:#5DB84F;--greenD:#3A8A30;--mute:#8a8069;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:Nunito,system-ui,sans-serif;color:var(--cream);touch-action:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--paper);font-family:Nunito,system-ui,sans-serif;color:var(--cream);touch-action:none}
 button{font:inherit;color:inherit;padding:0;margin:0;cursor:pointer}
-#stage{position:fixed;inset:0;overflow:hidden;background:var(--ink)}
+#stage{position:fixed;inset:0;overflow:hidden;background:var(--paper)} /* papel, no tinta: lo que asome antes del primer cuadro no oscurece el inicio */
 #curtain{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:0;transition:opacity .2s ease-out;background-color:#E7D5AE;background-image:var(--nz);background-size:160px;background-blend-mode:multiply} /* telón de papel entre rondas/destinos (sin recargar) */
 #curtain.on{opacity:1;pointer-events:auto;transition:opacity .14s ease-in}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -880,6 +880,8 @@ const CTX=new Proxy({},{get:(_,k)=>CUR?.ctx?Reflect.get(CUR.ctx,k):undefined,set
 const HUB={}; // avisos de Iap/Vidas: se registran una vez y se reenvían a la sesión actual (sin duplicarse al cambiar de ronda)
 let TI=null,AL=null;const loadTI=()=>import('./paper-voyager/tienda.js').then(m=>TI=m),loadAL=()=>import('./paper-voyager/album.js').then(m=>AL=m);
 let mapData=null;const landPNG={}; // mundo del mapa y tierra rasterizada: se arman una sola vez
+// Splash nativo (Capacitor): se oculta cuando el juego ya tiene algo listo para mostrar (capacitor.js tiene un tope de seguridad)
+let nsOff=false;const nativeSplashOff=()=>{if(nsOff)return;nsOff=true;try{window.Capacitor?.Plugins?.SplashScreen?.hide?.({fadeOutDuration:250});}catch(e){}};
 
 // ── Gestor de pantallas ──
 // Paneles opacos: tienda (#shop), récords (#scores), mapa (#mapPanel), mochila/álbum (.panel.pva) y cofres/misiones (.panel.pvk).
@@ -1974,9 +1976,10 @@ const it=$('intro'),sp=$('splash');
  const slot=it.querySelector('.inl');let fi=1;const put=()=>{slot.innerHTML=uniqIds(NIL[fi%NIL.length]).replace('<svg','<svg x="0" y="0" width="120" height="120" overflow="visible"');};put();
  const wv=setInterval(()=>{if(!it.isConnected){clearInterval(wv);return;}fi++;put();},130);
  await Promise.all([...it.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
- it.style.display='block';document.body.classList.add('pickstart');introShown();let done=false;
- const go=()=>{if(done)return;done=true;try{audio();SFX.tap();}catch(e){}it.classList.add('out');setTimeout(()=>{it.remove();},380);
-  setTimeout(()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),520);introOn=false;document.body.classList.remove('pickstart');if(launch){drawHome();return;}startPick=true;document.body.classList.add('pickstart');
+ it.style.display='block';document.body.classList.add('pickstart');introShown();nativeSplashOff();let done=false;
+ // al tocar: la intro se desvanece recién cuando el inicio ya está dibujado entero, y directo hacia él (el splash oscuro ya no queda debajo)
+ const go=async()=>{if(done)return;done=true;try{audio();SFX.tap();}catch(e){}await sceneReady(1500);sp.remove();it.classList.add('out');setTimeout(()=>{it.remove();},380);
+  setTimeout(()=>{introOn=false;document.body.classList.remove('pickstart');if(launch){drawHome();return;}startPick=true;document.body.classList.add('pickstart');
    // Nilo da la bienvenida y explica el juego; termina pidiendo elegir el punto de partida (Berlín ya viene marcado)
    store.set('welcome',1);H.playWelcome(ctx).catch(()=>{}).then(()=>openMap());},1100);};
  on(it,'click',go);}
@@ -2046,7 +2049,8 @@ if(boot.first){let launched=false;try{launched=sessionStorage.getItem('pv.launch
 if(V.needsPick()&&menuOpen)firstRunIntro();else if(menuOpen&&!launched&&!Q.has('debug'))firstRunIntro(true);}
 if(REFUND)setTimeout(()=>showToast(t('toast.refund',{n:REFUND})),1800); // reembolso único por los viajeros que salieron del elenco
 else if(menuOpen){let m=null;try{m=sessionStorage.getItem('pv.map');sessionStorage.removeItem('pv.map');}catch{}if(m)setTimeout(openMap,boot.first?900:0);} // al relanzar, el mapa ya está abierto cuando se levanta el telón
-if(boot.first)(document.fonts?.ready||Promise.resolve()).then(()=>setTimeout(()=>{if(introOn)return;const sp=$('splash');sp.style.opacity=0;setTimeout(()=>sp.remove(),520);},250));
+// el splash se va cuando la escena ya dibujó un cuadro completo (texturas subidas): el inicio aparece entero, sin el paso por oscuro
+if(boot.first)Promise.all([document.fonts?.ready,sceneReady(4000)]).then(()=>{const sp=$('splash');if(introOn||SES.dead||!sp)return;nativeSplashOff();sp.style.opacity=0;setTimeout(()=>sp.remove(),520);});
 if(DEBUG)window.__dbg={sceneReady,relaunch,SCR,drawBreakdown,runnerStats,ctx,showOffer,nextWorld,endGame,heroWave,setWeather,qualityInfo,pop,cust,custClosed,custItems,spans,EQ,DELAYED,route,rollDelay,goRoute,blockSet,movers,prevExit,refreshHints,driftTramos,decoyIds,boost,stock,useItems,driftLand,Music,nextWorld,openMap,V,ctx,runner,zone,rides,blockers,coins,driftRows,stats:runnerStats,get score(){return score},get wallet(){return wallet},get chests(){return chests},get streak(){return streak},boostUntil,boost,prog,onGameOver,GOAL,RUNWAY,START,stage,buildToward,isRockCell,targetRow,railT,drift};
 
 SES.api.drawHome=drawHome;SES.api.onHome=()=>{if(stale&&menuOpen)relaunch();};
