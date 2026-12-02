@@ -19,11 +19,11 @@
 import { t as tt } from './i18n.js';
 import { keyOf, currentKey } from './temporadas.js';
 export const CONFIG = {
-  // IDs de prueba oficiales de Google (sirven en desarrollo sin cuenta). Cambiar por los reales antes de publicar.
+  // IDs reales de la cuenta de AdMob. Para que tu propio teléfono vea anuncios de prueba (y no cuente como clic inválido), registralo en AdMob › Configuración › Dispositivos de prueba.
   admob: {
     android: { banner: 'ca-app-pub-5234060487291612/7768338943', interstitial: 'ca-app-pub-5234060487291612/4380979468', rewarded: 'ca-app-pub-5234060487291612/2604863361' },
     ios: { banner: 'ca-app-pub-5234060487291612/7576767255', interstitial: 'ca-app-pub-5234060487291612/9250162763', rewarded: 'ca-app-pub-5234060487291612/6263685587' },
-    testing: true, // false para producción
+    testing: false, // true = anuncios de prueba de Google en todos los teléfonos (sólo para desarrollo)
   },
   revenuecat: {
     // Clave de prueba (Test Store). Para producción: una clave pública por plataforma (goog_… / appl_…) desde el panel de RevenueCat.
@@ -79,6 +79,23 @@ function simulado(tipo, seg) {
   });
 }
 
+// ── Precarga de anuncios (como en los motores de juego: el anuncio se pide antes de necesitarlo) ──
+let initListo = null; const cargas = { rewarded: null, interstitial: null }; // tipo → { p: promesa, t: hora }
+const VENCE = 50 * 60 * 1000; // un anuncio cargado vence a la hora: pasados 50 min se pide otro
+function precargar(tipo) {
+  const A = plugin('AdMob'); if (!nativo() || !A || pro) return null;
+  const adId = CONFIG.admob[plataforma()][tipo], isTesting = CONFIG.admob.testing;
+  const p = (tipo === 'rewarded' ? A.prepareRewardVideoAd({ adId, isTesting }) : A.prepareInterstitial({ adId, isTesting }));
+  const c = { p, t: Date.now() }; cargas[tipo] = c;
+  p.catch(e => { console.warn('precarga', tipo, e); if (cargas[tipo] === c) cargas[tipo] = null; }); // sin relleno: se reintenta al pedirlo
+  return p;
+}
+async function listo(tipo) {
+  if (initListo) await initListo;
+  const c = cargas[tipo];
+  if (!c || Date.now() - c.t > VENCE) return precargar(tipo);
+  try { return await c.p; } catch { return precargar(tipo); } // falló la precarga: se pide en el momento
+}
 let preAd = null; // lo fija index.html: muestra la oferta de «sin anuncios» antes de un video con recompensa
 export const Ads = {
   setPreAd(f) { preAd = f; },
@@ -88,12 +105,17 @@ export const Ads = {
   async opcionesPrivacidad() { const A = plugin('AdMob'); try { await A?.showPrivacyOptionsForm?.(); } catch (e) { console.warn('privacy options', e); } },
   async init() {
     if (adsListo) return; adsListo = true;
+    initListo = this._init(); return initListo;
+  },
+  async _init() {
     const A = plugin('AdMob'); if (!nativo() || !A) return;
     // 1) Consentimiento (UMP de Google: obligatorio para mostrar anuncios en el EEE, Reino Unido y Suiza).
     try { const c = await A.requestConsentInfo(); consentOpts = !!c?.isConsentFormAvailable; if (c?.isConsentFormAvailable && c.status === 'REQUIRED') await A.showConsentForm(); } catch (e) { console.warn('UMP', e); }
     // 2) iOS: permiso de seguimiento (ATT). Si no se pide y el SDK usa el IDFA, Apple rechaza (5.1.2). Sin permiso, los anuncios salen igual (no personalizados).
     if (esIOS()) try { const s = await A.trackingAuthorizationStatus(); if (s?.status === 'notDetermined') await A.requestTrackingAuthorization(); } catch (e) { console.warn('ATT', e); }
     try { await A.initialize({ initializeForTesting: CONFIG.admob.testing, testingDevices: [] }); } catch (e) { console.warn('AdMob init', e); }
+    // Precarga: el video con recompensa y el intersticial quedan listos de antemano, así al tocar «ver anuncio» sale al instante
+    if (!pro) { precargar('rewarded'); precargar('interstitial'); }
   },
   // Banner abajo del inicio. En la web se muestra un marco de ejemplo (#adBanner) para ver el espacio.
   async banner(mostrar) {
@@ -116,7 +138,8 @@ export const Ads = {
     ultimoInter = Date.now();
     const A = plugin('AdMob');
     if (nativo() && A) {
-      try { await A.prepareInterstitial({ adId: CONFIG.admob[plataforma()].interstitial, isTesting: CONFIG.admob.testing }); await A.showInterstitial(); return true; } catch (e) { console.warn('inter', e); return false; }
+      try { await listo('interstitial'); await A.showInterstitial(); return true; } catch (e) { console.warn('inter', e); return false; }
+      finally { precargar('interstitial'); } // el próximo ya se va cargando
     }
     await simulado('interstitial', 3); return true;
   },
@@ -127,9 +150,10 @@ export const Ads = {
     const A = plugin('AdMob');
     if (nativo() && A) {
       try {
-        await A.prepareRewardVideoAd({ adId: CONFIG.admob[plataforma()].rewarded, isTesting: CONFIG.admob.testing });
+        await listo('rewarded');
         const r = await A.showRewardVideoAd(); return !!r;
       } catch (e) { console.warn('rewarded', motivo, e); return false; }
+      finally { precargar('rewarded'); } // el próximo ya se va cargando
     }
     return simulado('rewarded', 3);
   },
