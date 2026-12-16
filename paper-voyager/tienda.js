@@ -128,7 +128,11 @@ body.gpapel .vmod .vma{--top:#DCE9F7;--bot:#9DB4CF;--cant:4px;--P:var(--tab-a);b
 // Viajeros: los 8 personajes del elenco, cada uno con sus atuendos (skins) en venta aparte en su misma fila. Un atuendo solo se compra si tienes al personaje.
 const CH_COL = { nilo: '#3E5BA9', mora: '#4E9A4A', sipho: '#C98A1E', minji: '#7B5CC4', tuk: '#2E8E94', layla: '#C27A4A', cal: '#D9692A', anaya: '#D9567E' };
 const FEM = ['mora', 'minji', 'layla', 'anaya'], TH = new Map();
-const thumb = (c, id, sk) => { const k = id + '|' + sk; if (!TH.has(k)) TH.set(k, c.thumbOf(id, sk)); return TH.get(k); };
+// Cada copia con ids propios: el mismo personaje aparece a la vez en la tienda (panel oculto pero vivo), en la ficha del pack y en el inicio.
+// Con ids repetidos, los clipPath/degradados de un SVG se resolvían contra el de otra copia (o uno oculto) y el personaje salía deforme o con partes ajenas.
+let UIDT = 0;
+const uniqT = svg => { const u = 'tv' + (++UIDT) + '_'; return String(svg || '').replace(/\bid=(["'])([^"']+)\1/g, (m, q, i) => `id=${q}${u}${i}${q}`).replace(/url\(#([^)]+)\)/g, (m, i) => `url(#${u}${i})`).replace(/href=(["'])#([^"']+)\1/g, (m, q, i) => `href=${q}#${u}${i}${q}`); };
+const thumb = (c, id, sk) => { const k = id + '|' + sk; if (!TH.has(k)) TH.set(k, c.thumbOf(id, sk)); return uniqT(TH.get(k)); };
 function viajeros(c) {
   const tid = c.V.T && c.V.T.traveler;
   const cards = c.SKINS.map(k => {

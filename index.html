@@ -921,8 +921,16 @@ const SCR=(()=>{
 // se vacía el mundo 3D → se arma la sesión nueva sobre el mismo renderer → cuando la escena dibujó un cuadro completo, se levanta el telón.
 const SNAP=['wx','frost','vig','speed','flash','hud','toast','routeBar','banner','delayBd','menu','revive','gameover','tuto','paused'].map(id=>[id,$(id).cloneNode(true)]);
 const BODY0=document.body.className;
+// Pantalla de carga entre rondas y destinos: la misma del arranque (logo y barra), en vez del telón de papel liso.
+// Se copia el splash antes de que el arranque lo quite; si no estuviera, queda el telón de papel de respaldo.
+const SPLASH0=$('splash')?.cloneNode(true),LOAD_MIN=900;let loadT0=0;
 const curtainEl=document.createElement('div');curtainEl.id='curtain';document.body.appendChild(curtainEl);
-const curtain=on=>new Promise(r=>{curtainEl.classList.toggle('on',on);setTimeout(r,on?150:0);});
+const curtain=on=>new Promise(r=>{
+ if(!SPLASH0){curtainEl.classList.toggle('on',on);setTimeout(r,on?150:0);return;}
+ if(on){$('splash')?.remove();const sp=SPLASH0.cloneNode(true);sp.style.opacity=0;document.body.appendChild(sp);void sp.offsetWidth;sp.style.transition='opacity .2s ease-out';sp.style.opacity=1;loadT0=performance.now();setTimeout(r,210);return;}
+ const sp=$('splash');if(!sp)return r();
+ // se ve al menos LOAD_MIN (que la barra se alcance a leer como carga y no como un parpadeo)
+ setTimeout(()=>{sp.style.transition='opacity .35s';sp.style.opacity=0;setTimeout(()=>sp.remove(),380);r();},Math.max(0,LOAD_MIN-(performance.now()-loadT0)));});
 let RELAUNCHING=false;
 async function relaunch(){
  if(RELAUNCHING)return;RELAUNCHING=true;
@@ -1288,15 +1296,15 @@ function onPower(c){const g=25*mult();addScore(g);sparks(12);missionAdd('power')
   import('./paper-voyager/album.js').then(m=>m.selfieReveal(ctx,WI,res)).catch(()=>pop(res.nuevo?t('toast.selfieNew'):t('toast.selfieCoins',{n:res.coins}),'pink'));}
  drawBoosts();}
 // Los power-ups con tiempo se apagan solos; la barrita debajo de cada ícono muestra cuánto queda
-setInterval(()=>{const now=performance.now();let off=false;for(const k of['double'])if(boostUntil[k]&&now>boostUntil[k]){boostUntil[k]=0;off=true;}
+setInterval(()=>{if(!runner.started||ended)return;const now=performance.now();let off=false;for(const k of['double'])if(boostUntil[k]&&now>boostUntil[k]){boostUntil[k]=0;off=true;}
  if(off){drawBoosts();showToast(t('toast.powerEnd'));}
  document.querySelectorAll('.pw[data-k]').forEach(e=>{const u=boostUntil[e.dataset.k];e.querySelector('i').style.width=(u?Math.max(0,(u-now)/POWER_MS*100):100)+'%';});},100);
 function onCoinMiss(id){const c=coins.find(x=>x.id===id);if(c?.prize||c?.side)return;if(streak>=6)showToast(t('toast.streakEnd'));streak=0;showCombo();}
 
 // ── Fin de partida y paso de mundo ──
 let ended=false;
-// el 3D no se dibuja tras un panel opaco y va a 30 fps en inicio y pausa (menos GPU = menos calor)
-renderPolicy(()=>(menuOpen&&document.getElementById('splash'))?0:document.body.classList.contains('pnlopen')||document.body.classList.contains('pvh-on')?0:(menuOpen||paused)?30:60);
+// el 3D no se dibuja tras un panel opaco, va a 30 fps en el inicio y a 20 en pausa y en el fin de partida (antes el fin de partida seguía a 60: menos GPU = menos calor)
+renderPolicy(()=>(menuOpen&&document.getElementById('splash'))?0:document.body.classList.contains('pnlopen')||document.body.classList.contains('pvh-on')?0:(paused||ended)?20:menuOpen?30:60);
 function endGame(title,reason){if(ended)return;ended=true;if(lifeTaken){lifeTaken=false;reason+=' · '+t(Vidas.n>1?'lives.lost':Vidas.n===1?'lives.lostOne':'lives.lostLast',{n:Vidas.n});}
  if(route){route=null;RT=null;store.set('route',null);drawRouteBar();reason+=' · '+t('route.lostToast');} // perder una partida cancela la ruta (sin premio de ruta)
  runner.gameOver=true;runner.hitPause=999;Music.mode='menu';Music.sync();const lost=coinCount-banked,keep=Math.floor(lost/2); // sin llegar te quedás con la mitad de las monedas; los cofres ya quedaron guardados
@@ -1360,7 +1368,7 @@ function takeoff(onDone){
 // Barra «te faltan X» del cartel de resultados: la meta más cercana entre el próximo pasaporte y el próximo personaje
 function drawNudge(){const nd=$('goNudge'),goals=[];
  const pr=V.REGION_ORDER.find(r=>!V.hasPass(r));if(pr){const R=V.REGIONS[pr];goals.push({price:V.passPrice(),name:R.pass,art:passMini(pr,40)});}
- const ch=SKINS.filter(k=>!owned.includes(k.id)).sort((a,b)=>a.price-b.price)[0];if(ch)goals.push({price:ch.price,name:ch.name,art:thumbOf(ch.id).replace(/viewBox="[^"]*"/,'viewBox="-12 -22 144 144"')});
+ const ch=SKINS.filter(k=>!owned.includes(k.id)).sort((a,b)=>a.price-b.price)[0];if(ch)goals.push({price:ch.price,name:ch.name,art:uniqIds(thumbOf(ch.id)).replace(/viewBox="[^"]*"/,'viewBox="-12 -22 144 144"')});
  const g=goals.sort((a,b)=>a.price-b.price)[0];if(!g){nd.style.display='none';return;}
  nd.style.display='block';nd.innerHTML=g.art+(wallet>=g.price?t('go.nudgeCan',{name:g.name.toUpperCase()}):t('go.nudgeNeed',{n:g.price-wallet,name:g.name.toUpperCase()}))+'<div class="bar"><i style="width:'+Math.min(100,wallet/g.price*100)+'%"></i></div>';}
 // Resumen del viaje (mismo cartel que al perder): los números cuentan desde 0 de a uno por vez.
@@ -1530,13 +1538,14 @@ function enterRow(r){
  if(r<=GOAL)nextWorld();
 }
 let inDrift=false;
+const setHint=x=>{if(hint.textContent!==x)hint.textContent=x;}; // escribir el mismo texto en cada cuadro igual invalidaba estilo y diseño de la página
 function refreshUI(){
  const y=targetRow(),ride=rides[rideIndex],toBoard=ride&&!runner.onBoat?y-ride.board:99;
  const name=t('ride.name.'+ride?.type);
  const dk=DRIFT_K[zone[y]],rd=runner.started&&!runner.gameOver&&dk?driftRows[y]||0:0,off=rd&&boost[CANCEL[dk]],onCell=(runner.hints||[]).some(h=>h.main&&driftOn(h.src,y)),arr=d=>d>0?'\u2192':'\u2190';
  if(rd&&!inDrift){if(off)showToast(t('toast.'+CANCEL[dk]));else banner(t('toast.'+dk,{a:arr(rd)}));}inDrift=!!rd;
- if(rd&&!off&&!paused&&onCell){hint.textContent=t('hint.'+dk,{a:arr(rd),b:arr(-rd)});return;} // la pista solo aparece dentro del tramo
- hint.textContent=paused?'':!runner.started?t('hint.start'):runner.onBoat?t('hint.dodge'):toBoard<12?t('hint.ahead',{name}):t('hint.any');
+ if(rd&&!off&&!paused&&onCell){setHint(t('hint.'+dk,{a:arr(rd),b:arr(-rd)}));return;} // la pista solo aparece dentro del tramo
+ setHint(paused?'':!runner.started?t('hint.start'):runner.onBoat?t('hint.dodge'):toBoard<12?t('hint.ahead',{name}):t('hint.any'));
 }
 
 // ── Entrada: un dedo. Tocar = un carril hacia ese lado; mantener y arrastrar = seguir al dedo ──
@@ -1594,7 +1603,11 @@ on(window,'keydown',e=>{
  const y=targetRow(),row=runner.path[y],base=row?row.x:prevExit(y);
  runner.buildLane=clampLane(base+(k==='arrowleft'||k==='a'?-1:1));buildToward(runner.buildLane);
 });
-function frame(now){const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;
+// Lógica de la partida: como mucho 60 veces por segundo (el 3D ya dibuja a 60; en pantallas de 90/120 Hz corría al doble sin ganar nada)
+// y a ~10 por segundo fuera de la partida (inicio, pausa, fin), donde sólo refresca la pista de texto. Menos CPU = menos calor.
+function frame(now){requestAnimationFrame(frame);
+ const live=runner.started&&!runner.gameOver&&!paused&&!menuOpen;if(now-lastFrame<(live?1000/60-2:100))return;
+ const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;
  const y=targetRow();runner.buildRow=y;
  if(!runner.gameOver&&y>=0&&runner.started){
   if(!runner.path[y])buildToward(buildHeld?runner.buildLane:prevExit(y));
@@ -1602,8 +1615,7 @@ function frame(now){const dt=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;
   moverHit();
   const r=Math.ceil(START-runner.distance);while(lastRow>r&&!runner.gameOver){lastRow--;enterRow(lastRow);if(runner.gameOver)break;}
  }
- refreshHints();if(!runner.gameOver)refreshUI();
- requestAnimationFrame(frame);}
+ refreshHints();if(!runner.gameOver)refreshUI();}
 requestAnimationFrame(frame);
 
 
@@ -1706,9 +1718,9 @@ function heroJump(start){const h=$('mHero'),m=$('menu');
  const hf=h.querySelector('.hf');const runA=hArt.run||hArt.idle;let riv=0,ri=runA.length>5?5:0;hf.innerHTML=runA[ri];hf._f='run'; // sube y cae congelado en UN cuadro de corrida (pie levantado); en el último tramo de la caída (~70%) arranca a correr y aterriza corriendo
  const rt=setTimeout(()=>{riv=setInterval(()=>{ri=(ri+1)%runA.length;hf.innerHTML=runA[ri];},Math.round(1000/(hArt.runFps||12)));},630);
  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(rt);clearInterval(riv);hBusy=false;runner.noTurn=true;setTimeout(()=>runner.noTurn=false,1500);runner.hidden=false;h.style.visibility='hidden';start();};an.onfinish=fin;setTimeout(fin,1100);}
-function drawShop(){if(!$('skins'))return; // la tienda nueva (tienda.js) reemplaza este contenido
+function drawShop(){const sh=$('shop');if(!$('skins')||!sh||sh.dataset.tienda||sh.style.display!=='block')return; // la tienda nueva (tienda.js) reemplaza este contenido: la grilla vieja sólo se arma si hace falta de respaldo (antes se dibujaba oculta en cada vuelta al inicio)
 
- $('skins').innerHTML=SKINS.map(k=>{const has=owned.includes(k.id),on=k.id===skinId,[r,rc,bg]=RARITY[k.id];return `<button class="sk${on?' on':''}${has?'':' locked'}" data-id="${k.id}" style="--rc:${rc};--bg:${bg}"><div class="art">${artFor(k.id).HERO.idle[0]}</div><div class="tag">${r}</div><b>${k.name}</b><small>${k.tag.toUpperCase()}</small><span class="price ${on?'use':has?'own':''}">${on?t('shop.inUse'):has?t('shop.use'):'◉ '+k.price}</span></button>`;}).join('');
+ $('skins').innerHTML=SKINS.map(k=>{const has=owned.includes(k.id),on=k.id===skinId,[r,rc,bg]=RARITY[k.id];return `<button class="sk${on?' on':''}${has?'':' locked'}" data-id="${k.id}" style="--rc:${rc};--bg:${bg}"><div class="art">${uniqIds(artFor(k.id).HERO.idle[0])}</div><div class="tag">${r}</div><b>${k.name}</b><small>${k.tag.toUpperCase()}</small><span class="price ${on?'use':has?'own':''}">${on?t('shop.inUse'):has?t('shop.use'):'◉ '+k.price}</span></button>`;}).join('');
  const COL={revive:'#E8452C',shield:'#3E5BA9',double:'#5DB84F',freeze:'#4FB3D9',anchor:'#2F7FA8',ballast:'#7A6AA8',needle:'#D9961E',compass:'#C23B2A'};
  $('items').innerHTML=ITEMS.map(k=>`<button class="it" data-id="${k.id}"><i style="background:${COL[k.id]}">${k.icon}</i><div><b>${k.name}${stock[k.id]?'<u>x'+stock[k.id]+'</u>':''}</b><small>${k.tag}</small></div><span class="price">◉ ${k.price}</span></button>`).join('')+'<div class="note" style="grid-column:1/3">'+t('shop.itemsNote')+'</div>';
  $('pro').innerHTML='<div class="note" style="grid-column:1/3">'+t(Iap.pro?'shop.proOwn':'shop.proInfo')+'</div>'
@@ -1977,11 +1989,13 @@ const it=$('intro'),sp=$('splash');
  const wv=setInterval(()=>{if(!it.isConnected){clearInterval(wv);return;}fi++;put();},130);
  await Promise.all([...it.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
  it.style.display='block';document.body.classList.add('pickstart');introShown();nativeSplashOff();let done=false;
- // al tocar: la intro se desvanece recién cuando el inicio ya está dibujado entero, y directo hacia él (el splash oscuro ya no queda debajo)
- const go=async()=>{if(done)return;done=true;try{audio();SFX.tap();}catch(e){}await sceneReady(1500);sp.remove();it.classList.add('out');setTimeout(()=>{it.remove();},380);
+ // al tocar: la intro se desvanece y queda la pantalla de carga (logo y barra) hasta que el inicio está dibujado entero
+ const go=async()=>{if(done)return;done=true;try{audio();SFX.tap();}catch(e){}it.classList.add('out');setTimeout(()=>{it.remove();},380);
+  const t0=performance.now();await sceneReady(4000);await new Promise(r=>window.setTimeout(r,Math.max(0,LOAD_MIN+400-(performance.now()-t0))));
+  sp.style.opacity=0;window.setTimeout(()=>sp.remove(),520);
   setTimeout(()=>{introOn=false;document.body.classList.remove('pickstart');if(launch){drawHome();return;}startPick=true;document.body.classList.add('pickstart');
    // Nilo da la bienvenida y explica el juego; termina pidiendo elegir el punto de partida (Berlín ya viene marcado)
-   store.set('welcome',1);H.playWelcome(ctx).catch(()=>{}).then(()=>openMap());},1100);};
+   store.set('welcome',1);H.playWelcome(ctx).catch(()=>{}).then(()=>openMap());},450);};
  on(it,'click',go);}
 // ── Puente para los módulos de pantallas (tienda.js, album.js, seleccion.js) ──
 // Los módulos reciben CTX (siempre la sesión actual): un panel cacheado nunca queda apuntando a datos de una ronda vieja
