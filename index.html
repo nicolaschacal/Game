@@ -1970,6 +1970,9 @@ $('livesChip').addEventListener('click',()=>{if(Vidas.infinito||Vidas.n>=Vidas.M
  const hp=H.pending(),qh=+Q.get('historia');if(hp||qh){if(hp)H.clearPending();setTimeout(()=>H.playScene(ctx,hp?.hero||V.heroId?.()||'nilo',hp?.ch||qh,{replay:!hp}).then(()=>drawHome()),1300);}
  else if(!hh)setTimeout(homeOffer,2200);} // oferta de pack al volver al inicio (si no hay escena de historia ni aviso)
 Ads.init();Iap.init();
+// Botón «atrás» de Android: en carrera pausa (y en la pausa sigue); en el resto manda la app al fondo en vez de cerrarla
+// (cerrarla obligaba a arrancar en frío otra vez, con la bienvenida).
+{const App=window.Capacitor?.Plugins?.App;if(window.Capacitor?.getPlatform?.()==='android'&&App?.addListener)App.addListener('backButton',()=>{try{if(paused){$('resume').click();return;}if(!menuOpen&&!ended&&runner.started){$('pause').click();return;}}catch(e){}App.minimizeApp?.();});}
 if(menuOpen){drawHome();drawShop();$('menu').style.display='block';heroLayout();heroFrame();}
 else{document.body.classList.remove('home');placeRouteBar();takeLife();if(!carry)useItems();else drawBoosts();setTimeout(()=>banner(theme.place.toUpperCase()),300);{const m=mechDue();if(m.length&&!carry)showMech(m,null);}}
 // Pantalla de bienvenida: la primera vez (con la elección del viajero) y en cada apertura en frío de la app (no en las recargas después de cada viaje)

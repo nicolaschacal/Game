@@ -64,7 +64,15 @@ let noAds = localStorage.getItem(KEY) === '1' || localStorage.getItem('pv.pro') 
 localStorage.removeItem('pv.vf'); // ya no hay suscripción
 if (Q.has('gratis')) { noAds = starter = false; temps = []; for (const k of ['pv.starter', KEY, 'pv.pro', 'pv.seasons']) localStorage.removeItem(k); } // ?gratis: vuelve a la versión gratis (pruebas)
 let pro = noAds; // pro = sin anuncios
-let partidas = 0, ultimoInter = 0, adsListo = false, consentOpts = false;
+// La página se recarga después de cada partida: el contador de partidas y la hora del último intersticial se guardan,
+// si no se reiniciaban en cada recarga y el intersticial («cada 3 partidas») no salía nunca.
+const leerN = k => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } }, guardarN = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
+let partidas = leerN('pv.adN'), ultimoInter = leerN('pv.adT'), adsListo = false, consentOpts = false;
+// Anuncios precargados: se piden en segundo plano antes de hacer falta, así al tocar no se espera la descarga
+let interListo = null, rewListo = null;
+const interToca = () => !pro && (partidas + 1) % CONFIG.intersticialCada === 0;
+function precargarInter() { const A = plugin('AdMob'); if (!nativo() || !A || interListo || !interToca()) return; interListo = A.prepareInterstitial({ adId: CONFIG.admob[plataforma()].interstitial, isTesting: CONFIG.admob.testing }).then(() => true, () => { interListo = null; return false; }); }
+function precargarRew() { const A = plugin('AdMob'); if (!nativo() || !A || noAds || rewListo) return; rewListo = A.prepareRewardVideoAd({ adId: CONFIG.admob[plataforma()].rewarded, isTesting: CONFIG.admob.testing }).then(() => true, () => { rewListo = null; return false; }); }
 const avisar = new Set(); // callbacks cuando cambia el estado PRO
 
 // ── Anuncio simulado (web): cartel a pantalla completa con cuenta regresiva ──
@@ -94,6 +102,7 @@ export const Ads = {
     // 2) iOS: permiso de seguimiento (ATT). Si no se pide y el SDK usa el IDFA, Apple rechaza (5.1.2). Sin permiso, los anuncios salen igual (no personalizados).
     if (esIOS()) try { const s = await A.trackingAuthorizationStatus(); if (s?.status === 'notDetermined') await A.requestTrackingAuthorization(); } catch (e) { console.warn('ATT', e); }
     try { await A.initialize({ initializeForTesting: CONFIG.admob.testing, testingDevices: [] }); } catch (e) { console.warn('AdMob init', e); }
+    setTimeout(() => { precargarInter(); precargarRew(); }, 1500); // después de que la pantalla quedó armada
   },
   // Banner abajo del inicio. En la web se muestra un marco de ejemplo (#adBanner) para ver el espacio.
   async banner(mostrar) {
@@ -111,13 +120,14 @@ export const Ads = {
   },
   // Intersticial al perder: cada N partidas, con un mínimo de segundos entre uno y otro.
   async intersticialQuizas() {
-    partidas++;
+    partidas++; guardarN('pv.adN', partidas);
     if (pro || partidas % CONFIG.intersticialCada !== 0 || Date.now() - ultimoInter < CONFIG.intersticialMinSeg * 1000) return false;
-    ultimoInter = Date.now();
     const A = plugin('AdMob');
     if (nativo() && A) {
-      try { await A.prepareInterstitial({ adId: CONFIG.admob[plataforma()].interstitial, isTesting: CONFIG.admob.testing }); await A.showInterstitial(); return true; } catch (e) { console.warn('inter', e); return false; }
+      try { if (!(interListo && await interListo)) await A.prepareInterstitial({ adId: CONFIG.admob[plataforma()].interstitial, isTesting: CONFIG.admob.testing });
+        interListo = null; await A.showInterstitial(); ultimoInter = Date.now(); guardarN('pv.adT', ultimoInter); return true; } catch (e) { interListo = null; console.warn('inter', e); return false; }
     }
+    ultimoInter = Date.now(); guardarN('pv.adT', ultimoInter);
     await simulado('interstitial', 3); return true;
   },
   // Video con recompensa. Devuelve true si el jugador lo vio entero (y hay que darle el premio).
@@ -127,9 +137,9 @@ export const Ads = {
     const A = plugin('AdMob');
     if (nativo() && A) {
       try {
-        await A.prepareRewardVideoAd({ adId: CONFIG.admob[plataforma()].rewarded, isTesting: CONFIG.admob.testing });
-        const r = await A.showRewardVideoAd(); return !!r;
-      } catch (e) { console.warn('rewarded', motivo, e); return false; }
+        if (!(rewListo && await rewListo)) await A.prepareRewardVideoAd({ adId: CONFIG.admob[plataforma()].rewarded, isTesting: CONFIG.admob.testing });
+        rewListo = null; const r = await A.showRewardVideoAd(); setTimeout(precargarRew, 1000); return !!r; // ya queda el siguiente pedido
+      } catch (e) { rewListo = null; console.warn('rewarded', motivo, e); return false; }
     }
     return simulado('rewarded', 3);
   },
