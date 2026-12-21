@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- fondo de la pantalla de inicio (igual al borde del degradé del splash del juego) -->
+    <color name="splashBg">#1C2352</color>
+</resources>

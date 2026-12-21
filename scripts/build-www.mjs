@@ -24,7 +24,12 @@ writeFileSync(out + '/capacitor.js', `// Puente mínimo: Capacitor inyecta windo
   // Plugins que el juego busca por nombre en window.Capacitor.Plugins (AdMob, Purchases, RevenueCatUI, Haptics, StatusBar, SplashScreen)
   var P = window.Capacitor.Plugins || {};
   try { P.StatusBar && P.StatusBar.hide(); } catch (e) {}
-  try { P.SplashScreen && setTimeout(function(){ P.SplashScreen.hide(); }, 600); } catch (e) {}
+  // La pantalla nativa se oculta recién cuando la del juego (idéntica) ya está pintada con sus fuentes: sin parpadeo ni salto.
+  // Si algo falla, la nativa se va sola a los 3 s (launchShowDuration en capacitor.config.json).
+  try { if (P.SplashScreen) { var hid = false, hide = function(){ if (hid) return; hid = true; P.SplashScreen.hide({ fadeOutDuration: 150 }); };
+    var ready = function(){ (document.fonts && document.fonts.ready || Promise.resolve()).then(function(){ requestAnimationFrame(function(){ requestAnimationFrame(hide); }); }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+    setTimeout(hide, 2500); } } catch (e) {}
   // Vibración: en iOS navigator.vibrate no existe; usamos Haptics
   if (!navigator.vibrate && P.Haptics) navigator.vibrate = function(p){ try { var n = Array.isArray(p) ? p.length : 1; for (var i = 0; i < Math.min(n, 3); i++) setTimeout(function(){ P.Haptics.impact({ style: 'LIGHT' }); }, i * 60); } catch (e) {} return true; };
 })();`);

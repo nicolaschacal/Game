@@ -9,7 +9,7 @@
     "sync": "npm run build && npx cap sync",
     "android": "npm run sync && npx cap open android",
     "ios": "npm run sync && npx cap open ios",
-    "assets": "npx @capacitor/assets generate --iconBackgroundColor '#1B1730' --splashBackgroundColor '#1B1730' --iconBackgroundColorDark '#1B1730' --splashBackgroundColorDark '#1B1730'",
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor '#1C2352' --splashBackgroundColor '#1C2352' --iconBackgroundColorDark '#1C2352' --splashBackgroundColorDark '#1C2352'",
     "cap:sync": "npm run build && npx cap sync",
     "cap:android": "npm run cap:sync && npx cap open android",
     "cap:ios": "npm run cap:sync && npx cap open ios",

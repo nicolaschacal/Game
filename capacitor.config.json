@@ -2,22 +2,23 @@
   "appId": "com.nicolaschacal.papervoyager",
   "appName": "Paper Voyager",
   "webDir": "www",
-  "backgroundColor": "#1B1730",
+  "backgroundColor": "#1C2352",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#1B1730"
+    "backgroundColor": "#1C2352"
   },
   "android": {
-    "backgroundColor": "#1B1730",
+    "backgroundColor": "#1C2352",
     "allowMixedContent": false
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 1200,
+      "launchShowDuration": 3000,
       "launchAutoHide": true,
-      "backgroundColor": "#1B1730",
+      "backgroundColor": "#1C2352",
       "showSpinner": false,
-      "androidScaleType": "CENTER_CROP"
+      "androidScaleType": "CENTER_CROP",
+      "launchFadeOutDuration": 150
     },
     "StatusBar": {
       "overlaysWebView": true,

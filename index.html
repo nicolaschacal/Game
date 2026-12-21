@@ -587,8 +587,11 @@ body.gpapel #tpick .tp-ribbon:after{inset:0 0 3px 0;clip-path:var(--rib-a);backg
 body.gpapel #tpick .tp-bubble:before{inset:12px -1.5px -3px 1.5px;clip-path:var(--md-b);background-color:#B39463}
 body.gpapel #tpick .tp-bubble:after{inset:0 0 0 0;clip-path:var(--bub);background-color:#F7ECD3}
 /* ═══ splash, mapa, selfie, reveal ═══ */
-body.gpapel #splash{background-color:#222B63;background-image:var(--nz),radial-gradient(ellipse at 50% 40%,#34437F,#1C2352 80%);background-size:160px,auto;background-blend-mode:multiply,normal}
-body.gpapel #splash .logo{transform:rotate(-1.5deg);animation:none}
+/* splash: idéntico a la pantalla nativa (assets/splash.png se genera desde acá con scripts/splash-nativo.mjs). Todo escala con --spz = lado mayor/844,
+ como la imagen nativa en «aspect fill»: al ocultarse la nativa no hay salto de logo, color ni degradé */
+body.gpapel #splash{background-color:#222B63;background-image:var(--nz),radial-gradient(circle at 50% 46%,#34437F,#1C2352 calc(560px * var(--spz,1)));background-size:calc(160px * var(--spz,1)),auto;background-blend-mode:multiply,normal}
+#splash .logo{position:absolute;left:0;right:0;top:46%;margin:0;animation:none;transform:translateY(-50%) rotate(-1.5deg) scale(var(--spz,1))}
+body.gpapel #splash .logo{transform:translateY(-50%) rotate(-1.5deg) scale(var(--spz,1));animation:none}
 body.gpapel .logo .slogan{border:0;box-shadow:none;border-radius:0;background:#F6EBD0;color:#2B2236;clip-path:var(--pk);padding:5px 16px 6px}
 body.gpapel .logo .seal{border:0;box-shadow:none;border-radius:0;background:#E14E34;clip-path:var(--sq-a);transform:rotate(1.5deg)}
 body.gpapel #splash .load{border:0;height:12px;border-radius:0;background:#171C47;clip-path:var(--pill-a)}
@@ -633,7 +636,7 @@ body.gpapel .head .chip{padding:0 15px 0 47px}body.gpapel .head .chip svg{left:4
 #paused .pnote{position:absolute;left:0;right:0;top:calc(100% + 16px);font:900 11px Nunito;letter-spacing:.6px;color:#FFF4DCD9;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 
 /* intro primer arranque (composición del artboard "01 · Splash"; sol, montañas y nubes son los del juego) */
-#intro{position:fixed;inset:0;z-index:61;overflow:hidden;background-color:#D8CAB0;background-image:var(--nz),linear-gradient(#B9AE9C,#D6C8AE 52%,#E9DDC4);background-size:160px,auto;background-blend-mode:multiply,normal;cursor:pointer;transition:opacity .35s;-webkit-tap-highlight-color:transparent}#intro.out{opacity:0;pointer-events:none}
+#intro{position:fixed;inset:0;z-index:61;overflow:hidden;background-color:#D8CAB0;background-image:var(--nz),linear-gradient(#B9AE9C,#D6C8AE 52%,#E9DDC4);background-size:160px,auto;background-blend-mode:multiply,normal;cursor:pointer;transition:opacity .35s;-webkit-tap-highlight-color:transparent}#intro.out{opacity:0;pointer-events:none}#intro{transition:opacity .3s ease-out}
 #intro img,#intro .ibw,#intro .ilogo{position:absolute}#intro img{max-width:none;filter:drop-shadow(0 3px 3px rgba(40,28,50,.18))}
 #intro .isun{left:auto;right:-8vw;top:52px;width:68vw;max-width:300px;animation:isunIn .7s cubic-bezier(.2,1.6,.4,1) .05s both,isunSpin 60s linear .8s infinite;filter:none}
 @keyframes isunIn{from{transform:scale(0) rotate(-120deg)}to{transform:scale(1) rotate(0)}}@keyframes isunSpin{to{transform:rotate(360deg)}}
@@ -703,6 +706,7 @@ document.querySelectorAll('feImage.pvNz').forEach(e=>{e.setAttribute('href',u);e
 <div id="stage"><div class="stage-ov"></div></div>
 <div id="wx"></div><div id="frost"></div><div id="vig"></div><div id="speed"></div><div id="flash"></div>
 <div id="splash"><div class="logo"><svg class="lgsvg" viewBox="0 0 320 112" role="img" aria-label="Paper Voyager"><use class="l1" href="#pvL1"/><use class="l2" href="#pvL2"/></svg><div class="slogan">BUILD YOUR WAY</div><div class="seal"><svg class="ico" viewBox="0 0 120 120"><g stroke="#FFF4DC" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M60 6 C92 6 104 30 100 50 C97 66 82 76 72 84 L48 84 C38 76 23 66 20 50 C16 30 28 6 60 6Z" fill="#E8452C"/><path d="M46 98 L74 98 L71 114 Q60 117 49 114Z" fill="#A9794D"/><path d="M60 81.2 L72.75 93.1 Q60 98.2 47.25 93.1Z" fill="#EFC76A" stroke="#FFF4DC" stroke-width="3" stroke-linejoin="round"/><path d="M47.25 93.1 Q60 98.2 72.75 93.1 Q60 100.75 47.25 93.1Z" fill="#C99A3C"/></g><path d="M60 6 C92 6 104 30 100 50 C97 66 82 76 72 84 L48 84 C38 76 23 66 20 50 C16 30 28 6 60 6Z" fill="#E8452C"/><path d="M46 98 L74 98 L71 114 Q60 117 49 114Z" fill="#A9794D"/><path d="M60 81.2 L72.75 93.1 Q60 98.2 47.25 93.1Z" fill="#EFC76A" stroke="#FFF4DC" stroke-width="3" stroke-linejoin="round"/><path d="M47.25 93.1 Q60 98.2 72.75 93.1 Q60 100.75 47.25 93.1Z" fill="#C99A3C"/><path d="M60 6 C74 22 76 62 68 84 L52 84 C44 62 46 22 60 6Z" fill="#FFF0D2"/><path d="M60 6 C36 14 26 50 40 76 C30 68 22 60 20 50 C16 30 28 6 60 6Z" fill="#B93322" opacity=".55"/><path d="M22 40 Q60 52 98 40 L99 48 Q60 60 21 48Z" fill="#F2B937"/><path d="M48 84 L72 84 L70 90 L50 90Z" fill="#704332"/><path d="M50 90 L48 99 M70 90 L72 99" stroke="#704332" stroke-width="2.2" stroke-linecap="round"/><path d="M46 98 L74 98 L73.2 103 Q60 106 46.8 103Z" fill="#E2B987"/><path d="M49 114 L48 109 Q60 112 72 109 L71 114 Q60 117 49 114Z" fill="#6B4A2E"/></svg></div></div><div class="load"><i></i></div></div>
+<script>(function(){var sp=document.getElementById('splash');function f(){sp.style.setProperty('--spz',Math.max(innerWidth,innerHeight)/844);}f();addEventListener('resize',f);})()</script>
 <div id="intro" style="display:none"></div>
 <div id="hud">
  <div id="progress"><i></i></div>
@@ -1900,8 +1904,10 @@ const it=$('intro'),sp=$('splash');
  const slot=it.querySelector('.inl');let fi=1;const put=()=>{slot.innerHTML=uniqIds(NIL[fi%NIL.length]).replace('<svg','<svg x="0" y="0" width="120" height="120" overflow="visible"');};put();
  const wv=setInterval(()=>{if(!it.isConnected){clearInterval(wv);return;}fi++;put();},130);
  await Promise.all([...it.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
- it.style.display='block';document.body.classList.add('pickstart');introShown();let done=false;
- const go=()=>{if(done)return;done=true;try{audio();SFX.tap();}catch(e){}it.classList.add('out');setTimeout(()=>{it.remove();},380);
+ it.style.opacity=0;it.style.display='block';void it.offsetWidth;it.style.opacity='';document.body.classList.add('pickstart');introShown();let done=false;
+ const go=()=>{if(done)return;done=true;try{audio();SFX.tap();}catch(e){}
+  if(launch){sp.remove();introOn=false;document.body.classList.remove('pickstart');drawHome();it.classList.add('out');setTimeout(()=>it.remove(),380);return;} // apertura en frío: de la bienvenida directo al inicio, sin volver a la barra de carga
+  it.classList.add('out');setTimeout(()=>{it.remove();},380);
   setTimeout(()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),520);introOn=false;document.body.classList.remove('pickstart');if(launch){drawHome();return;}startPick=true;document.body.classList.add('pickstart');
    // Nilo da la bienvenida y explica el juego; termina pidiendo elegir el punto de partida (Berlín ya viene marcado)
    store.set('welcome',1);H.playWelcome(ctx).catch(()=>{}).then(()=>openMap());},1100);};
