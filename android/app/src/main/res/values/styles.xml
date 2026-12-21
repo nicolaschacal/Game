@@ -18,8 +18,9 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <!-- Android 12+: el sistema muestra el ícono sobre este color; es el mismo azul de la pantalla de carga del juego -->
+        <!-- Android 12+: la pantalla del sistema queda sólo en el azul de la pantalla de carga del juego (sin ícono), así se pasa directo a la carga -->
         <item name="windowSplashScreenBackground">@color/splashBg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_vacio</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
