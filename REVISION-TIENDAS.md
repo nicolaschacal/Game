@@ -17,7 +17,7 @@ Leyenda: **BLOQUEA** = rechazo seguro si no se arregla · **RIESGO** = puede tra
 
 | # | Tienda | Qué | Estado |
 |---|---|---|---|
-| 1 | Ambas | IDs reales de AdMob ya cargados (apps y bloques). Falta `CONFIG.admob.testing = false` al publicar | Pendiente |
+| 1 | Ambas | IDs reales de AdMob cargados y `CONFIG.admob.testing = false` (anuncios reales) | **OK** |
 | 2 | Ambas | RevenueCat con clave de prueba (`usarClaveDePrueba: true`) | **BLOQUEA** → claves `appl_…` / `goog_…` |
 | 3 | Ambas | Productos creados y con los mismos IDs que en PUBLICAR.md §3.1: `pv_starter_pack` (`starter`), `pv_season_YYYY_MM` (`season`), `pv_no_ads` (`$rc_lifetime`) y monedas `pv_coins_1200/4000/10000` (consumibles). | Pendiente |
 | 4 | Ambas | `privacidad.html`, `terminos.html` y `soporte.html` con nombre y correo reales (support@chaccal.com), en inglés y español, publicadas en papervoyager.chaccal.com y `CONFIG.legal` apuntando ahí | **OK** |
