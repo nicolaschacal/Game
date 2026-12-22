@@ -69,7 +69,7 @@ const cerca = d => d - W * Math.round(d / W); // diferencia más corta dando la 
 const movil = () => vw < 821;
 const zMundo = () => Math.max(vw / W, vh / 500);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-function limitar() { cam.x = ((cam.x % W) + W) % W; const m = vh / 2 / cam.z; cam.y = m * 2 >= H - 60 ? 300 : Math.max(20 + m, Math.min(H - 20 - m, cam.y)); }
+function limitar() { cam.x = ((cam.x % W) + W) % W; const m = vh / 2 / cam.z; cam.y = Math.max(m - 34, Math.min(H - 10 - m, cam.y)); if (m * 2 > H - 10 + 34) cam.y = 280; }
 function dibujar() {
   const x0 = cam.x - vw / 2 / cam.z, y0 = cam.y - vh / 2 / cam.z;
   tierra.setAttribute('viewBox', `${x0.toFixed(2)} ${y0.toFixed(2)} ${(vw / cam.z).toFixed(2)} ${(vh / cam.z).toFixed(2)}`);
@@ -83,7 +83,7 @@ function cuadroDe(r) { // encuadre de una región (Oceanía cruza la línea de f
   const der = movil() ? 34 : 370, izq = movil() ? 34 : 80, z = Math.min((vw - der - izq) / Math.max(60, x1 - x0), (vh - (movil() ? 150 : 130)) / Math.max(50, y1 - y0), 5.2);
   return { x: (x0 + x1) / 2 + (der - izq) / 2 / z, y: (y0 + y1) / 2 + (movil() ? 14 / z : -8 / z), z: Math.max(z, zMundo()) };
 }
-const mundoC = () => ({ x: movil() ? 640 : 690, y: movil() ? 285 : 290, z: zMundo() });
+const mundoC = () => ({ x: movil() ? 640 : 690, y: 250, z: zMundo() });
 // Mueve la cámara y/o el globo juntos
 function volar(meta, ruta, fin) {
   cancelAnimationFrame(anim); const a = { ...cam }, dx = cerca(meta.x - a.x), lz = Math.log(meta.z / a.z), t0 = performance.now(), ms = quieto ? 1 : ruta ? 1150 : 800;
