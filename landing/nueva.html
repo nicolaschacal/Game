@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paper Voyager · A paper trip around the world</title>
+<meta name="description" content="A game for iPhone and Android: run through 92 real cities made of cut paper, with 8 travelers and their stories.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#C8382A">
+<meta property="og:title" content="Paper Voyager">
+<meta property="og:description" content="A game for iPhone and Android: run through 92 real cities made of cut paper, with 8 travelers and their stories.">
+<meta property="og:image" content="img/icon.png">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<!-- El arte sale del juego con scripts/landing/arte.mjs -->
+<style>
+:root{--ink:#1B1730;--navy:#34437F;--navy2:#1C2352;--red:#C8382A;--red2:#8E2414;--gold:#F2BC3E;--gold2:#A9701B;--cream:#F6EBD0;--papel:#FFF7E4;--mute:#5d5546;--pie:48px;--cab:64px;
+--card-a:polygon(0.2px 12.1px,1.9px 6.0px,6.3px 1.8px,12.0px 0.4px,10.6% 0.6px,25.1% 0.1px,42.3% 1.2px,54.1% 0.3px,72.4% 1.3px,86.3% 0.6px,calc(100% - 12.5px) 0.0px,calc(100% - 6.4px) 1.8px,calc(100% - 1.7px) 6.1px,calc(100% - 0.2px) 12.4px,calc(100% - 0.3px) 34.6%,calc(100% - 0.9px) 64.6%,calc(100% - 0.3px) calc(100% - 12.0px),calc(100% - 1.6px) calc(100% - 6.1px),calc(100% - 6.3px) calc(100% - 1.8px),calc(100% - 12.2px) calc(100% - 0.5px),85.3% calc(100% - 0.4px),73.8% calc(100% - 1.0px),55.1% calc(100% - 0.8px),43.1% calc(100% - 1.2px),30.4% calc(100% - 0.4px),18.1% calc(100% - 0.2px),12.2px calc(100% - 0.6px),6.1px calc(100% - 1.9px),1.6px calc(100% - 6.3px),0.4px calc(100% - 12.3px),1.2px 63.7%,1.0px 34.8%);--card-b:polygon(0.1px 12.5px,1.7px 6.4px,6.0px 1.7px,12.5px 0.2px,15.4% 0.6px,28.2% 0.7px,40.4% 1.2px,53.9% 0.3px,67.6% 0.4px,85.0% 1.3px,calc(100% - 12.2px) 0.1px,calc(100% - 6.1px) 2.1px,calc(100% - 1.6px) 6.3px,calc(100% - 0.2px) 12.3px,calc(100% - 0.5px) 36.4%,calc(100% - 0.7px) 69.1%,calc(100% - 0.5px) calc(100% - 12.3px),calc(100% - 1.7px) calc(100% - 6.0px),calc(100% - 6.5px) calc(100% - 1.9px),calc(100% - 12.1px) calc(100% - 0.8px),86.3% calc(100% - 1.0px),74.5% calc(100% - 0.4px),56.0% calc(100% - 1.2px),39.9% calc(100% - 1.1px),25.4% calc(100% - 1.0px),15.9% calc(100% - 1.3px),12.4px calc(100% - 0.4px),6.1px calc(100% - 1.7px),1.9px calc(100% - 6.3px),0.0px calc(100% - 12.5px),0.7px 69.9%,0.3px 29.2%);--pill-a:polygon(0.1px 20.4px,3.1px 10.1px,10.2px 2.9px,20.3px 0.6px,13.4% 0.0px,36.0% 0.6px,52.1% 0.0px,66.2% 1.0px,81.2% 1.3px,calc(100% - 20.5px) 0.0px,calc(100% - 10.0px) 3.0px,calc(100% - 3.1px) 10.2px,calc(100% - 0.1px) 20.2px,calc(100% - 0.0px) 45.5%,calc(100% - 0.2px) calc(100% - 20.2px),calc(100% - 2.8px) calc(100% - 10.1px),calc(100% - 10.1px) calc(100% - 2.9px),calc(100% - 20.1px) calc(100% - 0.0px),86.0% calc(100% - 0.8px),67.8% calc(100% - 0.3px),53.9% calc(100% - 1.2px),30.3% calc(100% - 0.5px),18.4% calc(100% - 1.0px),20.5px calc(100% - 0.3px),10.4px calc(100% - 3.0px),2.8px calc(100% - 10.3px),0.4px calc(100% - 20.4px),0.7px 51.4%);--pill-b:polygon(0.5px 20.5px,2.7px 10.0px,10.4px 3.0px,20.3px 0.2px,17.5% 0.8px,34.0% 0.2px,49.4% 0.6px,68.5% 1.4px,86.9% 0.8px,calc(100% - 20.2px) 0.2px,calc(100% - 10.0px) 2.7px,calc(100% - 2.9px) 10.2px,calc(100% - 0.2px) 20.4px,calc(100% - 0.7px) 51.0%,calc(100% - 0.1px) calc(100% - 20.0px),calc(100% - 2.8px) calc(100% - 10.1px),calc(100% - 10.3px) calc(100% - 3.2px),calc(100% - 20.3px) calc(100% - 0.1px),86.5% calc(100% - 1.1px),68.5% calc(100% - 1.3px),52.1% calc(100% - 1.1px),32.2% calc(100% - 1.4px),20.4% calc(100% - 0.2px),20.4px calc(100% - 0.6px),10.2px calc(100% - 2.9px),2.9px calc(100% - 10.5px),0.3px calc(100% - 20.4px),0.5px 56.1%);
+--nz:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+--ba:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='20' viewBox='0 0 1000 20'%3E%3Cpath d='M0 4.9 L48 6.2 L98 3.5 L163 10.3 L250 9.1 L304 7.3 L362 4.4 L410 4.7 L504 9.6 L591 9.4 L644 5.5 L721 8.9 L811 10.0 L857 7.8 L937 7.0 L1000 4.9 V20 H0Z'/%3E%3C/svg%3E");--bb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='860' height='20' viewBox='0 0 860 20'%3E%3Cpath d='M0 4.4 L57 3.7 L135 9.9 L195 5.4 L272 7.6 L348 9.8 L406 6.3 L469 6.4 L511 5.4 L584 3.3 L621 8.0 L668 7.3 L725 5.7 L806 4.6 L860 4.4 V20 H0Z'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#EFE4CB;background-image:var(--nz);color:var(--ink);font:700 17px/1.55 Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--pie) + env(safe-area-inset-bottom));overflow-x:hidden}
+@supports(overflow:clip){body{overflow-x:clip}}
+img{max-width:100%;height:auto;display:block}a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--navy);outline-offset:4px;border-radius:8px}
+h1,h2,h3{font-family:'Lilita One',sans-serif;font-weight:400;margin:0;line-height:1.05}
+h2{font-size:clamp(33px,4.7vw,54px);text-wrap:balance}
+p{margin:0}.wrap{width:min(1160px,100% - 44px);margin:0 auto}
+.sub{color:var(--mute);max-width:56ch;margin-top:12px;font-size:clamp(16.5px,1.4vw,18.5px);text-wrap:pretty}
+[hidden]{display:none!important}
+/* papel: canto oscuro abajo y cara recortada arriba, igual que las piezas del juego */
+.paper{position:relative;isolation:isolate}
+.paper:before,.paper:after{content:"";position:absolute;z-index:-1;pointer-events:none;background-image:var(--nz);background-size:160px}
+.paper:before{inset:4px -2px -5px 2px;clip-path:var(--card-b);background-color:var(--edge,#CDB88C)}
+.paper:after{inset:0;clip-path:var(--card-a);background-color:var(--face,var(--papel))}
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:62px;padding:0 28px 5px;color:var(--ink);text-decoration:none;transition:transform .15s;white-space:nowrap}
+.btn:before,.btn:after{content:"";position:absolute;z-index:-1;background-image:var(--nz);background-size:160px}
+.btn:before{inset:0;clip-path:var(--pill-a);background-color:var(--b2,var(--gold2))}.btn:after{inset:0 0 6px;clip-path:var(--pill-b);background-color:var(--b1,var(--gold))}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(2px)}
+.btn span{display:block;font:900 13px/1.1 Nunito,sans-serif;text-align:left}.btn b{display:block;font:400 23px/1.05 'Lilita One',sans-serif;letter-spacing:.3px}
+.btn svg{flex:none}
+.btn.pronto{--b1:#FFF7E4;--b2:#CDB88C;cursor:default}.btn.pronto:hover{transform:none}.btn.pronto span{color:var(--mute)}
+/* hojas: cada sección es una cartulina apoyada sobre la anterior, con su borde cortado a tijera */
+.hoja{position:relative;background-color:var(--c);background-image:var(--nz);padding:clamp(56px,7vw,96px) 0 clamp(72px,8vw,112px)}
+.hoja:before,.hoja:after{content:"";position:absolute;left:0;right:0;height:20px;pointer-events:none;-webkit-mask:var(--bo,var(--ba)) 0 0/1000px 20px repeat-x;mask:var(--bo,var(--ba)) 0 0/1000px 20px repeat-x}
+.hoja:before{top:-24px;background:var(--rim,#FFFBF0)}.hoja:after{top:-19px;background-color:var(--c);background-image:var(--nz)}
+.hoja>.sombra{position:absolute;left:0;right:0;top:-34px;height:24px;background:linear-gradient(transparent,rgba(70,45,15,.2));pointer-events:none}
+/* barra: tira de cartulina roja, como el encabezado de los paneles del juego */
+header.top{position:sticky;top:0;z-index:20;height:var(--cab);background:var(--red);background-image:var(--nz)}
+header.top:before,header.top:after{content:"";position:absolute;left:0;right:0;height:20px;transform:scaleY(-1);-webkit-mask:var(--bb) 0 0/860px 20px repeat-x;mask:var(--bb) 0 0/860px 20px repeat-x;pointer-events:none}
+header.top:before{bottom:-19px;background:var(--red2)}header.top:after{bottom:-14px;background-color:var(--red);background-image:var(--nz)}
+header.top .wrap{position:relative;z-index:1;display:flex;align-items:center;gap:14px;height:calc(var(--cab) + 6px)}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--cream);font:400 23px 'Lilita One',sans-serif;white-space:nowrap}
+.brand img{width:42px;height:42px;border-radius:11px}
+nav.links{margin-left:auto;display:flex;gap:26px;align-items:center}nav.links a{color:var(--cream);text-decoration:none;font:400 18px 'Lilita One',sans-serif;letter-spacing:.2px;white-space:nowrap}nav.links a:hover{text-decoration:underline;text-underline-offset:5px}
+.lsel{appearance:none;-webkit-appearance:none;border:0;border-radius:9px;background-color:var(--papel);color:var(--ink);padding:8px 30px 8px 13px;font:900 14px Nunito,sans-serif;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--red) 50%),linear-gradient(135deg,var(--red) 50%,transparent 50%);background-position:calc(100% - 16px) 54%,calc(100% - 11px) 54%;background-size:5px 5px;background-repeat:no-repeat;box-shadow:0 3px 0 var(--red2)}
+/* 1 · portada: la bienvenida del juego, con su sol, sus montañas y Nilo que baja en el globo */
+.cielo{background-color:#EFE4CB;background-image:var(--nz),linear-gradient(#DCCDB0,#EADDC2 45%,#F7EFDC)}
+.hero{position:relative;overflow:hidden;height:calc(100vh - var(--cab) - var(--pie));height:calc(100svh - var(--cab) - var(--pie) - env(safe-area-inset-bottom));min-height:560px;max-height:980px}
+.hero>*{position:absolute}.hero img{max-width:none}
+.sol{width:clamp(210px,25vw,360px);right:4%;top:-30px;animation:solEntra .8s cubic-bezier(.2,1.5,.4,1) .05s both,gira 80s linear 1s infinite}
+@keyframes solEntra{from{transform:scale(0) rotate(-120deg)}}@keyframes gira{to{transform:rotate(360deg)}}
+.nb{animation:nbEntra .9s ease-out both,nbVa 18s ease-in-out 1s infinite alternate}@keyframes nbEntra{from{opacity:0;transform:translateX(-60px) scale(.7)}}@keyframes nbVa{to{transform:translateX(46px)}}
+.nb1{width:210px;left:43%;top:26px}.nb2{width:270px;right:-70px;top:235px;animation-delay:.2s,1.2s}.nb3{width:170px;left:-60px;top:300px;animation-delay:.35s,1.3s}
+.mt{height:auto;animation:sube .8s cubic-bezier(.2,1.3,.4,1) both}@keyframes sube{from{transform:translateY(110%)}}
+.m1{width:max(700px,48vw);right:7%;bottom:12%;animation-delay:.05s}.m2{width:max(1000px,72vw);right:-14%;bottom:-2%;animation-delay:.14s}.m2b{width:max(940px,66vw);left:-26%;bottom:-13%;animation-delay:.1s}
+.m3{width:max(1000px,70vw);left:16%;bottom:-13%;animation-delay:.2s}.m3b{width:max(960px,66vw);left:-34%;bottom:-19%;animation-delay:.24s}.m4{width:max(1100px,76vw);right:-20%;bottom:-17%;animation-delay:.3s}
+.cartel{z-index:3;left:max(22px,calc(50% - 580px));top:50%;transform:translateY(-54%);width:min(540px,47%)}
+.cartel .logo{width:min(100%,calc((100svh - 420px)*1.79));min-width:300px;margin:0 0 6px -14px;animation:logoEntra .95s cubic-bezier(.25,1.5,.4,1) .18s both}@keyframes logoEntra{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.lead{font-size:clamp(18px,1.65vw,22px);line-height:1.42;max-width:29em;text-wrap:pretty}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px}
+.vuelo{z-index:2;right:13%;bottom:9%;height:min(74%,600px);aspect-ratio:160/250;animation:cae 1.55s cubic-bezier(.45,0,.9,.5) .25s both}
+.vuelo.otra{animation:rebota 1.2s ease-in-out}
+.vuelo button{display:block;position:relative;width:100%;height:100%;transform-origin:50% 12%;animation:flota 3.6s ease-in-out 1.85s infinite}.vuelo button:focus-visible{outline-offset:-6px}
+.vuelo button>img{position:absolute;left:-6.25%;top:-4%;width:112.5%;height:108%}
+.vuelo i{position:absolute;left:1.72%;top:39.1%;width:92.8%;aspect-ratio:1;overflow:hidden}.vuelo i img{position:absolute;left:0;top:0;width:600%;height:100%;animation:saluda .78s steps(6) infinite}@keyframes saluda{to{transform:translateX(-100%)}}
+@keyframes cae{0%{transform:translateY(-120vh) rotate(-11deg)}34%{transform:translateY(0) rotate(6deg);animation-timing-function:cubic-bezier(.2,.6,.4,1)}48%{transform:translateY(-44px) rotate(-5deg);animation-timing-function:cubic-bezier(.6,0,.8,.4)}58%{transform:translateY(0) rotate(3deg);animation-timing-function:cubic-bezier(.2,.6,.4,1)}68%{transform:translateY(-16px) rotate(-2deg);animation-timing-function:ease-in}76%{transform:translateY(0) rotate(1.2deg)}88%{transform:translateY(-4px) rotate(-.6deg)}100%{transform:none}}
+@keyframes flota{0%,100%{transform:translateY(0) rotate(-2.6deg)}50%{transform:translateY(-12px) rotate(2.6deg)}}
+@keyframes rebota{0%{transform:none}30%{transform:translateY(-90px) rotate(-7deg)}62%{transform:translateY(0) rotate(5deg)}78%{transform:translateY(-20px) rotate(-3deg)}100%{transform:none}}
+/* teléfono de cartulina: el mismo marco crema de las capturas de la tienda */
+.tel{position:relative;aspect-ratio:480/1019;border-radius:38px;border:11px solid #FFF7E4;background:#D8CAB0;box-shadow:0 5px 0 #CDB88C,0 26px 40px -8px rgba(70,45,15,.38);overflow:hidden}
+.tel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}.tel img.on{opacity:1}
+/* 2 · la pista */
+.juego{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(30px,5vw,80px);align-items:center}
+.piezas{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,24px);margin:112px 0 0;max-width:600px}
+.pieza{position:relative;display:block;text-align:center;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.pieza .t{display:block;position:relative;aspect-ratio:1/.8;border-radius:12px;background-color:var(--t1);background-image:var(--nz);box-shadow:0 9px 0 var(--t2),0 20px 20px -6px rgba(70,45,15,.3)}
+.pieza .t:after{content:"";position:absolute;inset:9px;border-radius:7px;border:2px dashed rgba(255,247,228,.55)}
+.pieza img{position:absolute;z-index:1;left:50%;bottom:22%;width:86%;max-width:none;margin-left:-43%;transition:transform .3s cubic-bezier(.3,1.7,.5,1);transform-origin:50% 95%}
+.pieza b{display:block;margin-top:22px;font:400 clamp(19px,1.8vw,23px)/1.1 'Lilita One',sans-serif}
+.pieza[aria-pressed=true]{transform:translateY(-10px)}.pieza[aria-pressed=true] .t{box-shadow:0 9px 0 var(--t2),0 14px 0 var(--gold),0 28px 22px -6px rgba(70,45,15,.3)}.pieza[aria-pressed=true] img{transform:scale(1.13)}
+.pieza[aria-pressed=false]:hover{transform:translateY(-4px)}
+.dice{min-height:3.1em;margin-top:20px;max-width:600px;color:var(--ink);text-align:center;text-wrap:balance}
+.nota{display:flex;gap:16px;align-items:center;margin-top:18px;max-width:600px;padding:16px 24px 20px 20px}.nota img{width:62px;flex:none}.nota h3{font-size:22px;margin-bottom:3px}.nota p{color:var(--mute);font-size:16px;line-height:1.4}
+.juego .tel{width:min(330px,100%);justify-self:center;transform:rotate(2deg)}
+/* 3 · el mapa */
+.mapa{padding-bottom:0}
+.mapa .cab{display:grid;grid-template-columns:1fr auto;gap:20px 40px;align-items:end}
+.pasaportes{display:flex;gap:14px;position:relative;z-index:3;margin-bottom:-26px}
+.pas{width:92px;text-align:center;transition:transform .25s cubic-bezier(.3,1.6,.5,1);font:400 16px/1.1 'Lilita One',sans-serif}.pas img{width:100%;margin-top:7px;transform:rotate(var(--r));filter:drop-shadow(0 6px 5px rgba(70,45,15,.28))}
+.pas:hover{transform:translateY(-5px)}.pas[aria-pressed=true]{transform:translateY(-15px)}.pas[aria-pressed=true] span{color:var(--rc)}
+.mar{position:relative;margin-top:26px;height:clamp(460px,66vh,640px);background-color:#7DB4CC;background-image:var(--nz);overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;box-shadow:inset 0 12px 14px -8px rgba(20,50,70,.45),inset 0 -12px 14px -10px rgba(20,50,70,.35)}
+.mar.agarrado{cursor:grabbing}.mar svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mar.mueve .so{display:none}
+.pin{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.pin i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:5px;background:var(--rc);border:2.5px solid #FFF7E4;box-shadow:0 2px 0 rgba(40,30,20,.45);transform:rotate(-6deg);transition:transform .2s}
+.mar.cerca .pin i{left:-12px;top:-12px;width:24px;height:24px;border-width:3.5px;border-radius:8px}
+.pin.ido i:after{content:"";position:absolute;left:26%;top:16%;width:30%;height:52%;border:solid #FFF7E4;border-width:0 2.4px 2.4px 0;transform:rotate(42deg)}
+.pin.cur i{transform:scale(0)}.pin:focus-visible{outline:0}.pin:focus-visible i{outline:3px solid var(--ink);outline-offset:3px}
+.pin span{position:absolute;left:0;top:18px;transform:translateX(-50%);padding:3px 11px 5px;border-radius:7px;background:#FFF7E4;box-shadow:0 3px 0 #CDB88C;font:900 13.5px/1.2 Nunito,sans-serif;white-space:nowrap;display:none;z-index:2}.pin.cur span,.pin.cerquita span{display:block}.pin.cur,.pin.cerquita{z-index:4}.pin.cur span{background:var(--navy);color:var(--cream);box-shadow:0 3px 0 var(--navy2);top:12px}
+.aqui{position:absolute;left:0;top:0;width:0;height:0;z-index:5;pointer-events:none;will-change:transform}.aqui img{position:absolute;width:74px;max-width:none;left:-37px;top:-68px}
+.selfie{position:absolute;z-index:6;right:max(26px,calc(50% - 580px));top:50%;width:276px;margin-top:-186px;transform:rotate(2.4deg);padding:16px 16px 20px;filter:drop-shadow(0 16px 16px rgba(20,40,60,.3));transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.selfie.nueva{animation:posa .5s cubic-bezier(.3,1.5,.5,1)}@keyframes posa{from{transform:translateY(-40px) rotate(-7deg) scale(1.06)}}
+.selfie .cinta{position:absolute;left:50%;top:-13px;width:92px;height:27px;margin-left:-46px;background:var(--rc,#E8452C);opacity:.93;transform:rotate(-3deg);z-index:2;clip-path:polygon(0 0,3% 20%,0 40%,3% 60%,0 80%,3% 100%,97% 100%,100% 80%,97% 60%,100% 40%,97% 20%,100% 0)}
+.foto{position:relative;aspect-ratio:1;overflow:hidden;border-radius:4px;background:#BFE0F0}.foto .c{width:100%;height:100%}.foto .v{position:absolute;left:-4.4%;top:35%;width:79.4%;max-width:none;transform:rotate(-3deg)}
+.selfie h3{font-size:28px;margin-top:14px;padding-right:62px;overflow-wrap:anywhere}.selfie p{color:var(--mute);font-size:16px;line-height:1.3;padding-right:62px}
+.sello{position:absolute;right:14px;bottom:16px;width:62px;height:62px;border-radius:50%;border:3px solid var(--rd,#283E7A);color:var(--rd,#283E7A);display:grid;place-items:center;transform:rotate(-14deg);font:400 20px/1 'Lilita One',sans-serif;opacity:.86}.sello:before{content:"";position:absolute;inset:3px;border-radius:50%;border:1.5px solid var(--rc,#3E5BA9)}
+.mundo{position:absolute;left:max(22px,calc(50% - 580px));bottom:22px;z-index:6;width:62px;height:62px;filter:drop-shadow(0 5px 4px rgba(20,40,60,.35));transition:transform .2s}.mundo:hover{transform:scale(1.07) rotate(12deg)}
+.guia{position:absolute;z-index:3;left:max(98px,calc(50% - 504px));bottom:34px;padding:7px 16px 10px;font-size:15.5px;max-width:calc(100% - 420px)}
+/* 4 · viajeros */
+.fila{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:34px;position:relative;align-items:end}
+.fila:after{content:"";position:absolute;left:-10px;right:-10px;bottom:28px;height:15px;border-radius:5px;background-color:#C08A4C;background-image:var(--nz);box-shadow:0 7px 0 #8E5E2C,0 20px 16px -4px rgba(70,45,15,.28)}
+.vj{position:relative;z-index:1;text-align:center;padding-bottom:0}.vj img{width:100%;margin-bottom:-6px;transition:transform .28s cubic-bezier(.3,1.7,.5,1);transform-origin:50% 92%}.vj:hover img{transform:translateY(-6px)}.vj[aria-pressed=true] img{transform:translateY(-3px) scale(1.17)}
+.vj span{display:inline-block;position:relative;margin-top:31px;padding:2px 12px 4px;font:400 19px/1.2 'Lilita One',sans-serif;border-radius:7px}.vj[aria-pressed=true] span{background:var(--red);color:var(--cream);box-shadow:0 3px 0 var(--red2)}
+.libreta{position:relative;margin:34px auto 0;max-width:1000px;border-radius:20px;padding:13px 13px 15px;background-color:var(--rc);background-image:var(--nz);box-shadow:0 7px 0 var(--rd),0 30px 38px -8px rgba(70,45,15,.38);transition:background-color .3s}
+.hojas{display:grid;grid-template-columns:.8fr 1.2fr;border-radius:10px;overflow:hidden;background-color:#FFF7E4;background-image:var(--nz);position:relative}
+.hojas:after{content:"";position:absolute;left:40%;top:0;bottom:0;width:60px;margin-left:-30px;background:linear-gradient(90deg,transparent,rgba(110,80,40,.17) 46%,rgba(110,80,40,.3) 50%,rgba(255,255,255,.5) 54%,transparent);pointer-events:none}
+.pag{padding:26px 34px 24px}.pag.i{text-align:center;display:flex;flex-direction:column;align-items:center}
+.retrato{position:relative;width:min(270px,100%);aspect-ratio:1;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 60%,#fff,#CFE3F2 78%);box-shadow:inset 0 0 0 3px rgba(27,23,48,.08)}
+.retrato i{position:absolute;inset:2% 2% -6%;overflow:hidden}.retrato i img{position:absolute;left:0;top:0;height:100%;width:700%;max-width:none}.retrato.hola i img{animation:hola .72s steps(6) 3}@keyframes hola{from{transform:translateX(-14.2857%)}to{transform:translateX(-100%)}}
+.liston{position:relative;margin-top:-20px;z-index:1;padding:6px 34px 9px;background:var(--red);background-image:var(--nz);color:var(--cream);font:400 29px/1 'Lilita One',sans-serif;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.pag.i small{margin-top:9px;font:900 16px/1.3 Nunito,sans-serif;color:var(--mute)}
+.frase{font:400 clamp(24px,2.4vw,31px)/1.2 'Lilita One',sans-serif;color:var(--rd);text-wrap:balance;padding-right:86px;min-height:2.4em}
+.dato{margin-top:15px}.dato small{display:block;font:900 14px/1.2 Nunito,sans-serif;color:#8A7A5C}.dato p{font-size:16.5px;line-height:1.45;color:#3c3650}
+.trajes{display:flex;gap:10px;margin-top:7px}.traje{width:86px;border-radius:9px;background:#F1E4C4;box-shadow:0 3px 0 #D6C296;position:relative;padding:3px 3px 0}.traje img{width:100%}.traje.sec img{filter:brightness(0);opacity:.24}.traje.sec:after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:400 34px/1 'Lilita One',sans-serif;color:var(--papel)}
+.visado{position:absolute;right:20px;top:18px;width:88px;height:88px;border-radius:50%;border:3.5px solid var(--rd);color:var(--rd);opacity:.8;transform:rotate(13deg);display:grid;place-items:center}.visado:before{content:"";position:absolute;inset:4px;border-radius:50%;border:1.6px dashed var(--rc)}.visado svg{width:46px;height:46px}
+.golpe .visado{animation:golpe .45s cubic-bezier(.4,0,.3,1.3) .12s both}@keyframes golpe{from{transform:rotate(-8deg) scale(2.3);opacity:0}}
+.mrz{grid-column:1/-1;border-top:2px dashed #DCCBA3;padding:11px 34px 13px;font:700 clamp(11px,1.35vw,16px)/1.35 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.16em;color:#9C8B66;white-space:nowrap;overflow:hidden}
+.secreto{display:flex;gap:18px;align-items:center;margin:40px auto 0;max-width:640px;padding:16px 28px 20px 22px}.secreto img{width:66px;flex:none}.secreto h3{font-size:24px;margin-bottom:3px}.secreto p{color:var(--mute);line-height:1.42}
+/* 5 · la mochila sobre la mesa */
+.mesa{display:grid;grid-template-columns:1fr minmax(0,318px) 1fr;gap:clamp(18px,3.6vw,56px);align-items:center;margin-top:44px}
+.lado{display:grid;grid-template-columns:1fr 1fr;gap:34px 14px}
+.cosa{text-align:center;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.cosa img{height:128px;width:auto;max-width:100%;object-fit:contain;margin:0 auto;transform:rotate(var(--r,0deg));filter:drop-shadow(0 9px 7px rgba(70,45,15,.26))}
+.cosa span{display:inline-block;margin-top:12px;padding:5px 13px 7px;border-radius:5px;background:#FFF7E4;box-shadow:0 3px 0 #C6AE7E;font:900 15.5px/1.2 Nunito,sans-serif;transform:rotate(calc(var(--r,0deg)*-.3));text-wrap:balance}
+.cosa:hover{transform:translateY(-5px)}.cosa[aria-pressed=true]{transform:translateY(-6px) scale(1.05)}.cosa[aria-pressed=true] span{background:var(--red);color:var(--cream);box-shadow:0 3px 0 var(--red2)}
+.lleva{display:flex;gap:18px;align-items:center;margin:46px auto 0;max-width:680px;padding:16px 28px 20px 22px}.lleva img{width:60px;flex:none}.lleva h3{font-size:24px;margin-bottom:3px}.lleva p{color:var(--mute);line-height:1.42}
+/* 6 · tarjeta de embarque */
+.fin{position:relative;overflow:hidden;padding:clamp(56px,7vw,90px) 0 clamp(210px,24vw,330px)}
+.fin>img{position:absolute;max-width:none}.fin .wrap{position:relative;z-index:3}
+.fin .f2{width:max(1000px,74vw);left:-16%;bottom:-6%}.fin .f3{width:max(1000px,72vw);right:-18%;bottom:-9%}.fin .f4{width:max(1050px,76vw);left:-6%;bottom:-13%}.fin .ap{width:clamp(170px,19vw,280px);right:12%;bottom:11%;z-index:1}.fin .f4{z-index:2}.fin .n1{width:220px;left:-50px;top:70px}.fin .n2{width:190px;right:-40px;top:240px}
+.pase{display:grid;grid-template-columns:1fr 316px;max-width:1010px;margin:0 auto;filter:drop-shadow(0 6px 0 #CDB88C) drop-shadow(0 24px 20px rgba(70,45,15,.24))}
+.pase>div{background-color:#FFF7E4;background-image:var(--nz);border-radius:20px;padding:26px 34px 30px}
+.pase .talon{border-left:3px dashed #DCCBA3;-webkit-mask:radial-gradient(circle 13px at 0 0,#0000 98%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 13px at 0 100%,#0000 98%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 13px at 0 0,#0000 98%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 13px at 0 100%,#0000 98%,#000) 0 100%/100% 51% no-repeat;display:flex;flex-direction:column;align-items:stretch;gap:13px;justify-content:center;text-align:center}
+.pase .cuerpo{-webkit-mask:radial-gradient(circle 13px at 100% 0,#0000 98%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 13px at 100% 100%,#0000 98%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 13px at 100% 0,#0000 98%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 13px at 100% 100%,#0000 98%,#000) 0 100%/100% 51% no-repeat}
+.pase .tira{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:-26px -34px 22px;padding:12px 34px 14px;background:var(--red);background-image:var(--nz);color:var(--cream);border-radius:20px 20px 0 0;font:400 19px/1.1 'Lilita One',sans-serif}
+.tramo{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;margin-top:24px}.tramo b,.campos b{display:block;font:400 clamp(24px,2.7vw,35px)/1.08 'Lilita One',sans-serif}.campos b{font-size:23px}.pase small{display:block;font:900 14px/1.3 Nunito,sans-serif;color:#8A7A5C}
+.tramo .linea{height:0;border-top:4px dotted #C9B486;position:relative;min-width:50px}.tramo .linea svg{position:absolute;left:50%;top:-23px;width:42px;height:42px;margin-left:-21px;background:#FFF7E4;padding:3px}
+.tramo>div:last-child{text-align:right}.campos{display:flex;gap:44px;margin-top:22px}
+.qr{display:flex;gap:14px;align-items:center;text-align:left;justify-content:center}.qr img{width:92px}.qr small{max-width:9.5em}
+.pase .btn{width:100%}
+.creditos{display:none;text-align:center;font-size:15px;margin-top:30px}
+/* pie fijo: tira azul, como la barra de abajo del juego */
+footer{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy2);background-image:var(--nz);color:#C9C3E0;height:calc(var(--pie) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);font-size:14.5px}
+footer:before{content:"";position:absolute;left:0;right:0;top:-13px;height:20px;background:inherit;-webkit-mask:var(--ba) 0 0/1000px 20px repeat-x;mask:var(--ba) 0 0/1000px 20px repeat-x;pointer-events:none}
+footer .wrap{position:relative;display:flex;gap:6px 22px;align-items:center;justify-content:space-between;height:100%}footer nav{display:flex;gap:26px}footer a{color:var(--cream);text-decoration:none;font-weight:900;white-space:nowrap}footer a:hover{text-decoration:underline}
+@media(max-width:1020px){.lado{grid-template-columns:1fr;gap:26px}.cosa img{height:104px}.mesa{grid-template-columns:1fr minmax(0,300px) 1fr}.vj span{font-size:16px;padding:2px 7px 4px}.mapa .cab{grid-template-columns:1fr}.pasaportes{justify-content:space-between;max-width:560px}.pase{grid-template-columns:1fr 280px}.pase>div{padding-left:24px;padding-right:24px}.pase .tira{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
+@media(max-width:820px){
+ :root{--cab:56px;--pie:42px}
+ nav.links a.opt{display:none}nav.links{gap:16px}.brand{font-size:20px}.brand img{width:36px;height:36px;border-radius:9px}
+ .hero{min-height:500px;max-height:860px;display:flex;flex-direction:column;align-items:center}
+ .hero .cartel{position:relative;left:auto;top:auto;transform:none;width:min(440px,100% - 40px);text-align:center;padding-top:22px;flex:none}
+ .cartel .logo{width:min(270px,68%,calc((100svh - 480px)*1.7));min-width:180px;margin:0 auto 6px}.lead{font-size:17px;line-height:1.38;margin:0 auto}
+ .cta{gap:10px;margin-top:14px;justify-content:center;flex-wrap:nowrap}.btn{min-height:56px;padding:0 17px 5px;gap:9px}.btn b{font-size:19px}.btn span{font-size:12px}.btn svg{width:24px;height:24px}
+ .hero .vuelo{position:relative;right:auto;bottom:auto;flex:1 1 0;min-height:0;height:auto;max-height:430px;margin:10px 0 8px}
+ .sol{width:190px;right:-54px;top:-34px}.nb1{width:130px;left:-44px;top:30px}.nb2{width:150px;right:-50px;top:48%}.nb3{width:120px;left:-40px;top:56%}
+ .m1{width:560px;right:-150px;bottom:15%}.m2{width:760px;right:-230px;bottom:1%}.m2b{width:700px;left:-330px;bottom:-1%}.m3{width:760px;left:-110px;bottom:-9%}.m3b{display:none}.m4{width:800px;right:-300px;bottom:-12%}
+ .juego{grid-template-columns:1fr;gap:34px}.piezas{margin-top:92px}.juego .tel{width:min(270px,74%)}.tel{border-width:9px;border-radius:32px}.dice{margin-top:16px}
+ .orden{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.juego .o2{margin-top:-10px}
+ .pasaportes{gap:8px;margin-bottom:-18px}.pas{width:19%;font-size:14px}
+ .mar{height:400px;margin-top:18px}.selfie{position:relative;right:auto;top:auto;margin:-74px auto 0;width:262px}.mapa{padding-bottom:64px}.mundo{width:52px;height:52px;left:16px;bottom:88px}.guia{left:50%;right:auto;bottom:auto;top:16px;transform:translateX(-50%);max-width:none;width:max-content;max-width:calc(100% - 40px);text-align:center;font-size:14.5px}
+ .fila{grid-template-columns:repeat(4,1fr);gap:14px 2px}.fila:after{display:none}.vj span{margin-top:6px;font-size:18px}
+ .hojas{grid-template-columns:1fr}.hojas:after{display:none}.pag{padding:22px 20px 6px}.pag+.pag{border-top:2px dashed #DCCBA3;padding-top:20px;margin-top:14px;position:relative}.pag{position:relative}.retrato{width:210px}.frase{min-height:0;padding-right:92px}.visado{width:78px;height:78px;right:14px;top:14px}.mrz{padding:10px 20px 12px;margin-top:16px;letter-spacing:.1em}
+ .mesa{grid-template-columns:1fr 1fr;gap:26px 14px;margin-top:30px}.mesa .tel{grid-column:1/-1;order:-1;width:min(270px,74%);justify-self:center}.cosa img{height:92px}
+ .nota,.secreto,.lleva{padding:14px 20px 18px 16px;gap:13px}.nota img,.secreto img,.lleva img{width:52px}
+ .pase{grid-template-columns:1fr}.pase .talon{border-left:0;border-top:3px dashed #DCCBA3;-webkit-mask:none;mask:none}.pase .cuerpo{-webkit-mask:none;mask:none}.qr{display:none}.tramo{gap:12px}.fin .ap{right:4%;bottom:8%}
+ .creditos{display:block}footer .wrap{justify-content:center}footer .c{display:none}footer nav{gap:30px}
+}
+@media(max-width:360px){nav.links a:not(.opt){display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="#"><img src="img/icono.webp" alt="" width="96" height="96"><span>Paper Voyager</span></a>
+ <nav class="links"><a class="opt" href="#juego" data-t="nav.game">The game</a><a class="opt" href="#viajeros" data-t="nav.cast">Travelers</a><a href="soporte.html" data-t="nav.support">Support</a>
+  <select class="lsel" id="lang" aria-label="Language"></select><a class="btn small" href="game/" data-t="nav.play" hidden>Play</a></nav>
+</div></header>
+
+<main>
+<section class="hero cielo">
+ <img class="sol" src="img/intro/sol.webp" alt="" width="260" height="260">
+ <img class="nb nb1" src="img/intro/nube.webp" alt="" width="366" height="226"><img class="nb nb2" src="img/intro/nube.webp" alt="" width="366" height="226"><img class="nb nb3" src="img/intro/nube.webp" alt="" width="366" height="226">
+ <img class="mt m1" src="img/intro/c1.webp" alt="" width="760" height="470"><img class="mt m2b" src="img/intro/c2.webp" alt="" width="1100" height="368"><img class="mt m2" src="img/intro/c2.webp" alt="" width="1100" height="368"><img class="mt m3" src="img/intro/c3.webp" alt="" width="1000" height="304"><img class="mt m3b" src="img/intro/c3.webp" alt="" width="1000" height="304"><img class="mt m4" src="img/intro/c4.webp" alt="" width="960" height="249">
+ <div class="cartel">
+  <h1><img class="logo" src="img/intro/logo.webp" alt="Paper Voyager" width="760" height="424"></h1>
+  <p class="lead" data-t="hero.lead">A paper trip around the world. Run through real cities cut by hand, snap selfies and uncover every traveler’s story.</p>
+  <div class="cta">
+   <a class="btn" data-play href="https://play.google.com/store/apps/details?id=com.nicolaschacal.papervoyager"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4.2 26.4 14.8Q28.4 16 26.4 17.2L7 27.8Q5 28.8 5 26.6V5.4Q5 3.2 7 4.2Z" fill="#1B1730"/><path d="M5 5.4Q5 3.2 7 4.2L18.4 16H5Z" fill="#34437F"/></svg><span><span data-t="get">Get it on</span><b>Google Play</b></span></a>
+   <span class="btn pronto"><span><span data-t="soon">Coming soon on</span><b>App Store</b></span></span>
+   <a class="btn" href="game/" data-t="hero.cta" hidden>Play in your browser</a>
+  </div>
+ </div>
+ <div class="vuelo" id="vuelo"><button type="button" aria-label="Nilo"><img src="img/intro/globo.webp" alt="" width="480" height="720"><i><img src="img/intro/nilo.webp" alt="" width="1680" height="280"></i><img src="img/intro/canasta.webp" alt="" width="480" height="720"></button></div>
+</section>
+
+<section class="hoja" id="juego" style="--c:#F3E9D3"><i class="sombra"></i><div class="wrap juego">
+ <div class="orden">
+  <div class="o1">
+   <h2 data-t="game.h">Build your way, city by city</h2>
+   <p class="sub" data-t="game.p">Paper Voyager is a lane runner: dodge obstacles, collect coins and reach the airport to fly to your next destination. Everything is crafted like a cut-paper storybook.</p>
+   <div class="piezas" id="piezas">
+    <button type="button" class="pieza" data-m="tierra" aria-pressed="true" style="--t1:#C07F35;--t2:#8A5520"><span class="t"></span><img src="img/cosas/corre.webp" alt="" width="260" height="260"><b data-t="m1.h">On foot</b></button>
+    <button type="button" class="pieza" data-m="mar" aria-pressed="false" style="--t1:#5DAFD0;--t2:#34809F"><span class="t"></span><img src="img/cosas/barco.webp" alt="" width="260" height="260"><b data-t="m2.h">By boat</b></button>
+    <button type="button" class="pieza" data-m="cielo" aria-pressed="false" style="--t1:#C5DFEA;--t2:#8FB4C4"><span class="t"></span><img src="img/cosas/globo.webp" alt="" width="260" height="260"><b data-t="m3.h">By balloon</b></button>
+   </div>
+   <p class="dice" id="dice" data-t="m1.p" aria-live="polite">Nilo runs on his own: you lay the path under his feet.</p>
+  </div>
+  <div class="o3"><div class="nota paper"><img src="img/cosas/moneda.webp" alt="" width="260" height="260" loading="lazy"><div><h3 data-t="f4.h">Quick runs</h3><p data-t="f4.p">A trip takes a couple of minutes, perfect for the bus. In 8 languages.</p></div></div></div>
+ </div>
+ <div class="tel o2" id="telJuego"><img class="on" data-m="tierra" src="img/capturas/tierra.webp" alt="" width="480" height="1019" loading="lazy"><img data-m="mar" data-src="img/capturas/mar.webp" alt="" width="480" height="1019"><img data-m="cielo" data-src="img/capturas/cielo.webp" alt="" width="480" height="1019"></div>
+</div></section>
+
+<section class="hoja mapa" id="destinos" style="--c:#E4F0DC;--bo:var(--bb)"><i class="sombra"></i>
+ <div class="wrap cab">
+  <div><h2 data-t="f1.h">92 real destinations</h2><p class="sub" data-t="f1.p">From Osaka to Angel Falls, across 48 countries. Every city has its landmarks, weather and obstacles.</p></div>
+  <div class="pasaportes" id="pasaportes"></div>
+ </div>
+ <div class="mar" id="mar">
+  <p class="guia paper" id="guia" data-t="map.tip">Pick a passport, then tap a city.</p>
+  <button type="button" class="mundo" id="mundo" data-ta="map.all" aria-label="Whole world" hidden><img src="img/cosas/brujula.webp" alt="" width="260" height="260" loading="lazy"></button>
+ </div>
+ <div class="selfie paper" id="selfie" aria-live="polite"><i class="cinta"></i><div class="foto"><img class="c" alt="" width="440" height="440"><img class="v" alt="" width="220" height="220"></div><h3></h3><p></p><b class="sello"></b></div>
+</section>
+
+<section class="hoja" id="viajeros" style="--c:#F7DB95"><i class="sombra"></i><div class="wrap">
+ <h2 data-t="cast.h">Pick your travel buddy</h2>
+ <p class="sub" data-t="cast.p">Eight travelers from eight corners of the world, each with a motto, a story and outfits.</p>
+ <div class="fila" id="fila"></div>
+ <article class="libreta" id="libreta" aria-live="polite">
+  <div class="hojas">
+   <div class="pag i"><div class="retrato"><i><img alt=""></i></div><h3 class="liston"></h3><small></small></div>
+   <div class="pag d"><div class="visado" aria-hidden="true"><svg viewBox="-12 -12 24 24"><path fill="currentColor" d="M0 -11 C2.2 -11 2.6 -7 2.6 -4.5 L2.6 -1.5 L11 4 L11 6.8 L2.6 4.2 L2.1 8 L5.2 10.4 L5.2 12.2 L0 11 L-5.2 12.2 L-5.2 10.4 L-2.1 8 L-2.6 4.2 L-11 6.8 L-11 4 L-2.6 -1.5 L-2.6 -4.5 C-2.6 -7 -2.2 -11 0 -11Z"/></svg></div>
+    <p class="frase"></p><div class="dato"><small data-d="porque"></small><p></p></div><div class="dato"><small data-d="sueno"></small><p></p></div><div class="dato"><small data-d="trajes"></small><div class="trajes"></div></div></div>
+   <div class="mrz" aria-hidden="true"></div>
+  </div>
+ </article>
+ <div class="secreto paper"><img src="img/cosas/diario.webp" alt="" width="220" height="280" loading="lazy"><div><h3 data-t="f2.h">8 travelers, 8 stories</h3><p data-t="f2.p">Each one travels for a reason. Follow their postcards and unlock their secret outfit.</p></div></div>
+</div></section>
+
+<section class="hoja" id="mochila" style="--c:#DFC89D;--bo:var(--bb)"><i class="sombra"></i><div class="wrap" style="text-align:center">
+ <h2 data-t="shots.h">A paper world in your pocket</h2>
+ <div class="mesa" id="mesa">
+  <div class="lado">
+   <button type="button" class="cosa" data-p="inicio" aria-pressed="true" style="--r:-3deg"><img src="img/viajeros/nilo-base.webp" alt="" width="170" height="170" loading="lazy"><span data-t="c1">Pick your traveler</span></button>
+   <button type="button" class="cosa" data-p="globo" aria-pressed="false" style="--r:5deg"><img src="img/cosas/globo.webp" alt="" width="260" height="260" loading="lazy"><span data-t="c2">Fly by balloon</span></button>
+   <button type="button" class="cosa" data-p="tierra" aria-pressed="false" style="--r:4deg"><img src="img/cosas/roca.webp" alt="" width="260" height="260" loading="lazy"><span data-t="c3">Run and dodge</span></button>
+   <button type="button" class="cosa" data-p="mapa" aria-pressed="false" style="--r:-6deg"><img src="img/cosas/brujula.webp" alt="" width="260" height="260" loading="lazy"><span data-t="c4">Travel the map</span></button>
+  </div>
+  <div class="tel" id="telMochila"><img class="on" data-p="inicio" src="img/capturas/inicio.webp" alt="" width="480" height="1019" loading="lazy"><img data-p="globo" data-src="img/capturas/globo.webp" alt=""><img data-p="tierra" data-src="img/capturas/tierra.webp" alt=""><img data-p="mapa" data-src="img/capturas/mapa.webp" alt=""><img data-p="mochila" data-src="img/capturas/mochila.webp" alt=""><img data-p="tienda" data-src="img/capturas/tienda.webp" alt=""><img data-p="mora" data-src="img/capturas/mora.webp" alt=""><img data-p="charla" data-src="img/capturas/charla.webp" alt=""></div>
+  <div class="lado">
+   <button type="button" class="cosa" data-p="mochila" aria-pressed="false" style="--r:-5deg"><img src="img/cosas/album.webp" alt="" width="220" height="293" loading="lazy"><span data-t="c5">Fill your backpack</span></button>
+   <button type="button" class="cosa" data-p="tienda" aria-pressed="false" style="--r:4deg"><img src="img/viajeros/tuk-base.webp" alt="" width="170" height="170" loading="lazy"><span data-t="c6">Unlock travelers</span></button>
+   <button type="button" class="cosa" data-p="mora" aria-pressed="false" style="--r:5deg"><img src="img/cosas/diario.webp" alt="" width="220" height="280" loading="lazy"><span data-t="c7">Their stories</span></button>
+   <button type="button" class="cosa" data-p="charla" aria-pressed="false" style="--r:-3deg"><img src="img/viajeros/nilo-busto.webp" alt="" width="220" height="220" loading="lazy"><span data-t="c8">Chat with Nilo</span></button>
+  </div>
+ </div>
+ <div class="lleva paper" style="text-align:left"><img src="img/cosas/camara.webp" alt="" width="260" height="260" loading="lazy"><div><h3 data-t="f3.h">Your travel backpack</h3><p data-t="f3.p">Selfies in every city, souvenirs, passports for each region and an album to decorate.</p></div></div>
+</div></section>
+
+<div class="hoja" style="--c:#DCCDB0;padding:0;z-index:1"><i class="sombra"></i></div>
+<section class="fin cielo" id="embarque">
+ <img class="n1" src="img/intro/nube.webp" alt="" width="366" height="226" loading="lazy"><img class="n2" src="img/intro/nube.webp" alt="" width="366" height="226" loading="lazy"><img class="f2" src="img/intro/c2.webp" alt="" width="1100" height="368" loading="lazy"><img class="f3" src="img/intro/c3.webp" alt="" width="1000" height="304" loading="lazy"><img class="ap" src="img/cosas/aeropuerto.webp" alt="" width="420" height="420" loading="lazy"><img class="f4" src="img/intro/c4.webp" alt="" width="960" height="249" loading="lazy">
+ <div class="wrap">
+  <h2 data-t="final.h" style="text-align:center;margin-bottom:34px">Ready for takeoff?</h2>
+  <p class="sub" data-t="final.p" hidden>Try it now in your browser. Coming soon to iPhone and Android.</p><a class="btn" href="game/" data-t="final.cta" hidden>Play now</a>
+  <div class="pase" id="pase">
+   <div class="cuerpo"><div class="tira"><span data-t="bp.h">Boarding pass</span><span>Paper Voyager</span></div>
+    <div class="tramo" style="margin-top:0"><div><small data-t="bp.from">From</small><b data-b="de">Berlin</b></div><div class="linea"><svg viewBox="-13 -13 26 26" aria-hidden="true"><path transform="rotate(90)" fill="#C8382A" d="M0 -11 C2.2 -11 2.6 -7 2.6 -4.5 L2.6 -1.5 L11 4 L11 6.8 L2.6 4.2 L2.1 8 L5.2 10.4 L5.2 12.2 L0 11 L-5.2 12.2 L-5.2 10.4 L-2.1 8 L-2.6 4.2 L-11 6.8 L-11 4 L-2.6 -1.5 L-2.6 -4.5 C-2.6 -7 -2.2 -11 0 -11Z"/></svg></div><div><small data-t="bp.to">To</small><b data-b="a">Osaka</b></div></div>
+    <div class="campos"><div><small data-t="bp.who">Passenger</small><b data-b="quien">Nilo</b></div><div><small data-t="bp.date">Date</small><b data-b="dia"></b></div></div>
+   </div>
+   <div class="talon">
+    <div class="qr"><img src="img/qr-play.svg" alt="" width="92" height="92" loading="lazy"><small data-t="bp.scan">Scan it with your Android phone</small></div>
+    <a class="btn" data-play href="https://play.google.com/store/apps/details?id=com.nicolaschacal.papervoyager"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4.2 26.4 14.8Q28.4 16 26.4 17.2L7 27.8Q5 28.8 5 26.6V5.4Q5 3.2 7 4.2Z" fill="#1B1730"/><path d="M5 5.4Q5 3.2 7 4.2L18.4 16H5Z" fill="#34437F"/></svg><span><span data-t="get">Get it on</span><b>Google Play</b></span></a>
+    <small><span data-t="soon">Coming soon on</span> App Store</small>
+   </div>
+  </div>
+  <p class="creditos">© 2026 Paper Voyager · <a href="mailto:support@chaccal.com">support@chaccal.com</a></p>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+ <div class="c">© 2026 Paper Voyager · <a href="mailto:support@chaccal.com">support@chaccal.com</a></div>
+ <nav><a href="soporte.html" data-t="nav.support">Support</a><a href="privacidad.html" data-t="foot.privacy">Privacy</a><a href="terminos.html" data-t="foot.terms">Terms of Use</a></nav>
+</div></footer>
+
+<script type="module" src="landing.js"></script>
+</body>
+</html>
