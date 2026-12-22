@@ -58,7 +58,7 @@ $('#fila').addEventListener('click', e => { const b = e.target.closest('button')
 // ── Tarjeta de embarque: quién viaja y adónde, según lo que se eligió arriba ──
 function pase() {
   if (!D) return; const casa = V[quien][1], P = $('#pase'), a = destino === casa ? (casa === 45 ? 18 : 45) : destino;
-  $('[data-b=de]', P).textContent = D.lugar[casa][0]; $('[data-b=a]', P).textContent = D.lugar[a][0]; $('[data-b=quien]', P).textContent = NOMBRE(quien);
+  $('[data-b=de]', P).textContent = D.lugar[casa][0]; $('[data-b=a]', P).textContent = D.lugar[a][0]; $('[data-b=quien]', P).textContent = NOMBRE(quien); $('[data-b=cara]', P).src = `img/viajeros/${quien}-busto.webp`;
   $('[data-b=dia]', P).textContent = new Date().toLocaleDateString(lang, { day: 'numeric', month: 'short' });
 }
 
@@ -118,7 +118,7 @@ function irA(i) {
   const ruta = { a: [a.x, a.y], m: [(a.x + bx) / 2, (a.y + b.y) / 2 - alto], b: [bx, b.y] };
   A.el.classList.remove('cur'); A.el.classList.add('ido'); pins.forEach(p => p.el.classList.remove('cerquita'));
   $('.ruta', tierra).setAttribute('d', [-W, 0, W].map(o => `M${ruta.a[0] + o} ${ruta.a[1]} Q${ruta.m[0] + o} ${ruta.m[1]} ${ruta.b[0] + o} ${ruta.b[1]}`).join(''));
-  ciudad = destino = i; new Image().src = `img/ciudades/${i}.webp`;
+  $('#guia').classList.add('fuera'); ciudad = destino = i; new Image().src = `img/ciudades/${i}.webp`;
   volar(meta, ruta, () => { B.el.classList.add('cur'); dibujar(); foto(true); pase(); });
 }
 function foto(nueva) {
