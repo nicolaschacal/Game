@@ -63,37 +63,46 @@ function pase() {
 }
 
 // ── Mapa del mundo: el contorno y los puntos del juego. Da la vuelta al deslizar; los pasaportes acercan su región ──
-const mar = $('#mar'), W = 1300, H = 590, cam = { x: 640, y: 270, z: 1 };
-let pins = [], aqui, tierra, region = null, vw = 0, vh = 0, anim = 0, enM = null;
+const mar = $('#mar'), W = 1300, H = 590, cam = { x: 640, y: 270, z: 1, m: 0 }; // m: 0 = puntos separados del juego (de lejos), 1 = ubicación real (de cerca)
+let pins = [], aqui, tierra, region = null, vw = 0, vh = 0, anim = 0, enM = null, vuela = false;
 const cerca = d => d - W * Math.round(d / W); // diferencia más corta dando la vuelta
 const movil = () => vw < 821;
 const zMundo = () => Math.max(vw / W, vh / 500);
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function limitar() { cam.x = ((cam.x % W) + W) % W; const m = vh / 2 / cam.z; cam.y = Math.max(m - 34, Math.min(H - 10 - m, cam.y)); if (m * 2 > H - 10 + 34) cam.y = 280; }
+const sitio = (p, m) => ({ x: p.w[0] + (p.c[0] - p.w[0]) * m, y: p.w[1] + (p.c[1] - p.w[1]) * m });
 function dibujar() {
+  for (const p of pins) Object.assign(p, sitio(p, cam.m));
+  if (!vuela) enM = { x: pins[ciudad].x, y: pins[ciudad].y };
   const x0 = cam.x - vw / 2 / cam.z, y0 = cam.y - vh / 2 / cam.z;
   tierra.setAttribute('viewBox', `${x0.toFixed(2)} ${y0.toFixed(2)} ${(vw / cam.z).toFixed(2)} ${(vh / cam.z).toFixed(2)}`);
   for (const p of pins) p.el.style.transform = `translate(${(cerca(p.x - cam.x) * cam.z + vw / 2).toFixed(1)}px,${((p.y - cam.y) * cam.z + vh / 2).toFixed(1)}px)`;
   if (enM) aqui.style.transform = `translate(${(cerca(enM.x - cam.x) * cam.z + vw / 2).toFixed(1)}px,${((enM.y - cam.y) * cam.z + vh / 2).toFixed(1)}px)`;
 }
 function cuadroDe(r) { // encuadre de una región (Oceanía cruza la línea de fecha)
-  const P = pins.filter(p => p.r === r), xs = P.map(p => p.x).sort((a, b) => a - b); let g = -1, k = 0;
+  const P = pins.filter(p => p.r === r), xs = P.map(p => p.real[0]).sort((a, b) => a - b); let g = -1, k = 0;
   xs.forEach((x, i) => { const s = i ? x - xs[i - 1] : x + W - xs[xs.length - 1]; if (s > g) { g = s; k = i; } });
-  const x0 = xs[k], x1 = x0 + W - g, ys = P.map(p => p.y), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const x0 = xs[k], x1 = x0 + W - g, ys = P.map(p => p.real[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const der = movil() ? 34 : 370, izq = movil() ? 34 : 80, z = Math.min((vw - der - izq) / Math.max(60, x1 - x0), (vh - (movil() ? 150 : 130)) / Math.max(50, y1 - y0), 5.2);
-  return { x: (x0 + x1) / 2 + (der - izq) / 2 / z, y: (y0 + y1) / 2 + (movil() ? 14 / z : -8 / z), z: Math.max(z, zMundo()) };
+  // las ciudades pegadas (Pisa y Venecia, Krabi y Phi Phi) se separan lo justo para poder tocarlas
+  const sep = (movil() ? 27 : 32) / Math.max(z, zMundo()); P.forEach(p => { p.c = [...p.real]; });
+  for (let n = 0; n < 80; n++) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+    const a = P[i].c, b = P[j].c, dx = b[0] - a[0] || .1, dy = b[1] - a[1], d = Math.hypot(dx, dy); if (d >= sep) continue;
+    const e = (sep - d) / 2 / d; a[0] -= dx * e; a[1] -= dy * e; b[0] += dx * e; b[1] += dy * e;
+  }
+  return { m: 1, x: (x0 + x1) / 2 + (der - izq) / 2 / z, y: (y0 + y1) / 2 + (movil() ? 14 / z : -8 / z), z: Math.max(z, zMundo()) };
 }
-const mundoC = () => ({ x: movil() ? 640 : 690, y: 250, z: zMundo() });
+const mundoC = () => ({ m: 0, x: movil() ? 640 : 690, y: 250, z: zMundo() });
 // Mueve la cámara y/o el globo juntos
 function volar(meta, ruta, fin) {
   cancelAnimationFrame(anim); const a = { ...cam }, dx = cerca(meta.x - a.x), lz = Math.log(meta.z / a.z), t0 = performance.now(), ms = quieto ? 1 : ruta ? 1150 : 800;
-  mar.classList.add('mueve');
+  mar.classList.add('mueve'); vuela = !!ruta;
   const paso = t => {
     const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = ease(k);
-    cam.z = a.z * Math.exp(lz * e); cam.x = a.x + dx * e; cam.y = a.y + (meta.y - a.y) * e; limitar();
+    cam.z = a.z * Math.exp(lz * e); cam.m = a.m + (meta.m - a.m) * e; cam.x = a.x + dx * e; cam.y = a.y + (meta.y - a.y) * e; limitar();
     if (ruta) { const u = 1 - e; enM = { x: u * u * ruta.a[0] + 2 * u * e * ruta.m[0] + e * e * ruta.b[0], y: u * u * ruta.a[1] + 2 * u * e * ruta.m[1] + e * e * ruta.b[1] }; }
     dibujar();
-    if (k < 1) anim = requestAnimationFrame(paso); else { mar.classList.remove('mueve'); fin?.(); }
+    if (k < 1) anim = requestAnimationFrame(paso); else { mar.classList.remove('mueve'); vuela = false; fin?.(); }
   };
   anim = requestAnimationFrame(paso);
 }
@@ -102,13 +111,15 @@ function verRegion(r) {
   $$('#pasaportes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
 }
 function irA(i) {
-  if (i === ciudad || !D) return; const a = pins[ciudad], b = pins[i], bx = a.x + cerca(b.x - a.x), alto = Math.min(60, Math.abs(bx - a.x) * .35 + 8);
+  if (i === ciudad || !D) return; const A = pins[ciudad], B = pins[i];
+  let meta = { ...cam }; if (region && B.r !== region) { verRegion(B.r); meta = cuadroDe(B.r); }
+  const a = enM, b = sitio(B, meta.m), bx = a.x + cerca(b.x - a.x), alto = Math.min(60, Math.abs(bx - a.x) * .35 + 8);
+  if (B.r === region || !region) { const sx = cerca(b.x - meta.x) * meta.z, tope = vw / 2 - 50, der = movil() ? 50 : 370; if (sx > vw / 2 - der) meta.x += (sx - vw / 2 + der) / meta.z; else if (sx < -tope) meta.x += (sx + tope) / meta.z; }
   const ruta = { a: [a.x, a.y], m: [(a.x + bx) / 2, (a.y + b.y) / 2 - alto], b: [bx, b.y] };
-  a.el.classList.remove('cur'); a.el.classList.add('ido'); pins.forEach(p => p.el.classList.remove('cerquita'));
-  const tr = $('.ruta', tierra); tr.setAttribute('d', [-W, 0, W].map(o => `M${ruta.a[0] + o} ${ruta.a[1]} Q${ruta.m[0] + o} ${ruta.m[1]} ${ruta.b[0] + o} ${ruta.b[1]}`).join(''));
+  A.el.classList.remove('cur'); A.el.classList.add('ido'); pins.forEach(p => p.el.classList.remove('cerquita'));
+  $('.ruta', tierra).setAttribute('d', [-W, 0, W].map(o => `M${ruta.a[0] + o} ${ruta.a[1]} Q${ruta.m[0] + o} ${ruta.m[1]} ${ruta.b[0] + o} ${ruta.b[1]}`).join(''));
   ciudad = destino = i; new Image().src = `img/ciudades/${i}.webp`;
-  let meta = { ...cam }; if (region && b.r !== region) { verRegion(b.r); meta = cuadroDe(b.r); } else { const sx = cerca(b.x - cam.x) * cam.z, tope = vw / 2 - (movil() ? 40 : 60); if (sx > tope - (movil() ? 0 : 310) || sx < -tope) meta.x = cam.x + sx / cam.z * .8; }
-  volar(meta, ruta, () => { enM = { x: b.x, y: b.y }; b.el.classList.add('cur'); dibujar(); foto(true); pase(); });
+  volar(meta, ruta, () => { B.el.classList.add('cur'); dibujar(); foto(true); pase(); });
 }
 function foto(nueva) {
   if (!M || !D) return; const S = $('#selfie'), r = M.reg[ciudad], [c, dk] = M.regiones[r], [l, p] = D.lugar[ciudad];
@@ -123,9 +134,9 @@ async function armarMapa() {
   mar.insertAdjacentHTML('afterbegin', `<svg class="tierra" aria-hidden="true" preserveAspectRatio="none"><defs><path id="mt" d="${d}"/><g id="mg"><use href="#mt" y="2.6" fill="#3F7793" opacity=".5" class="so"/><use href="#mt" y="1.2" fill="#CDBB94" class="so"/><use href="#mt" fill="#F8EFD9"/></g></defs><use href="#mg" x="${-W}"/><use href="#mg"/><use href="#mg" x="${W}"/><path class="ruta" fill="none" stroke="#8E2414" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`
     + M.pts.map((p, i) => `<button type="button" class="pin" data-i="${i}" style="--rc:${M.regiones[M.reg[i]][0]}"><i></i><span></span></button>`).join('') + '<div class="aqui"><img src="img/cosas/globo.webp" alt="" width="260" height="260"></div>');
   tierra = $('.tierra', mar); aqui = $('.aqui', mar);
-  pins = $$('.pin', mar).map((el, i) => ({ el, x: M.pts[i][0], y: M.pts[i][1], r: M.reg[i] }));
+  pins = $$('.pin', mar).map((el, i) => ({ el, w: M.pts[i], real: M.real[i], c: M.real[i], r: M.reg[i] }));
   $('#pasaportes').innerHTML = Object.keys(M.regiones).map((r, k) => `<button type="button" class="pas" data-r="${r}" aria-pressed="false" style="--rc:${M.regiones[r][1]};--r:${[-4, 2, -2, 3, 5][k]}deg"><span></span><img src="img/cosas/pasaporte-${r}.webp" alt="" width="220" height="295" loading="lazy"></button>`).join('');
-  enM = { x: pins[ciudad].x, y: pins[ciudad].y }; pins[ciudad].el.classList.add('cur');
+  pins[ciudad].el.classList.add('cur');
   Object.assign(cam, mundoC()); limitar(); dibujar();
   $('#pasaportes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const r = b.dataset.r === region ? null : b.dataset.r; verRegion(r); volar(r ? cuadroDe(r) : mundoC()); });
   $('#mundo').addEventListener('click', () => { verRegion(null); volar(mundoC()); });
@@ -135,13 +146,13 @@ async function armarMapa() {
   mar.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.mundo')) return; dr = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, m: 0 }; });
   mar.addEventListener('pointermove', e => {
     if (!dr) { if (e.pointerType === 'mouse' && !mar.classList.contains('mueve')) { const p = cerquita(e); pins.forEach(o => o.el.classList.toggle('cerquita', o === p)); mar.style.cursor = p ? 'pointer' : ''; } return; }
-    const dx = e.clientX - dr.x, dy = e.clientY - dr.y; if (!dr.m && Math.hypot(dx, dy) > 6) { dr.m = 1; cancelAnimationFrame(anim); if (mar.classList.contains('mueve')) { enM = { x: pins[ciudad].x, y: pins[ciudad].y }; pins[ciudad].el.classList.add('cur'); foto(); pase(); } mar.setPointerCapture(e.pointerId); mar.classList.add('agarrado', 'mueve'); dr.cx = cam.x; dr.cy = cam.y; }
+    const dx = e.clientX - dr.x, dy = e.clientY - dr.y; if (!dr.m && Math.hypot(dx, dy) > 6) { dr.m = 1; cancelAnimationFrame(anim); if (vuela) { vuela = false; pins[ciudad].el.classList.add('cur'); foto(); pase(); } if (region) cam.m = 1; else cam.m = 0; mar.setPointerCapture(e.pointerId); mar.classList.add('agarrado', 'mueve'); dr.cx = cam.x; dr.cy = cam.y; }
     if (dr.m) { cam.x = dr.cx - dx / cam.z; cam.y = dr.cy - dy / cam.z; limitar(); if (!pend) pend = requestAnimationFrame(() => { pend = 0; dibujar(); }); }
   });
   const soltar = e => { if (!dr) return; const m = dr.m; dr = null; mar.classList.remove('agarrado'); if (m) { mar.classList.remove('mueve'); return; } if (e.type === 'pointerup') { const p = cerquita(e); if (p) irA(pins.indexOf(p)); } };
   mar.addEventListener('pointerup', soltar); mar.addEventListener('pointercancel', soltar); mar.addEventListener('pointerleave', () => pins.forEach(o => o.el.classList.remove('cerquita')));
   mar.addEventListener('click', e => { const b = e.target.closest('.pin'); if (b && e.detail === 0) irA(+b.dataset.i); }); // teclado
-  mar.addEventListener('focusin', e => { const b = e.target.closest('.pin'); if (b && b.matches(':focus-visible')) { mar.scrollLeft = mar.scrollTop = 0; cam.x = pins[+b.dataset.i].x; limitar(); dibujar(); } });
+  mar.addEventListener('focusin', e => { const b = e.target.closest('.pin'); if (b && b.matches(':focus-visible')) { mar.scrollLeft = mar.scrollTop = 0; Object.assign(cam, { x: pins[+b.dataset.i].x, y: pins[+b.dataset.i].y }); limitar(); dibujar(); } });
   new ResizeObserver(() => { const w = mar.clientWidth, h = mar.clientHeight; if (w === vw && h === vh) return; vw = w; vh = h; Object.assign(cam, region ? cuadroDe(region) : mundoC()); limitar(); dibujar(); }).observe(mar);
 }
 function pintar() {

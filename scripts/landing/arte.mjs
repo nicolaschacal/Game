@@ -94,7 +94,12 @@ if (process.env.CAPTURAS) for (const [k, [n]] of Object.entries(CAP)) console.lo
 // ── 7. Datos por idioma: nombres y textos que el juego ya tiene traducidos ──
 mkdirSync(OUT + '/datos', { recursive: true });
 const IDS = R.SKINS.map(k => k.id);
-writeFileSync(OUT + '/datos/mundo.json', JSON.stringify({ W: M.W, H: ALTO, pts: M.pts, reg: DESTINOS.map((_, i) => V.regionOf(i)), regiones: Object.fromEntries(V.REGION_ORDER.map(r => [r, [V.REGIONS[r].color, V.REGIONS[r].dark, V.REGIONS[r].light]])), viajeros: Object.fromEntries(R.SKINS.map(k => [k.id, { trajes: k.skins.map(s => s.id), secreto: k.skins.find(s => s.story)?.id }])) }));
+// Ubicación real de cada ciudad (misma proyección que scripts/pines-mapa.py): de lejos la página usa los puntos separados del juego; al acercar una región, los reales
+const viajeSrc = readFileSync(RAIZ + '/paper-voyager/viaje.js', 'utf8'), geo = viajeSrc.slice(viajeSrc.indexOf('const GEO = ['), viajeSrc.indexOf('\n];', viajeSrc.indexOf('const GEO = [')));
+const miller = l => 1.25 * 180 / Math.PI * Math.log(Math.tan(Math.PI / 4 + .4 * l * Math.PI / 180));
+const real = [...geo.matchAll(/\[(-?[\d.]+), (-?[\d.]+), '\w+'/g)].map(m => [+(3.5015 * m[2] + 649.18).toFixed(1), +(-4.0208 * miller(+m[1]) + 336.19).toFixed(1)]);
+if (real.length !== DESTINOS.length) throw new Error('GEO no coincide con DESTINOS');
+writeFileSync(OUT + '/datos/mundo.json', JSON.stringify({ W: M.W, H: ALTO, pts: M.pts, real, reg: DESTINOS.map((_, i) => V.regionOf(i)), regiones: Object.fromEntries(V.REGION_ORDER.map(r => [r, [V.REGIONS[r].color, V.REGIONS[r].dark, V.REGIONS[r].light]])), viajeros: Object.fromEntries(R.SKINS.map(k => [k.id, { trajes: k.skins.map(s => s.id), secreto: k.skins.find(s => s.story)?.id }])) }));
 for (const l of ['en', 'es', 'pt', 'fr', 'de', 'it', 'ja', 'ko']) {
   const T = JSON.parse(readFileSync(`${RAIZ}/paper-voyager/i18n/${l}.json`, 'utf8')), g = k => { if (T[k] == null) throw new Error(l + ' ' + k); return T[k]; };
   writeFileSync(`${OUT}/datos/${l}.json`, JSON.stringify({ lugar: DESTINOS.map((_, i) => [g(`dest.${i}.place`), g(`dest.${i}.country`)]), region: Object.fromEntries(V.REGION_ORDER.map(r => [r, g('region.' + r)])),
