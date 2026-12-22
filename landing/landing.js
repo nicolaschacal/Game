@@ -85,7 +85,7 @@ function cuadroDe(r) { // encuadre de una región (Oceanía cruza la línea de f
   const x0 = xs[k], x1 = x0 + W - g, ys = P.map(p => p.real[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const der = movil() ? 34 : 370, izq = movil() ? 34 : 80, z = Math.min((vw - der - izq) / Math.max(60, x1 - x0), (vh - (movil() ? 150 : 130)) / Math.max(50, y1 - y0), 5.2);
   // las ciudades pegadas (Pisa y Venecia, Krabi y Phi Phi) se separan lo justo para poder tocarlas
-  const sep = (movil() ? 27 : 32) / Math.max(z, zMundo()); P.forEach(p => { p.c = [...p.real]; });
+  const sep = (movil() ? 21 : 32) / Math.max(z, zMundo()); P.forEach(p => { p.c = [...p.real]; });
   for (let n = 0; n < 80; n++) for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
     const a = P[i].c, b = P[j].c, dx = b[0] - a[0] || .1, dy = b[1] - a[1], d = Math.hypot(dx, dy); if (d >= sep) continue;
     const e = (sep - d) / 2 / d; a[0] -= dx * e; a[1] -= dy * e; b[0] += dx * e; b[1] += dy * e;

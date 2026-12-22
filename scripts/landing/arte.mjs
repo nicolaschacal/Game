@@ -40,7 +40,7 @@ await guardar(sharp(OUT + '/img/icon.png').resize(96), 'icono.webp', 82);
 
 // ── 2. Viajeros: cuerpo entero (quieto + saludo), sus trajes y el busto de las selfies ──
 dir('viajeros'); let b = 0;
-const busto = s => { const top = +((/data-top="(-?[\d.]+)"/.exec(s) || [])[1] ?? NaN), h = isNaN(top) ? 84 : 90 - (top - 3), box = isNaN(top) ? '20 6 84 84' : `${62 - h / 2} ${top - 3} ${h} ${h}`; return s.replace(/viewBox="[^"]*"/, `viewBox="${box}"`); };
+const busto = (s, aire = 3) => { const top = +((/data-top="(-?[\d.]+)"/.exec(s) || [])[1] ?? 9) - aire, h = 90 - top, box = `${62 - h / 2} ${top} ${h} ${h}`; return s.replace(/viewBox="[^"]*"/, `viewBox="${box}"`); };
 for (const k of R.SKINS) {
   const H = E.heroFor(k.id, 'base');
   // tira: 1 cuadro quieto + 6 de saludo
@@ -48,7 +48,9 @@ for (const k of R.SKINS) {
   for (const f of [H.idle[0], ...H.wave]) { L.push({ input: await svg(f, W).png().toBuffer(), left: x, top: 0 }); x += W; }
   const tira = await sharp({ create: { width: x, height: W, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(L).png().toBuffer();
   b += await guardar(await grano(sharp(tira)), `viajeros/${k.id}.webp`, 74);
-  b += await guardar(await grano(svg(busto(H.idle[0]), 220)), `viajeros/${k.id}-busto.webp`, 76);
+  let aire = 3; // el gorro o el pompón nunca quedan cortados arriba
+  while (aire < 30 && (await svg(busto(H.idle[0], aire), 220).ensureAlpha().extractChannel(3).extract({ left: 0, top: 0, width: 220, height: 3 }).raw().toBuffer()).some(v => v > 8)) aire += 1.5;
+  b += await guardar(await grano(svg(busto(H.idle[0], aire), 220)), `viajeros/${k.id}-busto.webp`, 76);
   for (const sk of ['base', ...k.skins.map(s => s.id)]) b += await guardar(await grano(svg(E.thumbFor(k.id, sk), 170)), `viajeros/${k.id}-${sk}.webp`, 74);
 }
 console.log('viajeros', (b / 1024).toFixed(0), 'KB');
