@@ -35,7 +35,7 @@ function heroArt(ctx, hero, skin, shot, plain) {
 // Cima real de la cabeza (gorro, orejas, sombrero) de cada personaje en el cuadro de 128 (medida sobre todos sus atuendos): el encuadre de la selfie parte de ahí con margen
 const TOPS = { nilo: -5, mora: -15, sipho: 5, minji: -5, tuk: -15, layla: -14, anaya: 1, cal: -4 };
 // Cada uso lleva ids propios: dos atuendos del mismo personaje en una página no pisan sus defs/clipPath
-function uniqIds(svg) {
+export function uniqIds(svg) {
   const u = 'h' + (++UID) + '_';
   return String(svg).replace(/\bid="([^"]+)"/g, (m, i) => `id="${u}${i}"`).replace(/url\(#([^)]+)\)/g, (m, i) => `url(#${u}${i})`).replace(/href="#([^"]+)"/g, (m, i) => `href="#${u}${i}"`);
 }

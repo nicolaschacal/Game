@@ -1,7 +1,7 @@
 // Tienda dentro del panel #shop: Viajeros · Pasaportes · Objetos (submenú: potenciadores, souvenirs, álbum) · PRO.
 // Uso: openShop(ctx, 'viajeros'|'pasaportes'|'objetos'|'objetos:sou'|'foto'|'pro'). Reemplaza el contenido de #shop salvo el .head.
 // En Viajeros sólo van los personajes; al tocar uno se abre su ficha (bio + trajes).
-import { photoPreview } from './album.js';
+import { photoPreview, uniqIds } from './album.js'; // uniqIds: ids propios por copia; si no, los recortes (clipPath) apuntan a otra copia oculta y el dibujo sale en bloques
 import { t as tt } from './i18n.js';
 import { Vidas, reloj } from './vidas.js';
 import { ico, icoTxt, ICO_CSS } from './iconos.js';
@@ -128,7 +128,7 @@ body.gpapel .vmod .vma{--top:#DCE9F7;--bot:#9DB4CF;--cant:4px;--P:var(--tab-a);b
 // Viajeros: los 8 personajes del elenco, cada uno con sus atuendos (skins) en venta aparte en su misma fila. Un atuendo solo se compra si tienes al personaje.
 const CH_COL = { nilo: '#3E5BA9', mora: '#4E9A4A', sipho: '#C98A1E', minji: '#7B5CC4', tuk: '#2E8E94', layla: '#C27A4A', cal: '#D9692A', anaya: '#D9567E' };
 const FEM = ['mora', 'minji', 'layla', 'anaya'], TH = new Map();
-const thumb = (c, id, sk) => { const k = id + '|' + sk; if (!TH.has(k)) TH.set(k, c.thumbOf(id, sk)); return TH.get(k); };
+const thumb = (c, id, sk) => { const k = id + '|' + sk; if (!TH.has(k)) TH.set(k, c.thumbOf(id, sk)); return uniqIds(TH.get(k)); };
 function viajeros(c) {
   const tid = c.V.T && c.V.T.traveler;
   const cards = c.SKINS.map(k => {

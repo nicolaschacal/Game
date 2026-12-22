@@ -12,7 +12,10 @@ function noiseCanvas(n, lo, hi) {
   x.putImageData(d, 0, 0); return c;
 }
 const grainSmall = noiseCanvas(96, 0, 255);
-export const grainCSS = noiseCanvas(160, 215, 255).toDataURL();
+const grainC = noiseCanvas(160, 215, 255);
+export const grainCSS = grainC.toDataURL();
+// El mismo ruido como negro con transparencia (alfa = 255 - gris): encima de la escena oscurece prácticamente igual que multiply, sin mix-blend-mode
+export const grainAlpha = () => { const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'), d = grainC.getContext('2d').getImageData(0, 0, 160, 160), p = d.data; for (let i = 0; i < p.length; i += 4) { p[i + 3] = 255 - (p[i] + p[i + 1] + p[i + 2]) / 3; p[i] = p[i + 1] = p[i + 2] = 0; } x.putImageData(d, 0, 0); return c.toDataURL(); };
 let _gt = null;
 export function grainTex() {
   if (_gt) return _gt;

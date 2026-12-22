@@ -71,24 +71,34 @@ function paperTexture(svg) {
   texCache.set(svg, t);
   const key = spriteKey(svg);
   spriteCache().then(cc => cc && cc.match(key)).then(r => r && r.blob()).then(b => b && createImageBitmap(b)).then(bm => {
-    if (bm) { c.getContext('2d').drawImage(bm, 0, 0); bm.close?.(); t.needsUpdate = true; t.userData.ok = true; return; }
+    if (bm) { lienzoCPU(c).drawImage(bm, 0, 0); bm.close?.(); t.needsUpdate = true; t.userData.ok = true; return; }
     bakePaper(svg, S, M, c, t, key);
   }).catch(() => bakePaper(svg, S, M, c, t, key));
   return t;
 }
+// Cola de horneado: un dibujo por vez y se suelta el hilo entre uno y otro. Antes todos los que faltaban salían seguidos y frenaban
+// la carga, los toques y las animaciones varios segundos.
+const bakeQ = []; let bakeOn = false;
+const respiro = () => new Promise(r => setTimeout(r, 0));
+async function bakeRun() {
+  if (bakeOn) return; bakeOn = true; await texGate;
+  while (bakeQ.length) { try { bakeQ.shift()(); } catch (e) { console.warn(e); } await respiro(); }
+  bakeOn = false;
+}
+const lienzoCPU = c => c.getContext('2d', { willReadFrequently: true }); // se leen píxeles: en CPU se evita traerlos de la GPU
 function bakePaper(svg, S, M, c, t, key) {
   // los SVG del elenco ya traen xmlns (y algunos width/height): se quitan antes de agregarlos, porque un atributo repetido invalida el SVG y Safari/Chrome no lo dibujan (el héroe quedaba invisible en la carrera)
   const s = svg.replace(/<svg\b([^>]*)>/, (m, at) => '<svg xmlns="http://www.w3.org/2000/svg" width="' + S + '" height="' + S + '"' + at.replace(/\s(xmlns|width|height)=("[^"]*"|'[^']*')/g, '') + '>');
   const img = new Image();
-  img.onload = () => texGate.then(() => {
-    const base = canvas(S), b = base.getContext('2d');
+  img.onload = () => { bakeQ.push(() => {
+    const base = canvas(S), b = lienzoCPU(base);
     b.drawImage(img, M, M, S - 2 * M, S - 2 * M);
-    const o = c.getContext('2d'), r = 3;
+    const o = lienzoCPU(c), r = 3;
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; o.drawImage(base, Math.cos(a) * r, Math.sin(a) * r); }
     o.globalCompositeOperation = 'source-in'; o.fillStyle = CREAM; o.fillRect(0, 0, S, S);
     o.globalCompositeOperation = 'source-over'; o.drawImage(base, 0, 0);
     if (paper.grainOn()) { // grano de cartulina suave (como #pvGrain en la interfaz), sólo sobre la silueta
-      const gr = canvas(S), gx = gr.getContext('2d'); gx.fillStyle = gx.createPattern(spriteNoise(), 'repeat'); gx.fillRect(0, 0, S, S);
+      const gr = canvas(S), gx = lienzoCPU(gr); gx.fillStyle = gx.createPattern(spriteNoise(), 'repeat'); gx.fillRect(0, 0, S, S);
       gx.globalCompositeOperation = 'destination-in'; gx.drawImage(c, 0, 0);
       o.globalCompositeOperation = 'multiply'; o.drawImage(gr, 0, 0); o.globalCompositeOperation = 'source-over';
       // como el ícono: un poco más de saturación y brillo para que el grano no apague los colores
@@ -101,7 +111,7 @@ function bakePaper(svg, S, M, c, t, key) {
     // guardar el resultado para las próximas cargas (cuando el navegador esté libre)
     const save = () => c.toBlob(b => { if (b) spriteCache().then(cc => cc && cc.put(key, new Response(b, { headers: { 'Content-Type': 'image/png' } }))).catch(() => {}); }, 'image/png');
     if (window.requestIdleCallback) requestIdleCallback(save, { timeout: 1500 }); else setTimeout(save, 300);
-  });
+  }); bakeRun(); };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
 }
 
@@ -353,6 +363,7 @@ function engine() {
   // powerPreference 'default': en móviles 'high-performance' sólo sube reloj/temperatura (el navegador ya usa la única GPU); en portátiles con dos GPU deja elegir al sistema.
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
   // Sin shadowMap: las sombras son manchas suaves (blobTex) bajo cada objeto. El mapa de 2048² con ~1700 casters era el mayor coste de GPU.
+  renderer.debug.checkShaderErrors = !!globalThis.__pvDebugGL; // leer el registro de cada shader frena el arranque (obliga a la GPU a terminar de compilar); los shaders ya están probados
   renderer.info.autoReset = false; // la pasada del clima añade otro render(); se reinicia a mano una vez por cuadro
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.domElement.className = 'stage-canvas';
@@ -1601,7 +1612,7 @@ export function updateRunnerTile(x, y, tile) {
 export function mountScene(host, opts) {
   if (!webgl()) return false;
   engine(); const W = sanctuary(); W.opts = opts;
-  host.classList.add('paper'); host.classList.toggle('grain', paper.grainOn()); host.style.setProperty('--grain', `url(${paper.grainCSS})`);
+  host.classList.add('paper'); host.classList.toggle('grain', paper.grainOn()); host.style.setProperty('--grain', `url(${paper.grainAlpha()})`);
   W.paintMode = !!(opts.tool && opts.paints);
   const sig = `${opts.cols}x${opts.rows}|${JSON.stringify(opts.tiles || {})}|${opts.items.filter(d => d.kind === 'obj').map(d => `${d.x},${d.y},${d.w},${d.h}`).join(';')}`;
   if (sig !== W.sig) { W.sig = sig; buildIsland(W, opts.cols, opts.rows, opts.tiles || {}, opts.items); }

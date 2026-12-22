@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo de arranque: sólo el azul de la pantalla de carga del juego. Reemplaza los PNG (21 MB) con el logo.
+     Si alguna vez se corre «npm run assets», borrar los splash.png que genera en drawable*/ (chocan con este nombre). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/splashBg" />
+</shape>
