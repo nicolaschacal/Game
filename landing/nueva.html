@@ -189,6 +189,7 @@ footer .wrap{position:relative;display:flex;gap:6px 22px;align-items:center;just
 @media(max-width:560px){nav.links a{display:none}.pieza b{white-space:nowrap;font-size:clamp(14px,4.3vw,19px);margin-top:24px}:lang(fr) .pieza b,:lang(it) .pieza b{font-size:clamp(12.5px,3.9vw,18px)}:lang(fr) footer nav,:lang(de) footer nav{gap:clamp(8px,3.4vw,20px);font-size:clamp(12px,3.55vw,14.5px)}}
 /* japonés y coreano: la letra de los títulos no los trae; usan la del teléfono, en negrita y sin cortar palabras */
 :is(:lang(ja),:lang(ko)) :is(h1,h2,h3,.frase,.pieza b,.pas,.vj span,.liston,.tira,.tramo b,.campos b){font-weight:900;font-synthesis:none}
+@media(max-width:700px){:lang(ja) .pas{font-size:11.5px;letter-spacing:-.05em;white-space:nowrap}:lang(ko) .pas{font-size:13px;white-space:nowrap}}
 :lang(ko){word-break:keep-all}:lang(ja){word-break:auto-phrase;line-break:strict}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
